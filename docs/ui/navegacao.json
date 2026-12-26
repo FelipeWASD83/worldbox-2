@@ -1,0 +1,83 @@
+{
+  "mouse": {
+    "telas": 20,
+    "usados": 2660,
+    "problemas": [],
+    "lugares": [
+      "create",
+      "menu",
+      "options",
+      "options (aba 2)",
+      "options (aba 3)",
+      "options (aba 4)",
+      "pause",
+      "save",
+      "save#dialog",
+      "tray",
+      "tray (aba 2)",
+      "tray (aba 3)",
+      "tray (aba 4)",
+      "tray (aba 5)",
+      "tray (aba 6)",
+      "tray (aba 7)",
+      "tray (aba 8)",
+      "world",
+      "worlds",
+      "worlds#dialog"
+    ]
+  },
+  "teclado": {
+    "telas": 20,
+    "usados": 2303,
+    "problemas": [],
+    "lugares": [
+      "create",
+      "menu",
+      "options",
+      "options (aba 2)",
+      "options (aba 3)",
+      "options (aba 4)",
+      "pause",
+      "save",
+      "save#dialog",
+      "tray",
+      "tray (aba 2)",
+      "tray (aba 3)",
+      "tray (aba 4)",
+      "tray (aba 5)",
+      "tray (aba 6)",
+      "tray (aba 7)",
+      "tray (aba 8)",
+      "world",
+      "worlds",
+      "worlds#dialog"
+    ]
+  },
+  "controle": {
+    "telas": 20,
+    "usados": 2231,
+    "problemas": [],
+    "lugares": [
+      "create",
+      "menu",
+      "options",
+      "options (aba 2)",
+      "options (aba 3)",
+      "options (aba 4)",
+      "pause",
+      "save",
+      "save#dialog",
+      "tray",
+      "tray (aba 2)",
+      "tray (aba 3)",
+      "tray (aba 4)",
+      "tray (aba 5)",
+      "tray (aba 6)",
+      "tray (aba 7)",
+      "tray (aba 8)",
+      "world",
+      "worlds",
+      "worlds#dialog"
+    ]
+  }
+}

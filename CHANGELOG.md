@@ -1,6 +1,39 @@
 # Changelog: worldbox-2
 
-A versão mais nova fica em cima. Ela mora aqui e no `package.json`, sempre com o mesmo número.
+A versão mais nova fica em cima. Ela mora aqui e no `Cargo.toml` (até a 2.1.1, no `package.json`), sempre com o mesmo número.
+
+## 3.0.0 (26/12/2026)
+
+O jogo foi reescrito do zero em Rust. Agora é um programa nativo do Windows, um `.exe` só, sem Electron, e o mundo foi todo redesenhado, ainda em pixel art.
+
+**Novo**
+
+- **Mundo redesenhado, 16 pixels por quadro de terra.** Árvore, casa, bicho, gente, água, neve, montanha e estrada ganharam desenho novo, com contorno, luz, sombra e fumaça de chaminé. O relevo faz sombra e o mar tem fundo.
+- **Interface nova, de forminha de areia.** Os poderes ficam em oito gavetas embaixo, com desenho próprio para cada um dos 188. A ficha do que você clicou abre à direita. O mapa ocupa a tela toda.
+- **Menu principal.** Seu último mundo aparece vivo dentro da caixa de areia, e "Continuar" leva direto para ele.
+- **O mundo se guarda sozinho** a cada cinco minutos e ao sair. Mundo sem nome que seria trocado por outro vai para os mundos salvos, com o nome e o ano dele.
+- **Controle.** Dá para jogar inteiro com ele, só com o teclado ou só com o mouse. Todas as teclas e botões podem ser trocados.
+- **Inglês**, ao lado do português. A troca vale na hora, inclusive na crônica.
+- **Avisos no alto da tela** para guerra, revolta e feito raro; clicar leva ao lugar.
+- **Opções**: tamanho da interface, painéis cheios, mínimos ou nenhum, tela cheia, limite de quadros, sombras, brilho, nuvens, tremor, menos movimento e três volumes.
+
+**Mudou**
+
+- **A simulação é a mesma, só que mais rápida.** A mesma semente gera exatamente o mesmo mundo da 2.1.1, com a mesma história. Cada passo custa de 1,4 a 2,6 vezes menos, e ela roda separada do desenho: mundo pesado não trava mais a tela.
+- Raio, meteoro, fogo e explosão foram refeitos.
+- Os sons foram refeitos no programa novo, ainda sem arquivo de áudio nenhum.
+- O programa instalado passou de uns 230 MB para 18 MB.
+
+**Corrigido**
+
+- Dois mundos abertos na mesma sessão não dividem mais nada entre si.
+- Abrir o jogo duas vezes traz a janela que já estava aberta, em vez de deixar duas gravando os mesmos mundos.
+
+**Saiu**
+
+- O Electron e tudo o que era da versão em TypeScript. O código antigo continua na versão v2.1.1 do repositório.
+
+Os mundos salvos na 2.x abrem nesta. **Quem está na 2.1.1 não atualiza pelo botão**: é preciso instalar de novo pelo `instalar.bat` ou pelo comando do README, e o instalador tira a versão antiga.
 
 ## 2.1.1 (17/10/2026)
 

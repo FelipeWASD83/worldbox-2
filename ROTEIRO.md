@@ -4,7 +4,8 @@ O que o Felipe pediu e ainda não está pronto, e o que já foi feito em cada
 rodada. Serve para nenhum pedido se perder entre uma conversa e outra.
 
 Quem mexe aqui: risque para **Feito** só quando estiver rodando e verificado
-(`npm test`, `npm run sim`, `npm run testar-app`), não quando o código compilar.
+(os testes da seção 2 do `CLAUDE.md`), não quando o código compilar. Até a v2.1 os
+arquivos citados são os do TypeScript; a tabela do `docs/simulacao.md` diz onde cada um foi parar.
 
 ---
 
@@ -45,7 +46,16 @@ soldado. As profissões também existem (ver v2.0 abaixo).
 
 ---
 
+### 4. Defeitos antigos da simulação, mantidos na reescrita
+Seis, listados no `CLAUDE.md` (seção 3). Consertar muda os mundos que cada semente gera, então é
+decisão do Felipe.
+
 ## Feito
+
+### v3.0: programa nativo, e mais bonito
+Reescrito em Rust, sem Electron. Mesma simulação, provada tick a tick contra a versão 2. Desenho novo do
+mundo, ainda em pixel art; interface nova; controle; inglês; "Continuar".
+
 
 ### v2.1: instalar e atualizar pelo botão
 A regra da raiz pede botão de atualizar pelas releases do GitHub em todo app.
@@ -395,8 +405,7 @@ de interface.
 
 ## Regras que não mudam
 
-- **É aplicativo de desktop**, não site. `npm run web` existe só para depurar.
-- Antes de dizer que algo está pronto: `npm run typecheck`, `npm test`,
-  `npm run sim` e `npm run testar-app`.
-- Todo número de ajuste mora em `src/sim/balanco.ts`.
-- Deixar o servidor de desenvolvimento no ar ao terminar.
+- **É programa de desktop nativo**, nunca site nem Electron.
+- **É pixel art.** Deixar mais bonito nunca é trocar o estilo.
+- Antes de dizer que algo está pronto: os testes da seção 2 do `CLAUDE.md`.
+- Todo número de ajuste mora em `crates/sim/src/balance.rs`.

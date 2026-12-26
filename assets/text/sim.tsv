@@ -1,0 +1,708 @@
+species.humano	humano	human
+species.humano.plural	humanos	humans
+species.elfo	elfo	elf
+species.elfo.plural	elfos	elves
+species.anao	anão	dwarf
+species.anao.plural	anões	dwarves
+species.orc	orc	orc
+species.orc.plural	orcs	orcs
+species.coelho	coelho	rabbit
+species.coelho.plural	coelhos	rabbits
+species.ovelha	ovelha	sheep
+species.ovelha.plural	ovelhas	sheep
+species.veado	veado	deer
+species.veado.plural	veados	deer
+species.javali	javali	boar
+species.javali.plural	javalis	boars
+species.pinguim	pinguim	penguin
+species.pinguim.plural	pinguins	penguins
+species.lobo	lobo	wolf
+species.lobo.plural	lobos	wolves
+species.raposa	raposa	fox
+species.raposa.plural	raposas	foxes
+species.urso	urso	bear
+species.urso.plural	ursos	bears
+species.tigre	tigre	tiger
+species.tigre.plural	tigres	tigers
+species.cobra	cobra	snake
+species.cobra.plural	cobras	snakes
+species.peixe	peixe	fish
+species.peixe.plural	peixes	fish
+species.tubarao	tubarão	shark
+species.tubarao.plural	tubarões	sharks
+species.passaro	pássaro	bird
+species.passaro.plural	pássaros	birds
+species.dragao	dragão	dragon
+species.dragao.plural	dragões	dragons
+species.aranha_gigante	aranha gigante	giant spider
+species.aranha_gigante.plural	aranhas gigantes	giant spiders
+species.zumbi	zumbi	zombie
+species.zumbi.plural	zumbis	zombies
+species.humano_elfo	meio-elfo	half-elf
+species.humano_elfo.plural	meios-elfos	half-elves
+species.humano_anao	meio-anão	half-dwarf
+species.humano_anao.plural	meios-anões	half-dwarves
+species.humano_orc	meio-orc	half-orc
+species.humano_orc.plural	meios-orcs	half-orcs
+species.elfo_anao	mestiço de elfo e anão	elf and dwarf mix
+species.elfo_anao.plural	mestiços de elfo e anão	elf and dwarf mixes
+species.elfo_orc	mestiço de elfo e orc	elf and orc mix
+species.elfo_orc.plural	mestiços de elfo e orc	elf and orc mixes
+species.anao_orc	mestiço de anão e orc	dwarf and orc mix
+species.anao_orc.plural	mestiços de anão e orc	dwarf and orc mixes
+biome.oceano_profundo	oceano profundo	deep ocean
+biome.oceano	oceano	ocean
+biome.raso	água rasa	shallows
+biome.rio	rio	river
+biome.lago	lago	lake
+biome.praia	praia	beach
+biome.deserto	deserto	desert
+biome.savana	savana	savanna
+biome.planicie	planície	plains
+biome.floresta	floresta	forest
+biome.selva	selva	jungle
+biome.pantano	pântano	swamp
+biome.taiga	taiga	taiga
+biome.tundra	tundra	tundra
+biome.neve	neve	snow
+biome.montanha	montanha	mountain
+biome.pico	pico nevado	snowy peak
+biome.lava	lava	lava
+biome.cinzas	terra queimada	burnt land
+biome.campo_fertil	campo fértil	fertile field
+biome.mangue	mangue	mangrove
+biome.oasis	oásis	oasis
+biome.terra_rachada	terra rachada	cracked earth
+biome.gelo	gelo marinho	sea ice
+biome.vulcao	vulcão	volcano
+building.fogueira	fogueira	campfire
+building.casa	casa	house
+building.celeiro	celeiro	granary
+building.fazenda	fazenda	farm
+building.muralha	muralha	wall
+building.torre	torre de guarda	watchtower
+building.castelo	castelo	castle
+building.serraria	serraria	sawmill
+building.mina	mina	mine
+building.ferraria	ferraria	smithy
+building.mercado	mercado	market
+building.templo	templo	temple
+building.prefeitura	prefeitura	town hall
+building.banco	banco	bank
+building.biblioteca	biblioteca	library
+building.taverna	taverna	tavern
+building.quartel	quartel	barracks
+building.poco	poço	well
+building.moinho	moinho de vento	windmill
+building.porto	porto	port
+building.vulcao	vulcão	volcano
+building.ruina	ruína	ruin
+resource.arvore	árvore	tree
+resource.arvore_selva	árvore da selva	jungle tree
+resource.pinheiro	pinheiro	pine
+resource.arvore_pantano	árvore do pântano	swamp tree
+resource.arvore_seca	árvore seca	dry tree
+resource.arbusto	arbusto de frutas	berry bush
+resource.palmeira	palmeira	palm tree
+resource.cacto	cacto	cactus
+resource.pedra	pedregulho	boulder
+resource.ferro	veio de ferro	iron vein
+resource.carvao	veio de carvão	coal vein
+resource.cobre	veio de cobre	copper vein
+resource.estanho	veio de estanho	tin vein
+resource.ouro	veio de ouro	gold vein
+resource.gema	veio de gemas	gem vein
+material.comida	comida	food
+material.madeira	madeira	wood
+material.pedra	pedra	stone
+material.ferro	ferro	iron
+material.carvao	carvão	coal
+material.cobre	cobre	copper
+material.estanho	estanho	tin
+material.ouro	ouro	gold
+material.gema	gemas	gems
+build_material.palha	palha e barro	straw and clay
+build_material.madeira	madeira	wood
+build_material.pedra	pedra	stone
+build_material.lavrada	pedra lavrada	cut stone
+equipment.porrete	porrete	club
+equipment.lanca	lança	spear
+equipment.espada	espada	sword
+equipment.arco	arco	bow
+equipment.machado	machado de guerra	battle axe
+equipment.escudo_madeira	escudo de madeira	wooden shield
+equipment.escudo_ferro	escudo de ferro	iron shield
+equipment.couro	armadura de couro	leather armor
+equipment.cota	cota de malha	chain mail
+equipment.placas	armadura de placas	plate armor
+tech.fogo	domínio do fogo	mastery of fire
+tech.fogo.about	A fogueira em volta da qual o bando dorme. É a primeira moradia que existe.	The campfire the band sleeps around. It is the first home there is.
+tech.pedra_lascada	pedra lascada	chipped stone
+tech.pedra_lascada.about	Uma lasca amarrada num pau. Não é bonito e resolve.	A flake tied to a stick. Not pretty, and it works.
+tech.coleta	coleta organizada	organized gathering
+tech.coleta.about	Saber onde a fruta nasce e voltar lá na estação certa.	Knowing where the fruit grows and going back in the right season.
+tech.caca	caça em grupo	group hunting
+tech.caca.about	Cercar o bicho em vez de correr atrás dele.	Surrounding the animal instead of running after it.
+tech.abrigo	abrigo	shelter
+tech.abrigo.about	Parede de barro e teto de palha. Dá para ter filho debaixo de um teto.	Clay walls and a straw roof. Children can be born under a roof.
+tech.agricultura	agricultura	agriculture
+tech.agricultura.about	Plantar em vez de procurar. É o que prende um povo a um lugar.	Planting instead of searching. It is what ties a people to a place.
+tech.cestaria	cestaria e armazenagem	basketry and storage
+tech.cestaria.about	Guardar a colheita para o inverno sem que ela apodreça.	Keeping the harvest for the winter without it rotting.
+tech.arco_e_flecha	arco e flecha	bow and arrow
+tech.arco_e_flecha.about	Matar de longe. Muda a caça e muda a guerra.	Killing from afar. It changes the hunt and it changes war.
+tech.carpintaria	carpintaria	carpentry
+tech.carpintaria.about	Viga, encaixe e serra. A construção deixa de ser barro e passa a ser madeira.	Beam, joint and saw. Buildings stop being clay and start being wood.
+tech.fermentacao	fermentação	fermentation
+tech.fermentacao.about	Cerveja, pão e um lugar para o povo se juntar à noite.	Beer, bread and a place for people to gather at night.
+tech.alvenaria	alvenaria	masonry
+tech.alvenaria.about	Pedra assentada. O que se ergue com ela não cai com um empurrão.	Stone well laid. What is built with it does not fall with a push.
+tech.moagem	moagem	milling
+tech.moagem.about	O vento fazendo o trabalho do braço. A lavoura passa a render.	The wind doing the work of the arm. The fields begin to pay off.
+tech.metalurgia	metalurgia	metallurgy
+tech.metalurgia.about	Tirar metal da rocha e dobrá-lo no fogo.	Pulling metal out of rock and bending it in fire.
+tech.navegacao	navegação	navigation
+tech.navegacao.about	Casco, remo e vela. O mar deixa de ser parede e vira estrada.	Hull, oar and sail. The sea stops being a wall and becomes a road.
+tech.escrita	escrita	writing
+tech.escrita.about	Guardar o que se sabe fora da cabeça de quem sabe.	Keeping what is known outside the head of who knows it.
+tech.moeda	moeda cunhada	minted coin
+tech.moeda.about	Um pedaço de metal que vale o mesmo em toda parte. Sem isso não há feira.	A piece of metal worth the same everywhere. Without it there is no market.
+tech.cantaria	cantaria	stonecutting
+tech.cantaria.about	Pedra lavrada, arco e abóbada. O que se ergue agora atravessa séculos.	Cut stone, arch and vault. What is built now outlives centuries.
+tech.aco	aço	steel
+tech.aco.about	Ferro com carbono na medida. Corta o que o ferro só amassa.	Iron with just enough carbon. It cuts what iron only dents.
+tech.banca	banca	banking
+tech.banca.about	Empréstimo, juro e cofre. O ouro parado passa a trabalhar.	Loan, interest and vault. Idle gold goes to work.
+trait.forte	forte	strong
+trait.forte.about	Bate mais forte e aguenta mais, mas não é dos mais rápidos.	Hits harder and takes more, but is not among the fastest.
+trait.franzino	franzino	frail
+trait.franzino.about	Pouco osso e pouca carne. Corre bem e apanha mal.	Little bone and little flesh. Runs well and takes a beating badly.
+trait.agil	ágil	agile
+trait.agil.about	Anda muito mais que os outros. Chega antes em tudo.	Moves much more than the others. Gets everywhere first.
+trait.lento	lento	slow
+trait.lento.about	Demora a chegar em qualquer lugar, mas não se abala fácil.	Takes long to get anywhere, but is not easily shaken.
+trait.gordo	gordo	fat
+trait.gordo.about	Come muito e anda pouco. Em compensação, resiste ao que derruba os outros.	Eats a lot and walks little. In return, resists what takes the others down.
+trait.magro	magro	thin
+trait.magro.about	Come pouco e se move bem. Um mau ano derruba primeiro os outros.	Eats little and moves well. A bad year takes the others first.
+trait.robusto	robusto	hardy
+trait.robusto.about	Envelhece devagar. Enterra os contemporâneos e continua trabalhando.	Ages slowly. Buries everyone of the same age and goes on working.
+trait.doentio	doentio	sickly
+trait.doentio.about	Vida curta e corpo frágil.	Short life and a fragile body.
+trait.sabio	sábio	wise
+trait.sabio.about	Vale por uma biblioteca pequena. O reino descobre mais rápido por causa dele.	Worth a small library. The realm discovers faster because of them.
+trait.tolo	tolo	foolish
+trait.tolo.about	Não aprende e não ensina.	Does not learn and does not teach.
+trait.ganancioso	ganancioso	greedy
+trait.ganancioso.about	Junta ouro depressa, e é o primeiro a se revoltar contra um imposto.	Piles up gold fast, and is the first to rise against a tax.
+trait.generoso	generoso	generous
+trait.generoso.about	Nunca vai ser o mais rico da vila, e nunca vai ser quem começa a revolta.	Will never be the richest in the village, nor the one who starts the revolt.
+trait.destemido	destemido	fearless
+trait.destemido.about	Não recua ferido. Morre mais, e leva gente junto.	Does not back off when wounded. Dies more, and takes others along.
+trait.covarde	covarde	cowardly
+trait.covarde.about	Sai de perto na primeira dor. Vive mais que os corajosos.	Leaves at the first pain. Outlives the brave.
+trait.belo	belo	beautiful
+trait.belo.about	Acha par antes de todo mundo, e o povo gosta de quem é bonito.	Finds a mate before everyone, and people like whoever is good-looking.
+trait.feio	feio	ugly
+trait.feio.about	Fica para o fim da fila.	Goes to the end of the line.
+trait.fertil	fértil	fertile
+trait.fertil.about	Tem filho atrás de filho. Uma família dessas ocupa uma vila em duas gerações.	One child after another. A family like this fills a village in two generations.
+trait.esteril	estéril	barren
+trait.esteril.about	Não deixa descendente. A linhagem morre com ele.	Leaves no descendants. The bloodline dies with them.
+trait.imortal	imortal	immortal
+trait.imortal.about	A velhice não o alcança. Só morre de fome, fogo ou espada, e o mundo lembra dele.	Old age does not reach them. Only hunger, fire or sword kills, and the world remembers them.
+profession.0	sem ofício	no trade
+profession.1	lavrador	farmer
+profession.2	lenhador	woodcutter
+profession.3	mineiro	miner
+profession.4	construtor	builder
+profession.5	ferreiro	smith
+profession.6	mercador	merchant
+profession.7	estudioso	scholar
+season.0	primavera	spring
+season.1	verão	summer
+season.2	outono	autumn
+season.3	inverno	winter
+era.0	tribal	tribal
+era.1	de aldeias	of villages
+era.2	de reino	of kingdoms
+era.3	imperial	imperial
+level.1	acampamento	camp
+level.2	aldeia	hamlet
+level.3	vila	village
+level.4	cidade	town
+level.5	metrópole	metropolis
+cause.hunger	fome	hunger
+cause.old_age	velhice	old age
+cause.combat	combate	combat
+cause.preyed	virou presa	eaten by a predator
+cause.fire	fogo	fire
+cause.drowned	afogamento	drowning
+cause.plague	praga	plague
+cause.player	mão de um deus	the hand of a god
+cause.disaster	desastre	disaster
+cause.fished	pesca	fished
+cause.boarded	embarcou	went aboard
+motive.undeclared	sem motivo declarado	no declared motive
+motive.god	vontade de um deus	the will of a god
+motive.border	disputa de fronteira com {realm}	border dispute with {realm}
+motive.hatred	ódio antigo aos {people}	old hatred of the {people}
+motive.enmity	inimizade declarada contra {realm}	open enmity against {realm}
+motive.grudge	vingança pelo sangue derramado por {realm}	revenge for the blood spilled by {realm}
+motive.land	terra: {realm} tem mais chão do que precisa	land: {realm} has more ground than it needs
+motive.hunger	fome: os celeiros de {realm} estão cheios	hunger: the granaries of {realm} are full
+motive.weakness	{realm} está fraco demais para se defender	{realm} is too weak to defend itself
+motive.ally	defesa de {realm}	defense of {realm}
+motive.alliance	aliança com {realm}	alliance with {realm}
+motive.rebellion	rebelião de {village}	rebellion of {village}
+reply.tax_none	{village} não cobra mais imposto nenhum.	{village} no longer charges any tax.
+reply.tax_set	{village} passa a cobrar {percent}% de imposto.	{village} now charges a {percent}% tax.
+reply.tax_harsh	{village} passa a cobrar {percent}%. Isso vai doer.	{village} now charges {percent}%. This will hurt.
+reply.colony_too_few	Gente de menos para dividir.	Too few people to split.
+reply.colony_no_supplies	Falta comida e madeira para a viagem.	There is not enough food and wood for the trip.
+reply.colony_left	Os colonos partiram.	The settlers have left.
+reply.colony_no_place	Não acharam lugar bom para se instalar.	They found no good place to settle.
+reply.aid_other_realm	Só dá para socorrer aldeia do mesmo reino.	Only a village of the same realm can be helped.
+reply.aid_sent	A carga foi enviada.	The cargo was sent.
+reply.aid_nothing	Não há o que enviar.	There is nothing to send.
+reply.knows_everything	{realm} já sabe tudo o que há para saber.	{realm} already knows all there is to know.
+reply.discovered	{realm} descobriu {tech}.	{realm} discovered {tech}.
+reply.revolt_no_realm	Esta vila não tem reino do qual se separar.	This village has no realm to leave.
+reply.revolt_only_village	{realm} só tem esta vila. Não há do que se separar.	{realm} has only this village. There is nothing to leave.
+reply.revolt_capital	A capital não se rebela contra si mesma.	The capital does not rebel against itself.
+reply.revolt_nobody	Não há gente aqui para levantar bandeira nenhuma.	There is nobody here to raise any flag.
+reply.revolt_rose	{village} levantou a própria bandeira contra {realm}.	{village} raised its own flag against {realm}.
+reply.revolt_failed	A revolta não pegou.	The revolt did not catch on.
+reply.already_know	Já se conhecem.	They already know each other.
+reply.revealed	Agora sabem que {realm} existe.	Now they know that {realm} exists.
+reply.hatred_unknown	Um não sabe do outro. Revele antes.	They do not know of each other. Reveal first.
+reply.hatred_sown	O ódio foi semeado. Agora é esperar.	Hatred was sown. Now wait.
+reply.already_at_war	Já estão em guerra.	They are already at war.
+reply.war_declared	A guerra foi declarada.	War was declared.
+reply.not_at_war	Não há guerra entre eles.	There is no war between them.
+reply.peace_signed	A paz foi assinada.	Peace was signed.
+reply.already_allied	Já são aliados.	They are already allies.
+reply.ally_after_peace	Faça a paz antes de propor aliança.	Make peace before proposing an alliance.
+reply.alliance_signed	A aliança foi firmada.	The alliance was signed.
+reply.not_allied	Não são aliados.	They are not allies.
+reply.alliance_broken	A aliança foi rompida.	The alliance was broken.
+state.0	parado	idle
+state.1	vagando	wandering
+state.2	procurando comida	looking for food
+state.3	caçando	hunting
+state.4	fugindo	fleeing
+state.5	procurando par	looking for a mate
+state.6	atacando	attacking
+state.7	voltando para casa	going home
+state.8	trabalhando	working
+state.9	dormindo	sleeping
+focus.equilibrio	equilíbrio	balance
+focus.equilibrio.about	A aldeia cuida do que estiver faltando no momento.	The village takes care of whatever is missing at the moment.
+focus.comida	lavoura	farming
+focus.comida.about	Todo esforço vai para comida: cresce rápido e passa fome com menos frequência.	All effort goes to food: it grows fast and starves less often.
+focus.exercito	exército	army
+focus.exercito.about	Ferro, forja e muralha na frente de tudo. Mais gente vira soldado.	Iron, forge and walls before anything else. More people become soldiers.
+focus.obras	construção	building
+focus.obras.about	Constrói sem parar, enquanto houver material.	Builds without stopping, as long as there is material.
+tax.nenhum	nenhum	none
+tax.nenhum.about	Ninguém paga nada. O povo enriquece e o cofre do reino seca.	Nobody pays anything. The people get rich and the treasury of the realm dries up.
+tax.leve	leve	light
+tax.leve.about	Cobrança branda: quase não se sente.	A mild charge: hardly felt.
+tax.normal	normal	normal
+tax.normal.about	O padrão. Sustenta o reino sem revolta.	The standard. It keeps the realm going without revolt.
+tax.pesado	pesado	heavy
+tax.pesado.about	Enche o tesouro depressa e corrói a lealdade.	Fills the treasury fast and eats away at loyalty.
+tax.brutal	brutal	brutal
+tax.brutal.about	O reino fica rico e o povo, furioso. É assim que se compra uma rebelião.	The realm gets rich and the people get furious. This is how you buy a rebellion.
+category.terreno	terreno	terrain
+category.bioma	biomas	biomes
+category.natureza	natureza	nature
+category.vida	vida	life
+category.construcao	obras	buildings
+category.destruicao	destruição	destruction
+category.reino	reinos	realms
+category.saber	saber	knowledge
+size.pequeno	pequeno	small
+size.medio	médio	medium
+size.grande	grande	large
+size.enorme	enorme	huge
+size.imenso	imenso	immense
+size.continental	continental	continental
+size.colossal	colossal	colossal
+size.planeta	planeta	planet
+power.elevar	Elevar	Raise
+power.elevar.about	Levanta o terreno. Levantado o bastante, o mar vira ilha e a ilha vira montanha.	Lifts the terrain. Lifted enough, the sea becomes an island and the island a mountain.
+power.rebaixar	Rebaixar	Lower
+power.rebaixar.about	Afunda o terreno. Vai fundo demais e o mar entra.	Sinks the terrain. Go too deep and the sea comes in.
+power.agua	Água	Water
+power.agua.about	Alaga a região.	Floods the area.
+power.planicie	Campo	Field
+power.planicie.about	Cobre o chão de grama.	Covers the ground with grass.
+power.floresta	Floresta	Forest
+power.floresta.about	Planta mata fechada. Boa para elfos, e ótima para o fogo.	Plants thick woods. Good for elves, and great for fire.
+power.deserto	Areia	Sand
+power.deserto.about	Seca a terra.	Dries the land.
+power.montanha	Montanha	Mountain
+power.montanha.about	Ergue rocha. Nada anda por cima.	Raises rock. Nothing walks over it.
+power.lava	Lava	Lava
+power.lava.about	Rocha derretida. Mata o que pisar.	Molten rock. Kills whatever steps on it.
+power.neve	Nevar	Snow
+power.neve.about	Congela a regiao. O que era campo vira gelo, e quem vive de pasto some.	Freezes the area. What was field turns to ice, and whoever lives off grass disappears.
+power.pantano	Pantano	Swamp
+power.pantano.about	Encharca a terra e enche de mato.	Soaks the land and fills it with weeds.
+power.limpar	Limpar	Clear
+power.limpar.about	Tira arvores, pedras e construcoes do caminho, sem mexer no chao.	Takes trees, stones and buildings out of the way, without touching the ground.
+power.criar	Criar ser	Create being
+power.criar.about	Põe no mundo a criatura escolhida na lista ao lado.	Puts in the world the creature chosen in the list beside.
+power.curar	Curar	Heal
+power.curar.about	Restaura a vida, mata a fome e limpa doença de quem estiver perto.	Restores life, ends hunger and cleans disease from whoever is near.
+power.aldeia	Fundar reino	Found realm
+power.aldeia.about	Funda um reino novo do povo escolhido, com aldeia e primeiros moradores.	Founds a new realm of the chosen people, with a village and its first settlers.
+power.fertilizar	Fertilizar	Fertilize
+power.fertilizar.about	A terra floresce: mato no ponto maximo, arvores e arbustos cheios de novo.	The land blooms: grass at its peak, trees and bushes full again.
+power.mutar	Mutacao	Mutation
+power.mutar.about	Da um traco novo, sorteado, a cada ser inteligente daqui. Pode sair forte, sabio, ganancioso, ou imortal.	Gives a new random trait to every intelligent being here. It may be strong, wise, greedy, or immortal.
+power.domesticar	Domesticar	Tame
+power.domesticar.about	Os bichos daqui passam a pertencer ao reino mais proximo, que deixa de caca-los.	The animals here now belong to the nearest realm, which stops hunting them.
+power.converter	Converter	Convert
+power.converter.about	Quem estiver aqui troca de bandeira e passa a servir ao reino mais proximo.	Whoever is here changes flags and serves the nearest realm.
+power.raio	Relâmpago	Lightning
+power.raio.about	Um golpe seco: mata no ponto e acende o que for inflamável.	One sharp strike: kills on the spot and lights whatever burns.
+power.fogo	Fogo	Fire
+power.fogo.about	Acende. O resto se espalha sozinho, e não pergunta de quem é a floresta.	Lights it. The rest spreads by itself, and does not ask whose forest it is.
+power.meteoro	Meteoro	Meteor
+power.meteoro.about	Abre uma cratera, mata tudo em volta e ateia fogo na borda.	Opens a crater, kills everything around and sets the edge on fire.
+power.bomba	Extinguir	Extinguish
+power.bomba.about	Apaga toda a vida da área, sem tocar no terreno.	Wipes out all life in the area, without touching the terrain.
+power.praga	Praga	Plague
+power.praga.about	Infecta quem estiver perto. A doença passa de um para outro e quem morre dela pode levantar como zumbi.	Infects whoever is near. It passes from one to another, and whoever dies of it may rise as a zombie.
+power.terremoto	Terremoto	Earthquake
+power.terremoto.about	Sacode o chão: derruba construções e racha o terreno.	Shakes the ground: brings buildings down and cracks the terrain.
+power.tsunami	Maremoto	Tsunami
+power.tsunami.about	A agua avanca e engole a costa. O que era terra some do mapa.	The water advances and swallows the coast. What was land leaves the map.
+power.tornado	Tornado	Tornado
+power.tornado.about	Arranca o que encontra: arvores, telhados e quem estiver por perto.	Tears away what it finds: trees, roofs and whoever is near.
+power.iluminar	Iluminar	Enlighten
+power.iluminar.about	Os reinos daqui descobrem na hora a proxima coisa que estavam para descobrir, e ganham um empurrao de conhecimento por cima.	The realms here discover at once the next thing they were about to, and get a push of knowledge on top.
+power.revoltar	Incitar revolta	Incite revolt
+power.revoltar.about	Derruba a lealdade de quem estiver aqui. As vilas que ja estavam mal se separam do reino na hora, levando o territorio, e ja nascem em guerra com ele.	Brings down the loyalty of whoever is here. Villages already unhappy leave the realm at once with their territory, and are born at war with it.
+power.revelar	Revelacao	Revelation
+power.revelar.about	Todo reino que tenha gente ou terra aqui passa a ser conhecido pelo mundo inteiro. Tira a névoa de cima deles.	Every realm with people or land here becomes known to the whole world. Lifts the fog off them.
+power.odio	Semear odio	Sow hatred
+power.odio.about	Envenena a relacao dos reinos daqui com todos os que eles conhecem. Nao declara guerra: da o motivo para ela.	Poisons relations between the realms here and all those they know. It does not declare war: it gives a reason for one.
+power.tregua	Tregua	Truce
+power.tregua.about	Encerra toda guerra entre os reinos daqui e limpa a magoa entre eles.	Ends every war between the realms here and clears the grudges between them.
+power.presente	Fartura	Plenty
+power.presente.about	Enche os celeiros da aldeia mais proxima: comida, madeira, pedra, ferro e ouro.	Fills the granaries of the nearest village: food, wood, stone, iron and gold.
+power.inspirar	Inspirar	Inspire
+power.inspirar.about	Levanta o animo das aldeias por perto e cura quem estiver ferido.	Lifts the spirits of the villages nearby and heals whoever is wounded.
+power.nivelar	Nivelar	Level
+power.nivelar.about	Aplaina o terreno na altura media da area. Bom para abrir chao onde uma vila caiba.	Flattens the terrain to the average height of the area. Good for making room for a village.
+power.erodir	Erodir	Erode
+power.erodir.about	Desgasta o relevo: pico vira morro, penhasco vira encosta. Nao muda a altura media.	Wears down the relief: a peak becomes a hill, a cliff becomes a slope. The average height stays.
+power.ilha	Ilha	Island
+power.ilha.about	Levanta uma ilha em cupula, mais alta no meio e com praia na borda.	Raises a domed island, higher in the middle and with a beach around it.
+power.depressao	Depressao	Basin
+power.depressao.about	Afunda uma bacia. Se passar do nivel do mar, vira lago ou enseada.	Sinks a basin. Past sea level it becomes a lake or a cove.
+power.umedecer	Umedecer	Moisten
+power.umedecer.about	Encharca o solo. Com o tempo o bioma acompanha: campo vira floresta, deserto vira savana.	Soaks the soil. In time the biome follows: field becomes forest, desert becomes savanna.
+power.ressecar	Ressecar	Dry out
+power.ressecar.about	Tira a agua do solo. Floresta vira campo, campo vira deserto.	Takes the water out of the soil. Forest becomes field, field becomes desert.
+power.aquecer	Aquecer	Warm
+power.aquecer.about	Esquenta a regiao. Tundra vira campo, campo vira savana, savana vira deserto.	Heats the area. Tundra becomes field, field becomes savanna, savanna becomes desert.
+power.resfriar	Resfriar	Cool
+power.resfriar.about	Esfria a regiao sem congelar tudo de uma vez, como a nevasca faz.	Cools the area without freezing everything at once, as a blizzard does.
+power.pavimentar	Estrada	Road
+power.pavimentar.about	Abre estrada. Quem anda por cima chega mais rapido.	Opens a road. Whoever walks on it arrives sooner.
+power.despavimentar	Tirar estrada	Remove road
+power.despavimentar.about	Devolve a estrada ao mato.	Gives the road back to the grass.
+power.chuva	Chuva	Rain
+power.chuva.about	Traz uma nuvem carregada para ca. Ela vai embora com o vento, molhando o caminho.	Brings a loaded cloud here. It leaves with the wind, watering the way.
+power.nevasca	Nevasca	Blizzard
+power.nevasca.about	Uma nuvem de neve. Onde ela passa, o chao esfria e embranquece.	A snow cloud. Where it passes, the ground cools and turns white.
+power.nublar	Nuvem	Cloud
+power.nublar.about	So a sombra passando. Nao chove, nao neva, so escurece o chao por um tempo.	Only the shadow passing. No rain, no snow, it just darkens the ground for a while.
+power.dissipar	Abrir o ceu	Clear the sky
+power.dissipar.about	Desfaz toda nuvem daqui. O sol volta na hora.	Breaks up every cloud here. The sun is back at once.
+power.virar_vento	Virar o vento	Turn the wind
+power.virar_vento.about	Gira o vento dominante um quarto de volta. Todas as nuvens do mundo mudam de rumo.	Turns the prevailing wind a quarter. Every cloud in the world changes course.
+power.apagar_fogo	Apagar	Put out
+power.apagar_fogo.about	Apaga o incendio daqui sem tocar em mais nada.	Puts out the fire here without touching anything else.
+power.desmatar	Desmatar	Clear woods
+power.desmatar.about	Arranca arvore, arbusto e veio de minerio. O chao fica limpo.	Pulls out trees, bushes and ore veins. The ground is left clean.
+power.capim	Capim	Grass
+power.capim.about	Enche o chao de mato. E o que os herbivoros comem.	Fills the ground with grass. It is what herbivores eat.
+power.estiagem	Estiagem	Drought
+power.estiagem.about	Seca o mato e o solo. Os rebanhos que viviam disso somem atras de comida.	Dries the grass and the soil. The herds that lived off it leave in search of food.
+power.cardume	Cardume	Shoal
+power.cardume.about	Solta peixe na agua daqui. Alimenta pesqueiro e predador do mar.	Releases fish in the water here. Feeds fishing boats and sea predators.
+power.revoada	Revoada	Flock
+power.revoada.about	Solta um bando de passaros.	Releases a flock of birds.
+power.matilha	Matilha	Pack
+power.matilha.about	Solta lobos. Eles vao cacar o que houver por perto.	Releases wolves. They will hunt whatever is near.
+power.rebanho	Rebanho	Herd
+power.rebanho.about	Solta ovelhas e veados. Comida em pe para quem cacar.	Releases sheep and deer. Food on legs for whoever hunts.
+power.envelhecer	Envelhecer	Age
+power.envelhecer.about	Passam-se anos na pele de quem esta aqui. Quem estava velho morre.	Years pass on the skin of whoever is here. Whoever was old dies.
+power.rejuvenescer	Rejuvenescer	Rejuvenate
+power.rejuvenescer.about	Devolve a juventude. Um velho volta a ter filhos e a trabalhar.	Gives youth back. An old person can have children and work again.
+power.saciar	Saciar	Feed
+power.saciar.about	Mata a fome de quem esta aqui, sem curar ferimento.	Ends the hunger of whoever is here, without healing wounds.
+power.esfomear	Esfomear	Starve
+power.esfomear.about	Deixa todo mundo daqui a beira da fome. O que eles fizerem a seguir e com voce.	Leaves everyone here on the edge of starving. What they do next is on you.
+power.enfurecer	Enfurecer	Enrage
+power.enfurecer.about	Quem estiver aqui parte para cima do vizinho mais proximo, seja ele quem for.	Whoever is here goes for the nearest neighbor, whoever that is.
+power.acalmar	Acalmar	Calm
+power.acalmar.about	Todo mundo daqui larga o que estava perseguindo e volta a vagar.	Everyone here drops what they were chasing and goes back to wandering.
+power.fecundar	Fecundar	Fertility
+power.fecundar.about	Zera a espera de filho de todo mundo daqui. A proxima geracao vem de uma vez.	Everyone here can have a child right now. The next generation comes all at once.
+power.estancar	Estancar	Hold births
+power.estancar.about	Ninguem daqui tem filho tao cedo. E o freio de uma populacao que fugiu do controle.	Nobody here has a child any time soon. The brake for a population out of control.
+power.espantar	Espantar	Scare off
+power.espantar.about	Todo mundo daqui sai correndo para longe do ponto onde voce clicou.	Everyone here runs away from the point you clicked.
+power.demolir	Demolir	Demolish
+power.demolir.about	Derruba construcao sem tocar em arvore, pedra nem no chao.	Brings buildings down without touching trees, stones or the ground.
+power.arruinar	Arruinar	Ruin
+power.arruinar.about	Transforma o que esta de pe em escombro. A ruina desmorona sozinha com o tempo.	Turns what stands into rubble. The ruin crumbles by itself in time.
+power.chuva_de_meteoros	Chuva de meteoros	Meteor shower
+power.chuva_de_meteoros.about	Sete meteoros de uma vez, espalhados pela area. Nao sobra muito.	Seven meteors at once, spread over the area. Not much is left.
+power.abismo	Abismo	Chasm
+power.abismo.about	Rasga o chao ate o fundo. O mar entra, e o que estava em cima nao volta.	Tears the ground open to the bottom. The sea comes in, and what was on top does not return.
+power.era_do_gelo	Era do gelo	Ice age
+power.era_do_gelo.about	Congela tudo: o chao, a agua e quem estiver do lado de fora.	Freezes everything: the ground, the water and whoever is outdoors.
+power.desertificar	Desertificar	Desertify
+power.desertificar.about	A terra racha e vira areia. Nada nasce ali por muito tempo.	The land cracks and turns to sand. Nothing grows there for a long time.
+power.queimada	Queimada	Wildfire
+power.queimada.about	Acende a area inteira de uma vez, em vez de um foco que se espalha.	Lights the whole area at once, instead of one fire that spreads.
+power.pestilencia	Pestilencia	Pestilence
+power.pestilencia.about	Doenca e fome juntas. Uma vila raramente sai inteira disso.	Disease and hunger together. A village rarely comes out of it whole.
+power.dizimar	Dizimar	Decimate
+power.dizimar.about	Metade dos que estao aqui cai, sorteada. A outra metade vive para contar.	Half of those here fall, drawn by lot. The other half lives to tell.
+power.fome_geral	Esvaziar celeiros	Empty granaries
+power.fome_geral.about	Some com a comida guardada das vilas daqui. Elas tem alguns dias antes do pior.	The stored food of the villages here vanishes. They have some days before the worst.
+power.arrasar	Arrasar vila	Raze village
+power.arrasar.about	A vila daqui deixa de existir. O que sobrar dela vira ruina no mapa.	The village here ceases to exist. What is left of it becomes ruins on the map.
+power.apagar_reino	Apagar reino	Erase realm
+power.apagar_reino.about	Todo reino com gente ou terra aqui e riscado do mapa, com todas as vilas dele.	Every realm with people or land here is struck off the map, with all its villages.
+power.maldicao	Maldicao	Curse
+power.maldicao.about	Derruba pela metade o animo das vilas e a lealdade de quem mora nelas.	Halves the spirits of the villages and the loyalty of whoever lives in them.
+power.enriquecer	Encher o cofre	Fill the vault
+power.enriquecer.about	Enche o tesouro dos reinos daqui. Rei rico compra exercito e paga obra.	Fills the treasury of the realms here. A rich king buys an army and pays for works.
+power.confiscar	Confiscar	Confiscate
+power.confiscar.about	Zera o tesouro dos reinos daqui e o ouro no bolso de quem mora aqui.	Empties the treasury of the realms here and the pockets of whoever lives here.
+power.coroar	Coroar	Crown
+power.coroar.about	O mais rico daqui vira rei do proprio reino, e a familia dele vira a casa real.	The richest one here becomes king of their own realm, and their family the royal house.
+power.desanimar	Desanimar	Dishearten
+power.desanimar.about	O animo das vilas daqui vai ao chao. Vila desanimada produz menos e cresce menos.	The spirits of the villages here hit the floor. A disheartened village makes less and grows less.
+power.expandir	Expandir fronteira	Expand border
+power.expandir.about	A vila daqui toma de uma vez todo o chao livre em volta, ate o limite do nivel dela.	The village here takes all the free land around at once, up to the limit of its level.
+power.retrair	Retrair fronteira	Shrink border
+power.retrair.about	Devolve o chao daqui a ninguem. As construcoes ficam de pe, sem territorio em volta.	Gives the land here back to nobody. Buildings stay up, with no territory around them.
+power.novo_cla	Fundar cla	Found clan
+power.novo_cla.about	Quem esta aqui passa a ser de um cla novo, com valores proprios. E a semente de uma revolta.	Whoever is here joins a new clan with values of its own. It is the seed of a revolt.
+power.unir	Unir	Unite
+power.unir.about	Os reinos daqui fazem as pazes e se aliam, dois a dois.	The realms here make peace and ally, two by two.
+power.separar	Romper aliancas	Break alliances
+power.separar.about	Desfaz toda alianca dos reinos daqui, com quem quer que seja.	Undoes every alliance of the realms here, with whomever it is.
+power.guerra_geral	Guerra de todos	War of all
+power.guerra_geral.about	Todo reino daqui declara guerra a todo outro reino daqui.	Every realm here declares war on every other realm here.
+power.povoar_vila	Povoar	Settle
+power.povoar_vila.about	Chega gente de fora para a vila daqui, ate onde ela tiver lugar.	People come from outside to the village here, as far as it has room.
+power.esquecer	Esquecer	Forget
+power.esquecer.about	Os reinos daqui perdem a descoberta mais recente que fizeram, e o que dependia dela.	The realms here lose their most recent discovery, and what depended on it.
+power.sabedoria	Sabedoria	Wisdom
+power.sabedoria.about	Um empurrao de conhecimento aos reinos daqui, sem entregar nada de graca.	A push of knowledge to the realms here, giving nothing for free.
+power.ignorancia	Ignorancia	Ignorance
+power.ignorancia.about	Zera o conhecimento acumulado dos reinos daqui. O que ja foi descoberto fica.	Clears the knowledge the realms here have gathered. What was already discovered stays.
+power.bioma_oceano_profundo	oceano profundo	deep ocean
+power.bioma_oceano_profundo.about	Pinta oceano profundo e ajusta o relevo para o bioma caber ali.	Paints deep ocean and fits the relief so the biome can exist there.
+power.bioma_oceano	oceano	ocean
+power.bioma_oceano.about	Pinta oceano e ajusta o relevo para o bioma caber ali.	Paints ocean and fits the relief so the biome can exist there.
+power.bioma_raso	água rasa	shallows
+power.bioma_raso.about	Pinta água rasa e ajusta o relevo para o bioma caber ali.	Paints shallows and fits the relief so the biome can exist there.
+power.bioma_rio	rio	river
+power.bioma_rio.about	Pinta rio e ajusta o relevo para o bioma caber ali.	Paints river and fits the relief so the biome can exist there.
+power.bioma_lago	lago	lake
+power.bioma_lago.about	Pinta lago e ajusta o relevo para o bioma caber ali.	Paints lake and fits the relief so the biome can exist there.
+power.bioma_praia	praia	beach
+power.bioma_praia.about	Pinta praia e ajusta o relevo para o bioma caber ali.	Paints beach and fits the relief so the biome can exist there.
+power.bioma_deserto	deserto	desert
+power.bioma_deserto.about	Pinta deserto e ajusta o relevo para o bioma caber ali.	Paints desert and fits the relief so the biome can exist there.
+power.bioma_savana	savana	savanna
+power.bioma_savana.about	Pinta savana e ajusta o relevo para o bioma caber ali.	Paints savanna and fits the relief so the biome can exist there.
+power.bioma_planicie	planície	plains
+power.bioma_planicie.about	Pinta planície e ajusta o relevo para o bioma caber ali.	Paints plains and fits the relief so the biome can exist there.
+power.bioma_floresta	floresta	forest
+power.bioma_floresta.about	Pinta floresta e ajusta o relevo para o bioma caber ali.	Paints forest and fits the relief so the biome can exist there.
+power.bioma_selva	selva	jungle
+power.bioma_selva.about	Pinta selva e ajusta o relevo para o bioma caber ali.	Paints jungle and fits the relief so the biome can exist there.
+power.bioma_pantano	pântano	swamp
+power.bioma_pantano.about	Pinta pântano e ajusta o relevo para o bioma caber ali.	Paints swamp and fits the relief so the biome can exist there.
+power.bioma_taiga	taiga	taiga
+power.bioma_taiga.about	Pinta taiga e ajusta o relevo para o bioma caber ali.	Paints taiga and fits the relief so the biome can exist there.
+power.bioma_tundra	tundra	tundra
+power.bioma_tundra.about	Pinta tundra e ajusta o relevo para o bioma caber ali.	Paints tundra and fits the relief so the biome can exist there.
+power.bioma_neve	neve	snow
+power.bioma_neve.about	Pinta neve e ajusta o relevo para o bioma caber ali.	Paints snow and fits the relief so the biome can exist there.
+power.bioma_montanha	montanha	mountain
+power.bioma_montanha.about	Pinta montanha e ajusta o relevo para o bioma caber ali.	Paints mountain and fits the relief so the biome can exist there.
+power.bioma_pico	pico nevado	snowy peak
+power.bioma_pico.about	Pinta pico nevado e ajusta o relevo para o bioma caber ali.	Paints snowy peak and fits the relief so the biome can exist there.
+power.bioma_lava	lava	lava
+power.bioma_lava.about	Pinta lava e ajusta o relevo para o bioma caber ali.	Paints lava and fits the relief so the biome can exist there.
+power.bioma_cinzas	terra queimada	burnt land
+power.bioma_cinzas.about	Pinta terra queimada e ajusta o relevo para o bioma caber ali.	Paints burnt land and fits the relief so the biome can exist there.
+power.bioma_campo_fertil	campo fértil	fertile field
+power.bioma_campo_fertil.about	Pinta campo fértil e ajusta o relevo para o bioma caber ali.	Paints fertile field and fits the relief so the biome can exist there.
+power.bioma_mangue	mangue	mangrove
+power.bioma_mangue.about	Pinta mangue e ajusta o relevo para o bioma caber ali.	Paints mangrove and fits the relief so the biome can exist there.
+power.bioma_oasis	oásis	oasis
+power.bioma_oasis.about	Pinta oásis e ajusta o relevo para o bioma caber ali.	Paints oasis and fits the relief so the biome can exist there.
+power.bioma_terra_rachada	terra rachada	cracked earth
+power.bioma_terra_rachada.about	Pinta terra rachada e ajusta o relevo para o bioma caber ali.	Paints cracked earth and fits the relief so the biome can exist there.
+power.bioma_gelo	gelo marinho	sea ice
+power.bioma_gelo.about	Pinta gelo marinho e ajusta o relevo para o bioma caber ali.	Paints sea ice and fits the relief so the biome can exist there.
+power.bioma_vulcao	vulcão	volcano
+power.bioma_vulcao.about	Pinta vulcão e ajusta o relevo para o bioma caber ali.	Paints volcano and fits the relief so the biome can exist there.
+power.plantar_arvore	árvore	tree
+power.plantar_arvore.about	Semeia árvore onde o chão aceitar. Rende madeira.	Sows tree wherever the ground allows. Yields wood.
+power.plantar_arvore_selva	árvore da selva	jungle tree
+power.plantar_arvore_selva.about	Semeia árvore da selva onde o chão aceitar. Rende madeira.	Sows jungle tree wherever the ground allows. Yields wood.
+power.plantar_pinheiro	pinheiro	pine
+power.plantar_pinheiro.about	Semeia pinheiro onde o chão aceitar. Rende madeira.	Sows pine wherever the ground allows. Yields wood.
+power.plantar_arvore_pantano	árvore do pântano	swamp tree
+power.plantar_arvore_pantano.about	Semeia árvore do pântano onde o chão aceitar. Rende madeira.	Sows swamp tree wherever the ground allows. Yields wood.
+power.plantar_arvore_seca	árvore seca	dry tree
+power.plantar_arvore_seca.about	Semeia árvore seca onde o chão aceitar. Rende madeira.	Sows dry tree wherever the ground allows. Yields wood.
+power.plantar_arbusto	arbusto de frutas	berry bush
+power.plantar_arbusto.about	Semeia arbusto de frutas onde o chão aceitar. Rende comida.	Sows berry bush wherever the ground allows. Yields food.
+power.plantar_palmeira	palmeira	palm tree
+power.plantar_palmeira.about	Semeia palmeira onde o chão aceitar. Rende comida.	Sows palm tree wherever the ground allows. Yields food.
+power.plantar_cacto	cacto	cactus
+power.plantar_cacto.about	Semeia cacto onde o chão aceitar. Rende comida.	Sows cactus wherever the ground allows. Yields food.
+power.plantar_pedra	pedregulho	boulder
+power.plantar_pedra.about	Enterra pedregulho no chão daqui. Rende pedra.	Buries boulder in the ground here. Yields stone.
+power.plantar_ferro	veio de ferro	iron vein
+power.plantar_ferro.about	Enterra veio de ferro no chão daqui. Rende ferro.	Buries iron vein in the ground here. Yields iron.
+power.plantar_carvao	veio de carvão	coal vein
+power.plantar_carvao.about	Enterra veio de carvão no chão daqui. Rende carvao.	Buries coal vein in the ground here. Yields coal.
+power.plantar_cobre	veio de cobre	copper vein
+power.plantar_cobre.about	Enterra veio de cobre no chão daqui. Rende cobre.	Buries copper vein in the ground here. Yields copper.
+power.plantar_estanho	veio de estanho	tin vein
+power.plantar_estanho.about	Enterra veio de estanho no chão daqui. Rende estanho.	Buries tin vein in the ground here. Yields tin.
+power.plantar_ouro	veio de ouro	gold vein
+power.plantar_ouro.about	Enterra veio de ouro no chão daqui. Rende ouro.	Buries gold vein in the ground here. Yields gold.
+power.plantar_gema	veio de gemas	gem vein
+power.plantar_gema.about	Enterra veio de gemas no chão daqui. Rende gema.	Buries gem vein in the ground here. Yields gems.
+power.erguer_fogueira	fogueira	campfire
+power.erguer_fogueira.about	A vila mais próxima ergue fogueira aqui, sem pagar nada por isso.	The nearest village raises a campfire here, without paying anything for it.
+power.erguer_casa	casa	house
+power.erguer_casa.about	A vila mais próxima ergue casa aqui, sem pagar nada por isso.	The nearest village raises a house here, without paying anything for it.
+power.erguer_celeiro	celeiro	granary
+power.erguer_celeiro.about	A vila mais próxima ergue celeiro aqui, sem pagar nada por isso.	The nearest village raises a granary here, without paying anything for it.
+power.erguer_fazenda	fazenda	farm
+power.erguer_fazenda.about	A vila mais próxima ergue fazenda aqui, sem pagar nada por isso.	The nearest village raises a farm here, without paying anything for it.
+power.erguer_muralha	muralha	wall
+power.erguer_muralha.about	A vila mais próxima ergue muralha aqui, sem pagar nada por isso.	The nearest village raises a wall here, without paying anything for it.
+power.erguer_torre	torre de guarda	watchtower
+power.erguer_torre.about	A vila mais próxima ergue torre de guarda aqui, sem pagar nada por isso.	The nearest village raises a watchtower here, without paying anything for it.
+power.erguer_castelo	castelo	castle
+power.erguer_castelo.about	A vila mais próxima ergue castelo aqui, sem pagar nada por isso.	The nearest village raises a castle here, without paying anything for it.
+power.erguer_serraria	serraria	sawmill
+power.erguer_serraria.about	A vila mais próxima ergue serraria aqui, sem pagar nada por isso.	The nearest village raises a sawmill here, without paying anything for it.
+power.erguer_mina	mina	mine
+power.erguer_mina.about	A vila mais próxima ergue mina aqui, sem pagar nada por isso.	The nearest village raises a mine here, without paying anything for it.
+power.erguer_ferraria	ferraria	smithy
+power.erguer_ferraria.about	A vila mais próxima ergue ferraria aqui, sem pagar nada por isso.	The nearest village raises a smithy here, without paying anything for it.
+power.erguer_mercado	mercado	market
+power.erguer_mercado.about	A vila mais próxima ergue mercado aqui, sem pagar nada por isso.	The nearest village raises a market here, without paying anything for it.
+power.erguer_templo	templo	temple
+power.erguer_templo.about	A vila mais próxima ergue templo aqui, sem pagar nada por isso.	The nearest village raises a temple here, without paying anything for it.
+power.erguer_prefeitura	prefeitura	town hall
+power.erguer_prefeitura.about	A vila mais próxima ergue prefeitura aqui, sem pagar nada por isso.	The nearest village raises a town hall here, without paying anything for it.
+power.erguer_banco	banco	bank
+power.erguer_banco.about	A vila mais próxima ergue banco aqui, sem pagar nada por isso.	The nearest village raises a bank here, without paying anything for it.
+power.erguer_biblioteca	biblioteca	library
+power.erguer_biblioteca.about	A vila mais próxima ergue biblioteca aqui, sem pagar nada por isso.	The nearest village raises a library here, without paying anything for it.
+power.erguer_taverna	taverna	tavern
+power.erguer_taverna.about	A vila mais próxima ergue taverna aqui, sem pagar nada por isso.	The nearest village raises a tavern here, without paying anything for it.
+power.erguer_quartel	quartel	barracks
+power.erguer_quartel.about	A vila mais próxima ergue quartel aqui, sem pagar nada por isso.	The nearest village raises barracks here, without paying anything for it.
+power.erguer_poco	poço	well
+power.erguer_poco.about	A vila mais próxima ergue poço aqui, sem pagar nada por isso.	The nearest village raises a well here, without paying anything for it.
+power.erguer_moinho	moinho de vento	windmill
+power.erguer_moinho.about	A vila mais próxima ergue moinho de vento aqui, sem pagar nada por isso.	The nearest village raises a windmill here, without paying anything for it.
+power.erguer_porto	porto	port
+power.erguer_porto.about	A vila mais próxima ergue porto aqui, sem pagar nada por isso.	The nearest village raises a port here, without paying anything for it.
+power.dom_forte	forte	strong
+power.dom_forte.about	Quem estiver aqui vira forte. Bate mais forte e aguenta mais, mas não é dos mais rápidos.	Whoever is here becomes strong. Hits harder and takes more, but is not among the fastest.
+power.dom_franzino	franzino	frail
+power.dom_franzino.about	Quem estiver aqui vira franzino. Pouco osso e pouca carne. Corre bem e apanha mal.	Whoever is here becomes frail. Little bone and little flesh. Runs well and takes a beating badly.
+power.dom_agil	ágil	agile
+power.dom_agil.about	Quem estiver aqui vira ágil. Anda muito mais que os outros. Chega antes em tudo.	Whoever is here becomes agile. Moves much more than the others. Gets everywhere first.
+power.dom_lento	lento	slow
+power.dom_lento.about	Quem estiver aqui vira lento. Demora a chegar em qualquer lugar, mas não se abala fácil.	Whoever is here becomes slow. Takes long to get anywhere, but is not easily shaken.
+power.dom_gordo	gordo	fat
+power.dom_gordo.about	Quem estiver aqui vira gordo. Come muito e anda pouco. Em compensação, resiste ao que derruba os outros.	Whoever is here becomes fat. Eats a lot and walks little. In return, resists what takes the others down.
+power.dom_magro	magro	thin
+power.dom_magro.about	Quem estiver aqui vira magro. Come pouco e se move bem. Um mau ano derruba primeiro os outros.	Whoever is here becomes thin. Eats little and moves well. A bad year takes the others first.
+power.dom_robusto	robusto	hardy
+power.dom_robusto.about	Quem estiver aqui vira robusto. Envelhece devagar. Enterra os contemporâneos e continua trabalhando.	Whoever is here becomes hardy. Ages slowly. Buries everyone of the same age and goes on working.
+power.dom_doentio	doentio	sickly
+power.dom_doentio.about	Quem estiver aqui vira doentio. Vida curta e corpo frágil.	Whoever is here becomes sickly. Short life and a fragile body.
+power.dom_sabio	sábio	wise
+power.dom_sabio.about	Quem estiver aqui vira sábio. Vale por uma biblioteca pequena. O reino descobre mais rápido por causa dele.	Whoever is here becomes wise. Worth a small library. The realm discovers faster because of them.
+power.dom_tolo	tolo	foolish
+power.dom_tolo.about	Quem estiver aqui vira tolo. Não aprende e não ensina.	Whoever is here becomes foolish. Does not learn and does not teach.
+power.dom_ganancioso	ganancioso	greedy
+power.dom_ganancioso.about	Quem estiver aqui vira ganancioso. Junta ouro depressa, e é o primeiro a se revoltar contra um imposto.	Whoever is here becomes greedy. Piles up gold fast, and is the first to rise against a tax.
+power.dom_generoso	generoso	generous
+power.dom_generoso.about	Quem estiver aqui vira generoso. Nunca vai ser o mais rico da vila, e nunca vai ser quem começa a revolta.	Whoever is here becomes generous. Will never be the richest in the village, nor the one who starts the revolt.
+power.dom_destemido	destemido	fearless
+power.dom_destemido.about	Quem estiver aqui vira destemido. Não recua ferido. Morre mais, e leva gente junto.	Whoever is here becomes fearless. Does not back off when wounded. Dies more, and takes others along.
+power.dom_covarde	covarde	cowardly
+power.dom_covarde.about	Quem estiver aqui vira covarde. Sai de perto na primeira dor. Vive mais que os corajosos.	Whoever is here becomes cowardly. Leaves at the first pain. Outlives the brave.
+power.dom_belo	belo	beautiful
+power.dom_belo.about	Quem estiver aqui vira belo. Acha par antes de todo mundo, e o povo gosta de quem é bonito.	Whoever is here becomes beautiful. Finds a mate before everyone, and people like whoever is good-looking.
+power.dom_feio	feio	ugly
+power.dom_feio.about	Quem estiver aqui vira feio. Fica para o fim da fila.	Whoever is here becomes ugly. Goes to the end of the line.
+power.dom_fertil	fértil	fertile
+power.dom_fertil.about	Quem estiver aqui vira fértil. Tem filho atrás de filho. Uma família dessas ocupa uma vila em duas gerações.	Whoever is here becomes fertile. One child after another. A family like this fills a village in two generations.
+power.dom_esteril	estéril	barren
+power.dom_esteril.about	Quem estiver aqui vira estéril. Não deixa descendente. A linhagem morre com ele.	Whoever is here becomes barren. Leaves no descendants. The bloodline dies with them.
+power.dom_imortal	imortal	immortal
+power.dom_imortal.about	Quem estiver aqui vira imortal. A velhice não o alcança. Só morre de fome, fogo ou espada, e o mundo lembra dele.	Whoever is here becomes immortal. Old age does not reach them. Only hunger, fire or sword kills, and the world remembers them.
+power.ensinar_coleta	coleta organizada	organized gathering
+power.ensinar_coleta.about	Os reinos daqui descobrem coleta organizada, e o que ela exige antes. Saber onde a fruta nasce e voltar lá na estação certa.	The realms here discover organized gathering, and what it needs first. Knowing where the fruit grows and going back in the right season.
+power.ensinar_caca	caça em grupo	group hunting
+power.ensinar_caca.about	Os reinos daqui descobrem caça em grupo, e o que ela exige antes. Cercar o bicho em vez de correr atrás dele.	The realms here discover group hunting, and what it needs first. Surrounding the animal instead of running after it.
+power.ensinar_abrigo	abrigo	shelter
+power.ensinar_abrigo.about	Os reinos daqui descobrem abrigo, e o que ela exige antes. Parede de barro e teto de palha. Dá para ter filho debaixo de um teto.	The realms here discover shelter, and what it needs first. Clay walls and a straw roof. Children can be born under a roof.
+power.ensinar_agricultura	agricultura	agriculture
+power.ensinar_agricultura.about	Os reinos daqui descobrem agricultura, e o que ela exige antes. Plantar em vez de procurar. É o que prende um povo a um lugar.	The realms here discover agriculture, and what it needs first. Planting instead of searching. It is what ties a people to a place.
+power.ensinar_cestaria	cestaria e armazenagem	basketry and storage
+power.ensinar_cestaria.about	Os reinos daqui descobrem cestaria e armazenagem, e o que ela exige antes. Guardar a colheita para o inverno sem que ela apodreça.	The realms here discover basketry and storage, and what it needs first. Keeping the harvest for the winter without it rotting.
+power.ensinar_arco_e_flecha	arco e flecha	bow and arrow
+power.ensinar_arco_e_flecha.about	Os reinos daqui descobrem arco e flecha, e o que ela exige antes. Matar de longe. Muda a caça e muda a guerra.	The realms here discover bow and arrow, and what it needs first. Killing from afar. It changes the hunt and it changes war.
+power.ensinar_carpintaria	carpintaria	carpentry
+power.ensinar_carpintaria.about	Os reinos daqui descobrem carpintaria, e o que ela exige antes. Viga, encaixe e serra. A construção deixa de ser barro e passa a ser madeira.	The realms here discover carpentry, and what it needs first. Beam, joint and saw. Buildings stop being clay and start being wood.
+power.ensinar_fermentacao	fermentação	fermentation
+power.ensinar_fermentacao.about	Os reinos daqui descobrem fermentação, e o que ela exige antes. Cerveja, pão e um lugar para o povo se juntar à noite.	The realms here discover fermentation, and what it needs first. Beer, bread and a place for people to gather at night.
+power.ensinar_alvenaria	alvenaria	masonry
+power.ensinar_alvenaria.about	Os reinos daqui descobrem alvenaria, e o que ela exige antes. Pedra assentada. O que se ergue com ela não cai com um empurrão.	The realms here discover masonry, and what it needs first. Stone well laid. What is built with it does not fall with a push.
+power.ensinar_moagem	moagem	milling
+power.ensinar_moagem.about	Os reinos daqui descobrem moagem, e o que ela exige antes. O vento fazendo o trabalho do braço. A lavoura passa a render.	The realms here discover milling, and what it needs first. The wind doing the work of the arm. The fields begin to pay off.
+power.ensinar_metalurgia	metalurgia	metallurgy
+power.ensinar_metalurgia.about	Os reinos daqui descobrem metalurgia, e o que ela exige antes. Tirar metal da rocha e dobrá-lo no fogo.	The realms here discover metallurgy, and what it needs first. Pulling metal out of rock and bending it in fire.
+power.ensinar_navegacao	navegação	navigation
+power.ensinar_navegacao.about	Os reinos daqui descobrem navegação, e o que ela exige antes. Casco, remo e vela. O mar deixa de ser parede e vira estrada.	The realms here discover navigation, and what it needs first. Hull, oar and sail. The sea stops being a wall and becomes a road.
+power.ensinar_escrita	escrita	writing
+power.ensinar_escrita.about	Os reinos daqui descobrem escrita, e o que ela exige antes. Guardar o que se sabe fora da cabeça de quem sabe.	The realms here discover writing, and what it needs first. Keeping what is known outside the head of who knows it.
+power.ensinar_moeda	moeda cunhada	minted coin
+power.ensinar_moeda.about	Os reinos daqui descobrem moeda cunhada, e o que ela exige antes. Um pedaço de metal que vale o mesmo em toda parte. Sem isso não há feira.	The realms here discover minted coin, and what it needs first. A piece of metal worth the same everywhere. Without it there is no market.
+power.ensinar_cantaria	cantaria	stonecutting
+power.ensinar_cantaria.about	Os reinos daqui descobrem cantaria, e o que ela exige antes. Pedra lavrada, arco e abóbada. O que se ergue agora atravessa séculos.	The realms here discover stonecutting, and what it needs first. Cut stone, arch and vault. What is built now outlives centuries.
+power.ensinar_aco	aço	steel
+power.ensinar_aco.about	Os reinos daqui descobrem aço, e o que ela exige antes. Ferro com carbono na medida. Corta o que o ferro só amassa.	The realms here discover steel, and what it needs first. Iron with just enough carbon. It cuts what iron only dents.
+power.ensinar_banca	banca	banking
+power.ensinar_banca.about	Os reinos daqui descobrem banca, e o que ela exige antes. Empréstimo, juro e cofre. O ouro parado passa a trabalhar.	The realms here discover banking, and what it needs first. Loan, interest and vault. Idle gold goes to work.

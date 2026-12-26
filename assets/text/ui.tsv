@@ -1,0 +1,480 @@
+# Words of the interface. Lines here come after sim.tsv and take the place of the ones with the same key.
+
+# ---- menu
+title	WORLDBOX 2	WORLDBOX 2
+continue	Continuar	Continue
+create_world	Criar mundo	Create world
+worlds	Mundos salvos	Saved worlds
+options	Opções	Options
+quit	Sair	Quit
+back	Voltar	Back
+resume	Continuar	Resume
+paused	Pausado	Paused
+pause.about	{0}, ano {1}	{0}, year {1}
+save_world	Salvar mundo	Save world
+to_menu	Sair para o menu	Quit to menu
+to_menu.tip	Fica guardado em Continuar	It is kept under Continue
+year	ano {0}	year {0}
+on	sim	on
+off	não	off
+none	nenhum	none
+loading	Abrindo o mundo	Opening the world
+
+update.ask	Versão {0}: procurar atualização	Version {0}: check for updates
+update.asking	Procurando...	Checking...
+update.newest	Versão {0}, a mais nova	Version {0}, the newest
+update.found	Instalar a versão {0}	Install version {0}
+update.fetching	Baixando...	Downloading...
+update.done	Abrindo a versão nova...	Opening the new version...
+update.offline	Sem conexão com o GitHub	No connection to GitHub
+update.not_found	Nenhuma versão publicada	No published version
+update.broken	O pacote veio com defeito	The package came damaged
+update.cannot_replace	Não deu para trocar o programa	Could not replace the program
+
+# ---- new world
+create	Criar	Create
+new.map	Terra	Land
+new.weather	Clima	Climate
+new.life	Vida	Life
+new.seed	Semente	Seed
+new.seed.tip	A mesma semente faz sempre o mesmo mundo	The same seed always makes the same world
+new.draw	Sortear	Shuffle
+new.draw.tip	Sorteia outra semente	Draws another seed
+new.size	Tamanho	Size
+new.size.tip	{0} por {1} quadros de terra. Quanto maior, mais demora para nascer	{0} by {1} tiles of land. The larger, the longer it takes to be born
+new.land	Terra seca	Dry land
+new.land.tip	Quanto do mapa fica acima do mar	How much of the map stays above the sea
+new.mountains	Relevo	Relief
+new.mountains.tip	Montanha separa povos e guarda minério	Mountains keep peoples apart and hold ore
+new.mountains.0	terreno manso	gentle land
+new.mountains.1	colinas	hills
+new.mountains.2	montanhas	mountains
+new.mountains.3	serras	ranges
+new.mountains.4	cordilheiras	great ranges
+new.islands	Ilhas	Islands
+new.islands.tip	Povo em ilha só se encontra depois de aprender a navegar	Island peoples only meet after learning to sail
+new.islands.0	continente	continent
+new.islands.1	recortado	jagged
+new.islands.2	ilhas grandes	large islands
+new.islands.3	arquipélago	archipelago
+new.islands.4	ilhotas	islets
+new.climate	Temperatura	Temperature
+new.climate.tip	Frio dá tundra e taiga, calor dá savana e deserto	Cold makes tundra and taiga, heat makes savanna and desert
+new.climate.0	glacial	glacial
+new.climate.1	frio	cold
+new.climate.2	temperado	temperate
+new.climate.3	quente	hot
+new.climate.4	escaldante	scorching
+new.humidity	Umidade	Humidity
+new.humidity.tip	Chuva faz floresta, seca faz deserto	Rain makes forests, drought makes deserts
+new.humidity.0	árido	arid
+new.humidity.1	seco	dry
+new.humidity.2	normal	normal
+new.humidity.3	chuvoso	rainy
+new.humidity.4	encharcado	soaked
+new.richness	Minérios	Ores
+new.richness.tip	Quanto ferro, cobre, ouro e gema há debaixo da terra	How much iron, copper, gold and gems lie underground
+new.richness.0	terra pobre	poor land
+new.richness.1	escassos	scarce
+new.richness.2	normal	normal
+new.richness.3	fartos	plenty
+new.richness.4	abundantes	abundant
+new.animals	Animais	Animals
+new.animals.tip	Caça e caçadores soltos no começo	Prey and hunters set free at the start
+new.animals.0	pouquíssimos	very few
+new.animals.1	poucos	few
+new.animals.2	normal	normal
+new.animals.3	muitos	many
+new.animals.4	lotado	crowded
+new.realms	Reinos	Realms
+new.realms.tip	Quantos povos já começam com uma aldeia	How many peoples start with a village
+new.migration	Migração	Migration
+new.migration.tip	Bicho que some do mapa volta a chegar de fora	Animals that vanish from the map come back from outside
+
+# ---- saves
+worlds.none	Nenhum mundo salvo ainda. Crie um e salve na pausa.	No saved worlds yet. Create one and save it from the pause menu.
+worlds.about	{0}, {1} MB	{0}, {1} MB
+worlds.erase	Apagar este mundo	Erase this world
+erase.title	Apagar {0}?	Erase {0}?
+erase.body	O arquivo some do computador e não dá para desfazer.	The file leaves the computer and this cannot be undone.
+erase.yes	Apagar	Erase
+erase.no	Manter	Keep
+erase.failed	Não deu para apagar o arquivo	Could not erase the file
+save	Salvar	Save
+save.name	Nome do mundo	Name of the world
+save.others	Ou escreva por cima de um destes	Or write over one of these
+save.empty	Escreva um nome antes	Write a name first
+saved	{0} foi salvo	{0} was saved
+shelved	O mundo anterior foi guardado como {0}	The previous world was kept as {0}
+replace.title	Trocar {0}?	Replace {0}?
+replace.body	Já existe um mundo salvo com esse nome. O antigo se perde.	There is already a saved world with this name. The old one is lost.
+replace.yes	Trocar	Replace
+replace.no	Manter os dois	Keep both
+fail.load	Não deu para abrir: {why}	Could not open: {why}
+fail.save	Não deu para salvar: {why}	Could not save: {why}
+ago.now	agora mesmo	just now
+ago.minute	há 1 minuto	1 minute ago
+ago.minutes	há {0} minutos	{0} minutes ago
+ago.hour	há 1 hora	1 hour ago
+ago.hours	há {0} horas	{0} hours ago
+ago.day	há 1 dia	1 day ago
+ago.days	há {0} dias	{0} days ago
+
+# ---- options
+options.game	Jogo	Game
+options.video	Vídeo	Video
+options.sound	Som	Sound
+options.controls	Controles	Controls
+options.usual	Voltar ao padrão	Restore defaults
+opt.language	Idioma	Language
+opt.language.tip	Muda na hora, inclusive a crônica	Changes at once, the chronicle too
+opt.scale	Tamanho da interface	Interface size
+opt.scale.tip	Vai de pixel em pixel inteiro, para nunca borrar	Goes by whole pixels, so it never blurs
+opt.hud	Painéis na tela	Panels on screen
+opt.hud.tip	Também troca durante o jogo, sem abrir as opções	Also changes while playing, without opening the options
+hud.full	completos	full
+hud.minimal	só os números	numbers only
+hud.none	nenhum	none
+opt.names	Nomes no mapa	Names on the map
+opt.names.tip	Reinos de longe, aldeias de perto	Realms from afar, villages up close
+opt.borders	Fronteiras	Borders
+opt.borders.tip	Pinta a terra com a cor de cada reino	Paints the land with the color of each realm
+opt.notices	Avisos	Notices
+opt.notices.tip	Guerra, revolta e feito raro aparecem no alto	Wars, revolts and rare feats show up at the top
+opt.shake	Tremor de tela	Screen shake
+opt.shake.tip	Em terremoto, meteoro e erupção	In earthquakes, meteors and eruptions
+opt.calm	Menos movimento	Less movement
+opt.calm.tip	Avisos sem animação e nenhum tremor	Notices without animation and no shaking
+opt.numbers	Números de desempenho	Performance numbers
+opt.numbers.tip	Quadros e passos da simulação por segundo	Frames and simulation steps per second
+opt.fullscreen	Tela cheia	Full screen
+opt.fullscreen.tip	Desligada, o jogo abre em janela	When off, the game opens in a window
+opt.limit	Limite de quadros	Frame limit
+opt.limit.tip	Acompanhar a tela evita imagem cortada	Following the screen avoids tearing
+limit.screen	o da tela	the screen's
+limit.none	sem limite	no limit
+opt.shadows	Sombras	Shadows
+opt.shadows.tip	Sombra do relevo, das árvores e das casas	Shadows of the relief, the trees and the houses
+opt.bloom	Brilho	Glow
+opt.bloom.tip	Luz em volta de lava, fogo e janela acesa	Light around lava, fire and lit windows
+opt.clouds	Nuvens	Clouds
+opt.clouds.tip	Desligadas, continua chovendo: só não se vê	When off, it still rains: you just do not see them
+video.about	O jogo desenha sempre no tamanho exato da tela, {0} por {1}: em outro, o pixel borra.	The game always draws at the exact size of the screen, {0} by {1}: at any other the pixels blur.
+opt.master	Volume geral	Master volume
+opt.master.tip	Tudo o que se ouve	Everything you hear
+opt.effects	Efeitos	Effects
+opt.effects.tip	Raio, sino, guerra e os botões	Lightning, bells, war and the buttons
+opt.ambient	Ambiente	Ambience
+opt.ambient.tip	Vento, mar, chuva e fogo do lugar que se vê	Wind, sea, rain and fire of the place you see
+key.space	Espaço	Space
+key.tip	Confirme e aperte a tecla nova. Esc desiste	Confirm and press the new key. Esc gives up
+key.swapped	Essa já era de "{0}", que ficou com a antiga	That one belonged to "{0}", which got the old one
+key.use	Usar o poder ou escolher	Use the power or select
+key.tools	Abrir as ferramentas	Open the tools
+key.sheet	Números e crônica	Numbers and chronicle
+key.follow	Ir até o aviso	Go to the notice
+key.pause_time	Parar o tempo	Stop time
+key.slower	Mais devagar	Slower
+key.faster	Mais rápido	Faster
+key.speed_1	Velocidade 1	Speed 1
+key.speed_2	Velocidade 2	Speed 2
+key.speed_3	Velocidade 4	Speed 4
+key.speed_4	Velocidade 8	Speed 8
+key.brush_less	Pincel menor	Smaller brush
+key.brush_more	Pincel maior	Larger brush
+key.zoom_in	Aproximar	Zoom in
+key.zoom_out	Afastar	Zoom out
+key.up	Câmera para cima	Camera up
+key.down	Câmera para baixo	Camera down
+key.left	Câmera para a esquerda	Camera left
+key.right	Câmera para a direita	Camera right
+key.hud	Mostrar ou esconder os painéis	Show or hide the panels
+
+# ---- the world being played
+stats.tip	Números do mundo e crônica	Numbers of the world and chronicle
+numbers	{0} quadros/s, {1} passos/s, {2} ms por passo	{0} frames/s, {1} steps/s, {2} ms per step
+map.tip	Clique para ir até lá	Click to go there
+speed.pause	Parar o tempo	Stop time
+speed.tip	Velocidade do tempo	Speed of time
+date	{0}, ano {1}	{0}, year {1}
+brush	Pincel	Brush
+hint.to_world	voltar ao mapa	back to the map
+category.bioma	bioma	biome
+category.construcao	obra	building
+category.reino	reino	realm
+category.terreno.about	Molda o chão do mundo	Shapes the ground of the world
+category.bioma.about	Pinta o bioma e ajusta o relevo para ele caber	Paints the biome and fits the relief to it
+category.natureza.about	Tempo, plantas, pedras e bichos	Weather, plants, stones and animals
+category.vida.about	Cria seres e mexe com quem já vive	Creates beings and touches those already alive
+category.construcao.about	Obras para a aldeia mais próxima, sem custo	Buildings for the nearest village, for free
+category.destruicao.about	Desastres de todo tamanho	Disasters of every size
+category.reino.about	Mexe com reis, cofres, fronteiras e alianças	Touches kings, vaults, borders and alliances
+category.saber.about	O que os reinos sabem, e o que esquecem	What the realms know, and what they forget
+
+side.village	Aldeia	Village
+side.orders	Ordens	Orders
+side.realm	Reino	Realm
+side.numbers	Números	Numbers
+side.chronicle	Crônica	Chronicle
+now	Agora	Now
+center	Ir até lá	Go there
+center.tip	Leva a câmera até aqui	Takes the camera there
+see_village	Ver aldeia	See village
+see_village.tip	Abre a ficha da aldeia desta pessoa	Opens the sheet of this person's village
+stock	Celeiro	Granary
+alive	Quem está vivo	Who is alive
+alive.none	Ninguém ainda	Nobody yet
+prices	Preços	Prices
+unit.price	{0} de ouro	{0} gold
+chronicle.empty	Nada aconteceu desde que este mundo foi aberto.	Nothing has happened since this world was opened.
+
+orders.focus	Foco do trabalho	Focus of the work
+orders.tax	Imposto: {0}%	Tax: {0}%
+orders.orders	Ordens	Orders
+orders.loyalty_low	Lealdade no chão: esta aldeia se separa a qualquer momento.	Loyalty at rock bottom: this village may break away at any moment.
+colonize	Fundar colônia	Found a colony
+colonize.tip	Manda parte dos moradores abrir uma aldeia nova	Sends part of the people to open a new village
+aid	Socorrer {0}	Help {0}
+aid.tip	Envia metade do estoque para essa aldeia, que passa fome	Sends half of the stock to that village, which is starving
+revolt	Incitar revolta	Incite revolt
+revolt.tip	A aldeia levanta bandeira própria e já nasce em guerra	The village raises its own flag and is born at war
+research	Revelar segredo	Reveal a secret
+research.tip	Ensina de graça a próxima descoberta deste reino	Teaches this realm its next discovery for free
+diplomacy	Diplomacia	Diplomacy
+strangers	Ainda não sabem que existem	They do not know of each other yet
+state.war	em guerra	at war
+state.ally	aliados	allies
+state.relation	relação {0}	relation {0}
+state.grudge	mágoa {0}	grudge {0}
+do.war	Guerra	War
+do.war.tip	Declara guerra. Os aliados dele entram junto	Declares war. Its allies join in
+do.peace	Paz	Peace
+do.peace.tip	Encerra a guerra entre os dois	Ends the war between them
+do.ally	Aliar	Ally
+do.ally.tip	Passam a comerciar e a guerrear juntos	They start to trade and to fight together
+do.break	Romper	Break
+do.break.tip	Desfaz a aliança	Undoes the alliance
+do.hatred	Ódio	Hatred
+do.hatred.tip	Envenena a relação e deixa mágoa. Não declara guerra	Poisons the relation and leaves a grudge. Does not declare war
+do.reveal	Revelar um ao outro	Reveal to each other
+do.reveal.tip	Os dois reinos passam a se conhecer	The two realms get to know each other
+
+# ---- sheets
+unit.gold	{n} de ouro	{n} gold
+unit.of	{a} de {b}	{a} of {b}
+unit.realms	{a} de {b} reinos	{a} of {b} realms
+unit.newborn	recém-nascido	newborn
+unit.years	{n} anos	{n} years
+unit.year	ano {n}	year {n}
+unit.percent	{n}%	{n}%
+unit.celsius	{n} °C	{n} °C
+nobody	ninguém	nobody
+only_realm	é o único reino	it is the only realm
+homeless	sem aldeia	no village
+no_realm	sem reino	no realm
+yes	sim	yes
+ground	chão	ground
+burning	em chamas	burning
+sick	doente	sick
+asleep_at_home	dormindo em casa	sleeping at home
+job.king	rei	king
+job.ruler	governante	ruler
+job.soldier	soldado	soldier
+diet.herbivore	come plantas	eats plants
+diet.carnivore	come carne	eats meat
+diet.omnivore	come de tudo	eats anything
+village.of	{level} de {people}	{level} of {people}
+bar.life	Vida	Life
+bar.food	Comida	Food
+bar.breath	Fôlego	Breath
+bar.loyalty	Lealdade	Loyalty
+bar.morale	Ânimo	Spirits
+row.people	Habitantes	People
+row.creatures	Seres vivos	Living beings
+row.realms	Reinos	Realms
+row.villages	Aldeias	Villages
+row.wars	Guerras	Wars
+row.seed	Semente	Seed
+row.king	Rei	King
+row.treasury	Tesouro	Treasury
+row.era	Era	Era
+row.known_techs	Descobertas	Discoveries
+row.builds_with	Constrói com	Builds with
+row.at_war	Em guerra com	At war with
+row.allies	Aliados	Allies
+row.knows	Conhece	Knows
+row.grudges	Guarda mágoa de	Holds a grudge against
+row.species	Espécie	Species
+row.realm	Reino	Realm
+row.clan	Clã	Clan
+row.wealth	Riqueza	Wealth
+row.skill	Prática	Skill
+row.worn	Usa	Wears
+row.carries	Carrega	Carries
+row.fights	Lutas	Fights
+row.blood	Sangue de	Blood of
+row.traits	Traços	Traits
+row.martial	Clã guerreiro	Warlike clan
+row.greed	Clã ganancioso	Greedy clan
+row.submission	Clã submisso	Submissive clan
+row.closedness	Clã fechado	Closed clan
+row.houses	Casas	Houses
+row.founded	Fundada no	Founded in
+row.ruler	Governante	Ruler
+row.ruler_gold	Ouro do governante	Gold of the ruler
+row.trades	Ofícios	Trades
+row.buildings	Obras	Buildings
+row.height	Altura	Height
+row.temperature	Temperatura	Temperature
+row.moisture	Umidade	Moisture
+row.plants	Vegetação	Vegetation
+row.resource	Recurso	Resource
+row.left	Resta	Left
+row.yields	Rende	Yields
+row.building	Construção	Building
+row.made_of	Feita de	Made of
+row.raised_by	Erguida por	Raised by
+row.road	Estrada	Road
+row.land_of	Terra de	Land of
+
+# ---- chronicle
+tale.created	o mundo {seed} nasceu	the world {seed} was born
+tale.realm_founded	{a} ergue a primeira bandeira	{a} raises its first flag
+tale.realm_fell	{a} deixa de existir	{a} is no more
+tale.war	{a} declara guerra a {b}: {motive}	{a} declares war on {b}: {motive}
+tale.met	{a} e {b} se encontram pela primeira vez	{a} and {b} meet for the first time
+tale.peace	{a} e {b} fazem as pazes	{a} and {b} make peace
+tale.hybrid	nasce o primeiro {who}, filho de {a} e {b}	the first {who} is born, child of {a} and {b}
+tale.prodigy	nasce {who}, {trait}	{who} is born, {trait}
+tale.tech	{a} descobre {tech}	{a} discovers {tech}
+tale.era	{a} entra na era {era}	{a} enters the age {era}
+tale.village_founded	{v} é fundada	{v} is founded
+tale.village_fell	{v} é abandonada	{v} is abandoned
+tale.conquered	{v} é tomada por {a}	{v} is taken by {a}
+tale.grew	{v} vira {level}	{v} becomes a {level}
+tale.new_house	{who} toma o trono de {a} e funda outra casa real	{who} takes the throne of {a} and starts another royal house
+tale.crowned	{who} é coroado em {a}	{who} is crowned in {a}
+tale.rebellion	{v} se rebela contra {old} e vira {new}	{v} rebels against {old} and becomes {new}
+tale.rebellion_many	{v} e mais {n} se rebelam contra {old} e viram {new}	{v} and {n} more rebel against {old} and become {new}
+tale.alliance	{a} e {b} viram aliados	{a} and {b} become allies
+tale.alliance_broken	{a} e {b} rompem a aliança	{a} and {b} break their alliance
+tale.eruption	um vulcão entra em erupção	a volcano erupts
+tale.migration	chegam {who} de fora	{who} arrive from outside
+said.focus	{village} agora cuida de {focus}	{village} now looks after {focus}
+gone.being	{who} morreu	{who} died
+gone.village	{who} deixou de existir	{who} is no more
+era.0	tribal	of tribes
+era.1	das aldeias	of villages
+era.2	dos reinos	of kingdoms
+era.3	dos impérios	of empires
+
+# ---- powers, short enough for one line
+power.elevar.about	Levanta o chão. O mar vira ilha e a ilha vira montanha	Lifts the ground. Sea becomes island, island becomes mountain
+power.rebaixar.about	Afunda o chão. Fundo demais, o mar entra	Sinks the ground. Too deep, and the sea comes in
+power.agua.about	Alaga a região	Floods the area
+power.planicie.about	Cobre o chão de grama	Covers the ground with grass
+power.floresta.about	Planta mata fechada: boa para elfos, ótima para o fogo	Plants thick woods: good for elves, great for fire
+power.deserto.about	Seca a terra até virar areia	Dries the land into sand
+power.montanha.about	Ergue rocha. Nada anda por cima	Raises rock. Nothing walks over it
+power.lava.about	Rocha derretida. Mata quem pisar	Molten rock. Kills whoever steps on it
+power.neve.about	Congela a região. Quem vive de pasto some	Freezes the area. Whoever lives off grass disappears
+power.pantano	Pântano	Swamp
+power.pantano.about	Encharca a terra e enche de mato	Soaks the land and fills it with weeds
+power.limpar.about	Tira árvores, pedras e obras, sem mexer no chão	Removes trees, stones and buildings, leaving the ground
+power.criar.about	Põe no mundo a espécie escolhida embaixo	Puts in the world the species chosen below
+power.curar.about	Cura ferida, fome e doença de quem estiver perto	Heals wounds, hunger and disease of whoever is near
+power.aldeia.about	Funda um reino do povo escolhido, já com moradores	Founds a realm of the chosen people, with settlers
+power.fertilizar.about	A terra floresce: capim alto, árvores e arbustos cheios	The land blooms: tall grass, full trees and bushes
+power.mutar	Mutação	Mutation
+power.mutar.about	Sorteia um traço novo para cada pessoa daqui	Draws a new trait for every person here
+power.domesticar.about	Os bichos daqui passam a ser do reino mais próximo	The animals here now belong to the nearest realm
+power.converter.about	Quem estiver aqui passa a servir ao reino mais próximo	Whoever is here now serves the nearest realm
+power.raio	Raio	Lightning
+power.raio.about	Mata no ponto e acende o que pega fogo	Kills on the spot and lights whatever burns
+power.fogo.about	Acende, e o resto se espalha sozinho	Lights it, and the rest spreads by itself
+power.meteoro.about	Abre cratera, mata em volta e ateia fogo na borda	Opens a crater, kills around it and burns the edge
+power.bomba.about	Apaga toda a vida da área, sem tocar no terreno	Wipes out all life in the area, sparing the terrain
+power.praga.about	Doença que passa adiante. Quem morre dela pode virar zumbi	A disease that spreads. Its dead may rise as zombies
+power.terremoto.about	Derruba construções e racha o terreno	Brings buildings down and cracks the terrain
+power.tsunami.about	O mar avança e engole a costa	The sea advances and swallows the coast
+power.tornado.about	Arranca árvores, telhados e quem estiver por perto	Tears away trees, roofs and whoever is near
+power.iluminar.about	Os reinos daqui descobrem na hora a próxima coisa	The realms here make their next discovery at once
+power.revoltar.about	Derruba a lealdade. Aldeia infeliz se separa em guerra	Breaks loyalty. Unhappy villages leave, already at war
+power.revelar	Revelação	Revelation
+power.revelar.about	O mundo inteiro passa a conhecer os reinos daqui	The whole world gets to know the realms here
+power.odio	Semear ódio	Sow hatred
+power.odio.about	Os reinos daqui passam a odiar quem conhecem	The realms here come to hate those they know
+power.tregua	Trégua	Truce
+power.tregua.about	Encerra as guerras daqui e limpa as mágoas	Ends the wars here and clears the grudges
+power.presente.about	Enche o celeiro da aldeia mais próxima	Fills the granary of the nearest village
+power.inspirar.about	Levanta o ânimo das aldeias e cura os feridos	Lifts the spirits of the villages and heals the wounded
+power.nivelar.about	Aplaina o terreno na altura média da área	Flattens the terrain to the average height
+power.erodir.about	Desgasta o relevo: pico vira morro, penhasco vira encosta	Wears the relief down: peaks to hills, cliffs to slopes
+power.ilha.about	Levanta uma ilha com praia na borda	Raises an island with a beach around it
+power.depressao	Depressão	Basin
+power.depressao.about	Afunda uma bacia, que pode virar lago	Sinks a basin, which may become a lake
+power.umedecer.about	Encharca o solo: campo vira floresta, com o tempo	Soaks the soil: in time, field becomes forest
+power.ressecar.about	Tira a água do solo: campo vira deserto, com o tempo	Drains the soil: in time, field becomes desert
+power.aquecer.about	Esquenta a região: tundra vira campo, savana vira deserto	Heats the area: tundra to field, savanna to desert
+power.resfriar.about	Esfria a região sem congelar tudo de uma vez	Cools the area without freezing it all at once
+power.pavimentar.about	Abre estrada. Quem anda nela chega mais rápido	Opens a road. Whoever walks on it arrives sooner
+power.despavimentar.about	Devolve a estrada ao mato	Gives the road back to the grass
+power.chuva.about	Traz uma nuvem carregada, que segue com o vento	Brings a loaded cloud, which leaves with the wind
+power.nevasca.about	Nuvem de neve: o chão esfria por onde ela passa	A snow cloud: the ground cools where it passes
+power.nublar.about	Nuvem sem chuva, só para dar sombra	A cloud without rain, just for the shade
+power.dissipar	Abrir o céu	Clear the sky
+power.dissipar.about	Desfaz as nuvens daqui. O sol volta na hora	Breaks up the clouds here. The sun is back at once
+power.virar_vento.about	Gira o vento um quarto de volta, no mundo todo	Turns the wind a quarter, all over the world
+power.apagar_fogo.about	Apaga o incêndio sem tocar em mais nada	Puts out the fire without touching anything else
+power.desmatar.about	Arranca árvores, arbustos e minérios	Pulls out trees, bushes and ores
+power.capim.about	Enche o chão de capim, a comida dos herbívoros	Fills the ground with grass, the food of herbivores
+power.estiagem.about	Seca o capim e o solo. Os rebanhos vão embora	Dries the grass and the soil. The herds leave
+power.cardume.about	Solta peixes na água daqui	Releases fish in the water here
+power.revoada.about	Solta um bando de pássaros	Releases a flock of birds
+power.matilha.about	Solta lobos, que vão caçar o que houver por perto	Releases wolves, which hunt whatever is near
+power.rebanho.about	Solta ovelhas e veados	Releases sheep and deer
+power.envelhecer.about	Passam anos para quem está aqui. Velho morre	Years pass for whoever is here. The old die
+power.rejuvenescer.about	Devolve a juventude a quem está aqui	Gives youth back to whoever is here
+power.saciar.about	Mata a fome de quem está aqui, sem curar ferida	Ends the hunger of whoever is here, not the wounds
+power.esfomear.about	Deixa todos daqui à beira da fome	Leaves everyone here on the edge of starving
+power.enfurecer.about	Cada um parte para cima do vizinho mais próximo	Each one goes for the nearest neighbor
+power.acalmar.about	Todos daqui largam a briga e a perseguição	Everyone here drops the fight and the chase
+power.fecundar.about	Todos daqui podem ter filho agora mesmo	Everyone here can have a child right now
+power.estancar.about	Ninguém daqui tem filho tão cedo	Nobody here has a child any time soon
+power.espantar.about	Todos correm para longe do ponto escolhido	Everyone runs away from the chosen point
+power.demolir.about	Derruba construções sem tocar em mais nada	Brings buildings down without touching anything else
+power.arruinar.about	Transforma o que está de pé em ruína	Turns what stands into ruins
+power.chuva_de_meteoros.about	Sete meteoros de uma vez, espalhados pela área	Seven meteors at once, spread over the area
+power.abismo.about	Rasga o chão até o fundo, e o mar entra	Tears the ground to the bottom, and the sea comes in
+power.era_do_gelo.about	Congela o chão, a água e quem estiver do lado de fora	Freezes the ground, the water and whoever is outdoors
+power.desertificar.about	A terra vira areia, e nada nasce ali por muito tempo	The land turns to sand, and nothing grows for long
+power.queimada.about	Acende a área inteira de uma vez	Lights the whole area at once
+power.pestilencia	Pestilência	Pestilence
+power.pestilencia.about	Doença e fome juntas	Disease and hunger together
+power.dizimar.about	Metade dos que estão aqui morre, por sorteio	Half of those here die, drawn by lot
+power.fome_geral.about	Some com a comida guardada das aldeias daqui	The stored food of the villages here vanishes
+power.arrasar	Arrasar aldeia	Raze village
+power.arrasar.about	A aldeia daqui deixa de existir e vira ruína	The village here ceases to exist and becomes ruins
+power.apagar_reino.about	Risca do mapa os reinos daqui, com todas as aldeias	Strikes the realms here off the map, villages and all
+power.maldicao	Maldição	Curse
+power.maldicao.about	Corta pela metade o ânimo e a lealdade das aldeias	Halves the spirits and the loyalty of the villages
+power.enriquecer.about	Enche o tesouro dos reinos daqui	Fills the treasury of the realms here
+power.confiscar.about	Zera o tesouro dos reinos e o bolso de quem mora aqui	Empties the treasuries and the pockets here
+power.coroar.about	O mais rico daqui vira rei do próprio reino	The richest one here becomes king of their realm
+power.desanimar.about	Derruba o ânimo: a aldeia produz e cresce menos	Breaks the spirits: the village makes and grows less
+power.expandir.about	A aldeia daqui toma todo o chão livre em volta	The village here takes all the free land around
+power.retrair.about	O chão daqui volta a ser de ninguém	The land here belongs to nobody again
+power.novo_cla	Fundar clã	Found clan
+power.novo_cla.about	Quem está aqui vira um clã novo, semente de revolta	Whoever is here becomes a new clan, a seed of revolt
+power.unir.about	Os reinos daqui fazem as pazes e se aliam	The realms here make peace and ally
+power.separar	Romper alianças	Break alliances
+power.separar.about	Desfaz todas as alianças dos reinos daqui	Undoes every alliance of the realms here
+power.guerra_geral.about	Cada reino daqui declara guerra a todos os outros daqui	Every realm here declares war on all the others here
+power.povoar_vila.about	Chega gente de fora, enquanto houver lugar	People come from outside, while there is room
+power.esquecer.about	Os reinos daqui perdem a descoberta mais recente	The realms here lose their latest discovery
+power.sabedoria.about	Um empurrão de conhecimento aos reinos daqui	A push of knowledge to the realms here
+power.ignorancia	Ignorância	Ignorance
+power.ignorancia.about	Zera o que os reinos daqui estavam aprendendo	Clears what the realms here were learning
+power.erguer	A aldeia mais próxima ergue aqui, sem pagar nada	The nearest village raises it here, paying nothing
+power.group.ensinar	Ensinar {0}	Teach {0}
+power.group.dom	Dom: {0}	Gift: {0}
