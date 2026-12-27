@@ -16,9 +16,9 @@
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    1281,
-    1095,
-    180,
+    3216,
+    465,
+    153,
     33
    ],
    "optional": false
@@ -33,8 +33,25 @@
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    1281,
-    1095,
+    3216,
+    465,
+    153,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "bright.png",
+   "scene": "bright",
+   "id": "names.text1",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    582,
+    903,
     180,
     33
    ],
@@ -43,7 +60,58 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_0.text2",
+   "id": "names.text1",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.33,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    582,
+    903,
+    180,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "bright.png",
+   "scene": "bright",
+   "id": "names.text2",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 30.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1770,
+    504,
+    204,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "bright.png",
+   "scene": "bright",
+   "id": "names.text2",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.33,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1770,
+    504,
+    204,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "bright.png",
+   "scene": "bright",
+   "id": "tab_0.text4",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -60,7 +128,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_0.text2",
+   "id": "tab_0.text4",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -77,7 +145,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_1.text5",
+   "id": "tab_1.text7",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -94,7 +162,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_1.text5",
+   "id": "tab_1.text7",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -111,7 +179,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_2.text8",
+   "id": "tab_2.text10",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -128,7 +196,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_2.text8",
+   "id": "tab_2.text10",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -145,7 +213,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_3.text11",
+   "id": "tab_3.text13",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -162,7 +230,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_3.text11",
+   "id": "tab_3.text13",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -179,7 +247,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_4.text14",
+   "id": "tab_4.text16",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -196,7 +264,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_4.text14",
+   "id": "tab_4.text16",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -213,7 +281,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_5.text17",
+   "id": "tab_5.text19",
    "check": "tamanho",
    "status": "ok",
    "value": 30.2,
@@ -230,7 +298,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_5.text17",
+   "id": "tab_5.text19",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -247,7 +315,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_6.text20",
+   "id": "tab_6.text22",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -264,7 +332,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_6.text20",
+   "id": "tab_6.text22",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -281,7 +349,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_7.text23",
+   "id": "tab_7.text25",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -298,7 +366,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "tab_7.text23",
+   "id": "tab_7.text25",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -315,7 +383,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "speed_1.text29",
+   "id": "speed_1.text31",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -332,7 +400,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "speed_1.text29",
+   "id": "speed_1.text31",
    "check": "contraste",
    "status": "ok",
    "value": 9.57,
@@ -349,7 +417,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "speed_2.text31",
+   "id": "speed_2.text33",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -366,7 +434,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "speed_2.text31",
+   "id": "speed_2.text33",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -383,7 +451,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "speed_3.text33",
+   "id": "speed_3.text35",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -400,7 +468,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "speed_3.text33",
+   "id": "speed_3.text35",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -417,7 +485,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "speed_4.text35",
+   "id": "speed_4.text37",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -434,7 +502,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "speed_4.text35",
+   "id": "speed_4.text37",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -451,7 +519,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "date.text38",
+   "id": "date.text40",
    "check": "tamanho",
    "status": "ok",
    "value": 30.2,
@@ -468,7 +536,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "date.text38",
+   "id": "date.text40",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -485,7 +553,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "stats.text41",
+   "id": "stats.text43",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -502,7 +570,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "stats.text41",
+   "id": "stats.text43",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -519,7 +587,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "stats.text43",
+   "id": "stats.text45",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -536,7 +604,7 @@
   {
    "photo": "bright.png",
    "scene": "bright",
-   "id": "stats.text43",
+   "id": "stats.text45",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -546,482 +614,6 @@
     291,
     51,
     21,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "sheet.text46",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2724,
-    60,
-    312,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "sheet.text46",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2724,
-    60,
-    312,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "side_0.text47",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 33.1,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2802,
-    138,
-    165,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "side_0.text47",
-   "check": "contraste",
-   "status": "ok",
-   "value": 10.53,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2802,
-    138,
-    165,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "side_1.text49",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 33.1,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    3153,
-    135,
-    141,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "side_1.text49",
-   "check": "contraste",
-   "status": "ok",
-   "value": 9.57,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    3153,
-    135,
-    141,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text52",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 33.1,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2805,
-    222,
-    129,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text52",
-   "check": "contraste",
-   "status": "ok",
-   "value": 4.66,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2805,
-    222,
-    129,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text53",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2804,
-    264,
-    414,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text53",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2804,
-    264,
-    414,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text54",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2804,
-    312,
-    513,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text54",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2804,
-    312,
-    513,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text55",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2804,
-    360,
-    519,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text55",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2804,
-    360,
-    519,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text56",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2804,
-    408,
-    90,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_2.text56",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2804,
-    408,
-    90,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_1.text59",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 33.1,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2805,
-    474,
-    129,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_1.text59",
-   "check": "contraste",
-   "status": "ok",
-   "value": 4.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2805,
-    474,
-    129,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_1.text60",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2804,
-    516,
-    474,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_1.text60",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2804,
-    516,
-    474,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_1.text61",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2804,
-    564,
-    288,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "tale_1.text61",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2804,
-    564,
-    288,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "notice.text66",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1326,
-    51,
-    750,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "notice.text66",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1326,
-    51,
-    750,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "notice.text67",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1326,
-    99,
-    714,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "notice.text67",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1326,
-    99,
-    714,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "notice.text68",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1326,
-    147,
-    90,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "bright.png",
-   "scene": "bright",
-   "id": "notice.text68",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1326,
-    147,
-    90,
     33
    ],
    "optional": false
@@ -1032,14 +624,14 @@
    "id": "names.text0",
    "check": "tamanho",
    "status": "ok",
-   "value": 29.2,
+   "value": 31.8,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    96,
-    864,
-    174,
-    39
+    549,
+    825,
+    216,
+    33
    ],
    "optional": false
   },
@@ -1049,21 +641,55 @@
    "id": "names.text0",
    "check": "contraste",
    "status": "ok",
-   "value": 5.15,
+   "value": 5.33,
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    96,
-    864,
-    174,
-    39
+    549,
+    825,
+    216,
+    33
    ],
    "optional": false
   },
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_0.text2",
+   "id": "names.text1",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1758,
+    855,
+    195,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "dark.png",
+   "scene": "dark",
+   "id": "names.text1",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.33,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1758,
+    855,
+    195,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "dark.png",
+   "scene": "dark",
+   "id": "tab_0.text3",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1080,7 +706,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_0.text2",
+   "id": "tab_0.text3",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1097,7 +723,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_1.text5",
+   "id": "tab_1.text6",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1114,7 +740,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_1.text5",
+   "id": "tab_1.text6",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1131,7 +757,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_2.text8",
+   "id": "tab_2.text9",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1148,7 +774,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_2.text8",
+   "id": "tab_2.text9",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1165,7 +791,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_3.text11",
+   "id": "tab_3.text12",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1182,7 +808,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_3.text11",
+   "id": "tab_3.text12",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1199,7 +825,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_4.text14",
+   "id": "tab_4.text15",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1216,7 +842,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_4.text14",
+   "id": "tab_4.text15",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1233,7 +859,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_5.text17",
+   "id": "tab_5.text18",
    "check": "tamanho",
    "status": "ok",
    "value": 30.2,
@@ -1250,7 +876,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_5.text17",
+   "id": "tab_5.text18",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1267,7 +893,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_6.text20",
+   "id": "tab_6.text21",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1284,7 +910,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_6.text20",
+   "id": "tab_6.text21",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1301,7 +927,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_7.text23",
+   "id": "tab_7.text24",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1318,7 +944,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "tab_7.text23",
+   "id": "tab_7.text24",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1335,7 +961,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "speed_1.text29",
+   "id": "speed_1.text30",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1352,7 +978,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "speed_1.text29",
+   "id": "speed_1.text30",
    "check": "contraste",
    "status": "ok",
    "value": 9.57,
@@ -1369,7 +995,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "speed_2.text31",
+   "id": "speed_2.text32",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1386,7 +1012,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "speed_2.text31",
+   "id": "speed_2.text32",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1403,7 +1029,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "speed_3.text33",
+   "id": "speed_3.text34",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1420,7 +1046,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "speed_3.text33",
+   "id": "speed_3.text34",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1437,7 +1063,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "speed_4.text35",
+   "id": "speed_4.text36",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1454,7 +1080,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "speed_4.text35",
+   "id": "speed_4.text36",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1471,7 +1097,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "date.text38",
+   "id": "date.text39",
    "check": "tamanho",
    "status": "ok",
    "value": 30.2,
@@ -1488,7 +1114,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "date.text38",
+   "id": "date.text39",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -1505,7 +1131,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "stats.text41",
+   "id": "stats.text42",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1522,7 +1148,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "stats.text41",
+   "id": "stats.text42",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -1539,7 +1165,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "stats.text43",
+   "id": "stats.text44",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1556,7 +1182,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "stats.text43",
+   "id": "stats.text44",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -1573,7 +1199,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "sheet.text47",
+   "id": "sheet.text48",
    "check": "tamanho",
    "status": "ok",
    "value": 63.5,
@@ -1590,7 +1216,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "sheet.text47",
+   "id": "sheet.text48",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -1607,7 +1233,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "sheet.text48",
+   "id": "sheet.text49",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1624,7 +1250,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "sheet.text48",
+   "id": "sheet.text49",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -1641,7 +1267,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "sheet.text49",
+   "id": "sheet.text50",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1658,7 +1284,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "sheet.text49",
+   "id": "sheet.text50",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -1675,7 +1301,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "side_0.text50",
+   "id": "side_0.text51",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1692,7 +1318,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "side_0.text50",
+   "id": "side_0.text51",
    "check": "contraste",
    "status": "ok",
    "value": 9.57,
@@ -1709,7 +1335,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "side_1.text52",
+   "id": "side_1.text53",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1726,7 +1352,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "side_1.text52",
+   "id": "side_1.text53",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1743,7 +1369,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "side_2.text54",
+   "id": "side_2.text55",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1760,7 +1386,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "side_2.text54",
+   "id": "side_2.text55",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -1777,7 +1403,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "bar.text56",
+   "id": "bar.text57",
    "check": "tamanho",
    "status": "ok",
    "value": 32.5,
@@ -1794,7 +1420,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "bar.text56",
+   "id": "bar.text57",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -1811,7 +1437,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "bar.text57",
+   "id": "bar.text58",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1828,7 +1454,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "bar.text57",
+   "id": "bar.text58",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -1845,7 +1471,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text58",
+   "id": "row.text59",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1862,7 +1488,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text58",
+   "id": "row.text59",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -1879,7 +1505,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text59",
+   "id": "row.text60",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1896,7 +1522,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text59",
+   "id": "row.text60",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -1913,7 +1539,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text60",
+   "id": "row.text61",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1930,7 +1556,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text60",
+   "id": "row.text61",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -1947,7 +1573,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text61",
+   "id": "row.text62",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -1964,7 +1590,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text61",
+   "id": "row.text62",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -1981,7 +1607,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text62",
+   "id": "row.text63",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -1998,7 +1624,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text62",
+   "id": "row.text63",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2015,7 +1641,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text63",
+   "id": "row.text64",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2032,7 +1658,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text63",
+   "id": "row.text64",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2049,7 +1675,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text64",
+   "id": "row.text65",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2066,7 +1692,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text64",
+   "id": "row.text65",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2083,29 +1709,12 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text65",
+   "id": "row.text66",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
-   "box": [
-    3165,
-    570,
-    189,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "dark.png",
-   "scene": "dark",
-   "id": "row.text65",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
    "box": [
     3165,
     570,
@@ -2118,6 +1727,23 @@
    "photo": "dark.png",
    "scene": "dark",
    "id": "row.text66",
+   "check": "contraste",
+   "status": "ok",
+   "value": 12.68,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3165,
+    570,
+    189,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "dark.png",
+   "scene": "dark",
+   "id": "row.text67",
    "check": "tamanho",
    "status": "ok",
    "value": 29.2,
@@ -2134,7 +1760,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text66",
+   "id": "row.text67",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2151,7 +1777,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text67",
+   "id": "row.text68",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2168,7 +1794,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "row.text67",
+   "id": "row.text68",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2185,7 +1811,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "heading.text68",
+   "id": "heading.text69",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -2202,7 +1828,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "heading.text68",
+   "id": "heading.text69",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2219,7 +1845,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text69",
+   "id": "counted.text70",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -2236,7 +1862,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text69",
+   "id": "counted.text70",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2253,7 +1879,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text70",
+   "id": "counted.text71",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2270,7 +1896,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text70",
+   "id": "counted.text71",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2287,7 +1913,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text71",
+   "id": "counted.text72",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -2304,7 +1930,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text71",
+   "id": "counted.text72",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2321,29 +1947,12 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text72",
+   "id": "counted.text73",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
-   "box": [
-    3333,
-    738,
-    21,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "dark.png",
-   "scene": "dark",
-   "id": "counted.text72",
-   "check": "contraste",
-   "status": "ok",
-   "value": 12.68,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
    "box": [
     3333,
     738,
@@ -2356,6 +1965,23 @@
    "photo": "dark.png",
    "scene": "dark",
    "id": "counted.text73",
+   "check": "contraste",
+   "status": "ok",
+   "value": 12.68,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3333,
+    738,
+    21,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "dark.png",
+   "scene": "dark",
+   "id": "counted.text74",
    "check": "tamanho",
    "status": "ok",
    "value": 45.2,
@@ -2372,7 +1998,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text73",
+   "id": "counted.text74",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2389,7 +2015,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text74",
+   "id": "counted.text75",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2406,7 +2032,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text74",
+   "id": "counted.text75",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2423,7 +2049,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text75",
+   "id": "counted.text76",
    "check": "tamanho",
    "status": "ok",
    "value": 28.9,
@@ -2440,7 +2066,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text75",
+   "id": "counted.text76",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2457,7 +2083,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text76",
+   "id": "counted.text77",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2474,7 +2100,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text76",
+   "id": "counted.text77",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2491,7 +2117,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "heading.text77",
+   "id": "heading.text78",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -2508,7 +2134,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "heading.text77",
+   "id": "heading.text78",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2525,7 +2151,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text79",
+   "id": "counted.text80",
    "check": "tamanho",
    "status": "ok",
    "value": 29.2,
@@ -2542,7 +2168,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text79",
+   "id": "counted.text80",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2559,7 +2185,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text80",
+   "id": "counted.text81",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2576,7 +2202,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text80",
+   "id": "counted.text81",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2593,7 +2219,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text82",
+   "id": "counted.text83",
    "check": "tamanho",
    "status": "ok",
    "value": 32.9,
@@ -2610,7 +2236,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text82",
+   "id": "counted.text83",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2627,7 +2253,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text83",
+   "id": "counted.text84",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2644,7 +2270,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text83",
+   "id": "counted.text84",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2661,7 +2287,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text85",
+   "id": "counted.text86",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -2678,7 +2304,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text85",
+   "id": "counted.text86",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2695,7 +2321,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text86",
+   "id": "counted.text87",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2712,7 +2338,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text86",
+   "id": "counted.text87",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2729,7 +2355,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text88",
+   "id": "counted.text89",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -2746,7 +2372,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text88",
+   "id": "counted.text89",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2763,7 +2389,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text89",
+   "id": "counted.text90",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2780,7 +2406,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text89",
+   "id": "counted.text90",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2797,7 +2423,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text91",
+   "id": "counted.text92",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -2814,7 +2440,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text91",
+   "id": "counted.text92",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2831,7 +2457,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text92",
+   "id": "counted.text93",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2848,7 +2474,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text92",
+   "id": "counted.text93",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2865,7 +2491,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text94",
+   "id": "counted.text95",
    "check": "tamanho",
    "status": "ok",
    "value": 29.2,
@@ -2882,7 +2508,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text94",
+   "id": "counted.text95",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2899,7 +2525,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text95",
+   "id": "counted.text96",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2916,7 +2542,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text95",
+   "id": "counted.text96",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -2933,7 +2559,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text97",
+   "id": "counted.text98",
    "check": "tamanho",
    "status": "ok",
    "value": 45.2,
@@ -2950,7 +2576,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text97",
+   "id": "counted.text98",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -2967,7 +2593,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text98",
+   "id": "counted.text99",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -2984,7 +2610,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text98",
+   "id": "counted.text99",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -3001,7 +2627,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text100",
+   "id": "counted.text101",
    "check": "tamanho",
    "status": "ok",
    "value": 45.2,
@@ -3018,7 +2644,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text100",
+   "id": "counted.text101",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -3035,7 +2661,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text101",
+   "id": "counted.text102",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3052,7 +2678,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text101",
+   "id": "counted.text102",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -3069,7 +2695,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text103",
+   "id": "counted.text104",
    "check": "tamanho",
    "status": "ok",
    "value": 28.9,
@@ -3086,7 +2712,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text103",
+   "id": "counted.text104",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -3103,7 +2729,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text104",
+   "id": "counted.text105",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3120,7 +2746,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text104",
+   "id": "counted.text105",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -3137,7 +2763,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text106",
+   "id": "counted.text107",
    "check": "tamanho",
    "status": "ok",
    "value": 29.3,
@@ -3154,7 +2780,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text106",
+   "id": "counted.text107",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -3171,7 +2797,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text107",
+   "id": "counted.text108",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3188,7 +2814,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text107",
+   "id": "counted.text108",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -3205,7 +2831,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text109",
+   "id": "counted.text110",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -3222,7 +2848,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text109",
+   "id": "counted.text110",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -3239,7 +2865,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text110",
+   "id": "counted.text111",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3256,7 +2882,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text110",
+   "id": "counted.text111",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -3273,24 +2899,24 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.image111",
+   "id": "counted.image112",
    "check": "corte",
    "status": "fail",
-   "value": "21 px",
+   "value": "18 px",
    "limit": "0",
    "why": "passa de área de recorte",
    "box": [
-    2718,
-    1374,
-    72,
-    39
+    2724,
+    1377,
+    60,
+    33
    ],
    "optional": true
   },
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text112",
+   "id": "counted.text113",
    "check": "corte",
    "status": "fail",
    "value": "24 px",
@@ -3307,7 +2933,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text112",
+   "id": "counted.text113",
    "check": "tamanho",
    "status": "fail",
    "value": 9.0,
@@ -3324,7 +2950,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text112",
+   "id": "counted.text113",
    "check": "corte",
    "status": "fail",
    "value": "",
@@ -3341,7 +2967,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text112",
+   "id": "counted.text113",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -3358,7 +2984,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text113",
+   "id": "counted.text114",
    "check": "corte",
    "status": "fail",
    "value": "18 px",
@@ -3375,7 +3001,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text113",
+   "id": "counted.text114",
    "check": "tamanho",
    "status": "fail",
    "value": 15.1,
@@ -3392,7 +3018,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text113",
+   "id": "counted.text114",
    "check": "corte",
    "status": "fail",
    "value": "",
@@ -3409,7 +3035,7 @@
   {
    "photo": "dark.png",
    "scene": "dark",
-   "id": "counted.text113",
+   "id": "counted.text114",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -3433,8 +3059,8 @@
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    1884,
-    369,
+    2655,
+    183,
     153,
     33
    ],
@@ -3450,8 +3076,8 @@
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    1884,
-    369,
+    2655,
+    183,
     153,
     33
    ],
@@ -3460,7 +3086,347 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "brush.text3",
+   "id": "names.text1",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1116,
+    411,
+    162,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text1",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1116,
+    411,
+    162,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text2",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2178,
+    489,
+    216,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text2",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.33,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2178,
+    489,
+    216,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text3",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 29.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1365,
+    390,
+    174,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text3",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1365,
+    390,
+    174,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text4",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 29.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1050,
+    96,
+    174,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text4",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1050,
+    96,
+    174,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text5",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 29.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2472,
+    777,
+    201,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text5",
+   "check": "contraste",
+   "status": "ok",
+   "value": 4.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2472,
+    777,
+    201,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text6",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2454,
+    498,
+    195,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text6",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.33,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2454,
+    498,
+    195,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text7",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 29.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1398,
+    783,
+    186,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text7",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1398,
+    783,
+    186,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text8",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1767,
+    330,
+    180,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text8",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.33,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1767,
+    330,
+    180,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text9",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 29.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1134,
+    744,
+    183,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text9",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1134,
+    744,
+    183,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text10",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 30.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2157,
+    198,
+    204,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "names.text10",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.33,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2157,
+    198,
+    204,
+    39
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "busy",
+   "id": "brush.text13",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -3477,7 +3443,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "brush.text3",
+   "id": "brush.text13",
    "check": "contraste",
    "status": "ok",
    "value": 11.53,
@@ -3494,7 +3460,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "brush.text4",
+   "id": "brush.text14",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3511,7 +3477,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "brush.text4",
+   "id": "brush.text14",
    "check": "contraste",
    "status": "ok",
    "value": 11.53,
@@ -3528,7 +3494,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "chosen.text128",
+   "id": "chosen.text138",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -3545,7 +3511,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "chosen.text128",
+   "id": "chosen.text138",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -3562,7 +3528,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "chosen.text129",
+   "id": "chosen.text139",
    "check": "tamanho",
    "status": "ok",
    "value": 29.2,
@@ -3579,7 +3545,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "chosen.text129",
+   "id": "chosen.text139",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -3596,7 +3562,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_0.text131",
+   "id": "tab_0.text141",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3613,7 +3579,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_0.text131",
+   "id": "tab_0.text141",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3630,7 +3596,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_1.text134",
+   "id": "tab_1.text144",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3647,7 +3613,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_1.text134",
+   "id": "tab_1.text144",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3664,7 +3630,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_2.text137",
+   "id": "tab_2.text147",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3681,7 +3647,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_2.text137",
+   "id": "tab_2.text147",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3698,7 +3664,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_3.text140",
+   "id": "tab_3.text150",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -3715,7 +3681,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_3.text140",
+   "id": "tab_3.text150",
    "check": "contraste",
    "status": "ok",
    "value": 9.57,
@@ -3732,7 +3698,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_4.text143",
+   "id": "tab_4.text153",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -3749,7 +3715,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_4.text143",
+   "id": "tab_4.text153",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3766,7 +3732,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_5.text146",
+   "id": "tab_5.text156",
    "check": "tamanho",
    "status": "ok",
    "value": 30.2,
@@ -3783,7 +3749,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_5.text146",
+   "id": "tab_5.text156",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3800,7 +3766,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_6.text149",
+   "id": "tab_6.text159",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3817,7 +3783,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_6.text149",
+   "id": "tab_6.text159",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3834,7 +3800,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_7.text152",
+   "id": "tab_7.text162",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -3851,7 +3817,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "tab_7.text152",
+   "id": "tab_7.text162",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3868,7 +3834,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "speed_1.text158",
+   "id": "speed_1.text168",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3885,7 +3851,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "speed_1.text158",
+   "id": "speed_1.text168",
    "check": "contraste",
    "status": "ok",
    "value": 9.57,
@@ -3902,7 +3868,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "speed_2.text160",
+   "id": "speed_2.text170",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3919,7 +3885,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "speed_2.text160",
+   "id": "speed_2.text170",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3936,7 +3902,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "speed_3.text162",
+   "id": "speed_3.text172",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3953,7 +3919,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "speed_3.text162",
+   "id": "speed_3.text172",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -3970,7 +3936,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "speed_4.text164",
+   "id": "speed_4.text174",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -3987,7 +3953,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "speed_4.text164",
+   "id": "speed_4.text174",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -4004,7 +3970,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "date.text167",
+   "id": "date.text177",
    "check": "tamanho",
    "status": "ok",
    "value": 30.2,
@@ -4013,7 +3979,7 @@
    "box": [
     114,
     1359,
-    297,
+    273,
     39
    ],
    "optional": false
@@ -4021,7 +3987,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "date.text167",
+   "id": "date.text177",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -4030,7 +3996,7 @@
    "box": [
     114,
     1359,
-    297,
+    273,
     39
    ],
    "optional": false
@@ -4038,7 +4004,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "stats.text170",
+   "id": "stats.text180",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -4055,7 +4021,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "stats.text170",
+   "id": "stats.text180",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -4072,7 +4038,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "stats.text172",
+   "id": "stats.text182",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -4089,7 +4055,7 @@
   {
    "photo": "busy.png",
    "scene": "busy",
-   "id": "stats.text172",
+   "id": "stats.text182",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,

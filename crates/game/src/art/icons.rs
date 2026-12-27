@@ -231,7 +231,7 @@ pub fn resource(kind: usize) -> Pen {
 
 pub fn building(kind: usize, people: usize) -> Pen {
     let (w, h) = super::buildings::SIZE[kind];
-    super::buildings::building_at(kind, 1, people, 0, (22.0 / w.max(h)).min(super::pen::TILE_PX))
+    super::buildings::building_at(kind, 1, people, 0, (19.0 / w.max(h)).min(super::pen::TILE_PX))
 }
 
 pub fn being(kind: usize, box_px: f32) -> Pen {
@@ -936,3 +936,34 @@ pub const ALL: &[&str] = &[
     "ensinar_carpintaria", "ensinar_fermentacao", "ensinar_alvenaria", "ensinar_moagem", "ensinar_metalurgia", "ensinar_navegacao", "ensinar_escrita", "ensinar_moeda", "ensinar_cantaria", "ensinar_aco",
     "ensinar_banca", "populacao", "reinos", "mundo", "opcoes", "salvar", "abrir", "apagar", "cadeado", "som", "primavera", "verao", "outono", "inverno",
 ];
+
+/// The little signs over a head: fight, fright, sickness, soldier.
+pub fn badge(kind: usize) -> Pen {
+    const SIGNS: [&[&str]; 4] = [
+        &["w.....w", ".w...w.", "..w.w..", "...w...", ".ow.wo.", "..o.o..", ".o...o."],
+        &["yy", "yy", "yy", "yy", "..", "yy"],
+        &["..g..", ".ggg.", "gGggg", "gGggg", ".ggg."],
+        &["r....", "rRr..", "rrRr.", "rRr..", "r....", "b....", "b...."],
+    ];
+    let mut p = Pen::from_rows(SIGNS[kind], |k| {
+        Some(hex(match k {
+            b'w' => 0xf3f6f7,
+            b'o' => 0xd8913a,
+            b'y' => 0xffe05a,
+            b'g' => 0x78b83c,
+            b'G' => 0xc8ec7a,
+            b'r' => 0xf2b530,
+            b'R' => 0xffe07a,
+            b'b' => 0x8a5b3c,
+            _ => return None,
+        }))
+    });
+    p.outline();
+    p
+}
+
+/// Foam around what stands in the water.
+pub fn ripple(frame: usize) -> Pen {
+    const RINGS: [&[&str]; 2] = [&["...wwww..www...", ".ww..........w.", "w.............w", ".w..........ww.", "...www..wwww..."], &["....www.www....", "..w.........ww.", ".w...........w.", "..ww.........w.", "....wwww.ww...."]];
+    Pen::from_rows(RINGS[frame], |k| (k == b'w').then(|| hex(0xe4f8f6)))
+}

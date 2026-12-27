@@ -5,11 +5,15 @@ Todo o desenho do jogo é pixel art feito por código, em `crates/game/src/art/`
 
 ## As regras do desenho
 
-- **16 pixels por tile**, sem suavizar borda. O pixel do mundo nunca muda de tamanho dentro de uma figura.
+- **Desenho feito a 16 pixels por tile e mostrado a 20** (`WORLD_PX`, em `pen.rs`): tudo aparece com 80% do tamanho, e o chão usa a
+  mesma grade. Sem suavizar borda; o pixel do mundo nunca muda de tamanho dentro de uma figura.
+- **Construção tem profundidade só para trás, nunca para o lado** (decisão do Felipe): vê-se a frente e o telhado. A inclinação é
+  `RISE`, em `solid.rs`, escolhida comparando 0,4, 0,6, 0,8 e 1,0 dentro do jogo.
 - **Âncora na base, no meio.** A coisa fica de pé no tile dela e o resto sobe por cima dos vizinhos.
 - **Contorno escuro de um pixel**, tons chapados, luz vinda do alto à esquerda, sombra em pontilhado.
 - **Tudo olha para a direita.** Para a esquerda é o espelho, feito na hora.
-- **Animação em passos**: três quadros (parado e dois passos), nunca deslizando.
+- **Animação em passos**, nunca deslizando: parado, passos, preparar o golpe, bater e descansar.
+- **A árvore na frente de uma construção é desenhada menor**, para não escondê-la.
 - **A casa é a régua.** Uma pessoa tem perto de um terço da altura dela e nenhuma árvore passa do telhado. Os tamanhos estão
   em `sprite`, nas tabelas de `crates/sim/src/data/tables.rs`, e mudar um deles muda a escala do mundo.
 
@@ -19,8 +23,8 @@ Todo o desenho do jogo é pixel art feito por código, em `crates/game/src/art/`
 |---|---|
 | Pincel de pixel (formas, contorno, luz, pontilhado) | `art/pen.rs` |
 | Árvores, arbustos, pedras, minérios | `art/nature.rs` |
-| Povos, bichos, monstros, roupa, armas e passos | `art/beings.rs` |
-| Construções, por material e por povo; barcos | `art/buildings.rs` |
+| Povos, bichos, monstros, roupa, armas, barcos e passos | `art/beings.rs` |
+| Construções, por material e por povo | `art/buildings.rs`, montadas com os sólidos de `art/solid.rs` |
 | Ícones da interface | `art/icons.rs` |
 | Brinquedos do menu | `art/molds.rs` |
 | Chão, água, neve, estrada, lavoura, fronteira | `world/terrain.wgsl` e `world/looks.rs` |

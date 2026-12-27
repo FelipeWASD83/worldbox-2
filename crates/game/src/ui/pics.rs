@@ -8,6 +8,7 @@ use sim::data::{BIOMES, BUILDINGS, EQUIPMENT, MATERIAL_IDS, RESOURCES, SPECIES_C
 
 use super::look::{D, snap};
 use crate::art::pen::{C, Fill, Pen as Brush, TILE_PX, hex};
+use crate::facts::Portrait;
 use crate::art::{beings, buildings, icons, molds, nature};
 
 #[derive(Clone)]
@@ -16,6 +17,8 @@ pub struct Pics {
     image: ColorImage,
     /// Name to the ink of the drawing, in pixels of the image.
     spots: HashMap<String, Rect>,
+    /// Who is on the panel, with a sheet of its own and the ink in it.
+    sitter: Option<(Portrait, TextureHandle, Rect)>,
 }
 
 const SIDE: usize = 1024;
@@ -229,22 +232,18 @@ impl Pics {
         }
         for (k, r) in RESOURCES.iter().enumerate() {
             s.put(format!("plantar_{}", r.id), &icons::resource(k));
-            s.put(format!("resource_{k}"), &nature::resource_at(k, 1, TILE_PX));
         }
         for (k, b) in BIOMES.iter().enumerate() {
             s.put(format!("bioma_{}", b.id), &biome(k));
         }
         for (k, b) in BUILDINGS.iter().enumerate() {
             s.put(format!("erguer_{}", b.id), &icons::building(k, 0));
-            let (w, h) = buildings::SIZE[k];
-            s.put(format!("tall_{k}"), &buildings::building_at(k, 1, 0, 0, (42.0 / w.max(h)).min(TILE_PX)));
         }
         for (k, e) in EQUIPMENT.iter().enumerate() {
             s.put(format!("equip_{}", e.id), &beings::equipment(k));
         }
         for k in 0..SPECIES_COUNT {
             s.put(format!("being_{k}"), &icons::being(k, 20.0));
-            s.put(format!("portrait_{k}"), &icons::being(k, 42.0));
         }
         for m in MATERIAL_IDS {
             let pen = match m {
@@ -262,7 +261,7 @@ impl Pics {
                 s.mask(m.0, &pen);
             }
         }
-        Self { texture: None, image: s.image, spots: s.spots }
+        Self { texture: None, image: s.image, spots: s.spots, sitter: None }
     }
 
     /// Sends the drawings to the card, once.
@@ -305,15 +304,66 @@ impl Pics {
         r
     }
 
-    /// Only the top of a drawing taller than `most`.
-    pub fn bust(&self, pen: &mut Pen, name: &str, mid_x: f32, top: f32, most: Vec2) {
+    /// Only the top of a drawing taller than `most`, standing at `foot`.
+    pub fn bust(&self, pen: &mut Pen, name: &str, foot: Pos2, most: Vec2) {
         let (Some(t), Some(spot)) = (&self.texture, self.spots.get(name)) else { return };
-        let size = vec2(spot.width().min(most.x / D), spot.height().min(most.y / D));
-        let from = Rect::from_min_size(pos2(spot.left() + ((spot.width() - size.x) / 2.0).floor(), spot.top()), size);
-        let r = Rect::from_min_size(pos2(snap(mid_x - size.x), snap(top + most.y - size.y * D)), size * D);
-        let k = SIDE as f32;
-        pen.sprite(r, t.id(), Rect::from_min_max(pos2(from.left() / k, from.top() / k), pos2(from.right() / k, from.bottom() / k)), Color32::WHITE);
+        cut(pen, t, *spot, Vec2::splat(SIDE as f32), 1.0, foot, most);
     }
+
+    /// Draws the one of the panel, when it is another one.
+    pub fn pose(&mut self, ctx: &Context, what: Portrait) {
+        if self.sitter.as_ref().is_some_and(|s| s.0 == what) {
+            return;
+        }
+        let pen = match what {
+            Portrait::Being { species, face, dress, own } if beings::is_person(species) => {
+                let mut p = beings::someone(species, face, 0, dress);
+                if let Some(own) = own {
+                    let cloth = beings::clothes(species, face, 0, dress);
+                    for (under, over) in p.map.pixels_mut().iter_mut().zip(cloth.map.pixels()) {
+                        if over.alpha() > 0 {
+                            let dye = |v: u8, k: usize| (u16::from(v) * u16::from(own[k]) / 255) as u8;
+                            *under = tiny_skia::ColorU8::from_rgba(dye(over.red(), 0), dye(over.green(), 1), dye(over.blue(), 2), 255).premultiply();
+                        }
+                    }
+                }
+                p
+            }
+            Portrait::Being { species, .. } => icons::being(species, 42.0),
+            Portrait::Building { kind, material, species } => {
+                let (w, h) = buildings::SIZE[kind];
+                buildings::building_at(kind, material, species, 0, (42.0 / w.max(h)).min(TILE_PX))
+            }
+            Portrait::Resource(k) => nature::resource_at(k, 1, TILE_PX),
+            Portrait::Biome(_) => return,
+        };
+        let (w, h) = (pen.map.width() as usize, pen.map.height() as usize);
+        let mut image = ColorImage::filled([w, h], Color32::TRANSPARENT);
+        let mut ink = Rect::NOTHING;
+        for (i, c) in pen.map.pixels().iter().enumerate() {
+            image[(i % w, i / w)] = Color32::from_rgba_premultiplied(c.red(), c.green(), c.blue(), c.alpha());
+            if c.alpha() > 0 {
+                ink = ink.union(Rect::from_min_size(pos2((i % w) as f32, (i / w) as f32), Vec2::splat(1.0)));
+            }
+        }
+        self.sitter = Some((what, ctx.load_texture("portrait", image, TextureOptions::NEAREST), ink));
+    }
+
+    /// The one of the panel, standing at `foot`: twice the size when that fits in `most`.
+    pub fn portrait(&self, pen: &mut Pen, foot: Pos2, most: Vec2) {
+        let Some((_, t, ink)) = &self.sitter else { return };
+        let grow = if ink.width() * 2.0 * D <= most.x && ink.height() * 2.0 * D <= most.y { 2.0 } else { 1.0 };
+        cut(pen, t, *ink, t.resolution_vec2(), grow, foot, most);
+    }
+}
+
+/// A piece of a sheet of drawings, cut to `most`: the sides evenly, and the feet before the head.
+fn cut(pen: &mut Pen, t: &TextureHandle, spot: Rect, sheet: Vec2, grow: f32, foot: Pos2, most: Vec2) {
+    let size = vec2(spot.width().min(most.x / D / grow), spot.height().min(most.y / D / grow));
+    let from = Rect::from_min_size(pos2(spot.left() + ((spot.width() - size.x) / 2.0).floor(), spot.top()), size);
+    let shown = size * D * grow;
+    let r = Rect::from_min_size(pos2(snap(foot.x - shown.x / 2.0), snap(foot.y - shown.y)), shown);
+    pen.sprite(r, t.id(), Rect::from_min_max((from.min.to_vec2() / sheet).to_pos2(), (from.max.to_vec2() / sheet).to_pos2()), Color32::WHITE);
 }
 
 #[cfg(test)]

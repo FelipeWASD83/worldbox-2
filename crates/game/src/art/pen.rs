@@ -8,6 +8,9 @@ use tiny_skia::{
 
 /// Pixels per tile of the pictures in the atlas.
 pub const TILE_PX: f32 = 16.0;
+/// Pixels of a drawing in a tile of the map: more than `TILE_PX`, so everything stands a little smaller than it was drawn,
+/// with room around it, and ground and things still share one grid.
+pub const WORLD_PX: f32 = 20.0;
 /// Empty border in pixels around every picture, for the outline.
 pub const PAD: f32 = 1.0;
 
@@ -71,6 +74,38 @@ impl From<C> for Fill {
     fn from(c: C) -> Self {
         Fill::Flat(c)
     }
+}
+
+/// Tones of one material, from the darkest to the lightest. The dark ones lean to blue and the light ones to yellow.
+#[derive(Clone, Copy)]
+pub struct Ramp(pub [C; 6]);
+
+impl Ramp {
+    pub const fn new(v: [u32; 6]) -> Self {
+        Ramp([hex(v[0]), hex(v[1]), hex(v[2]), hex(v[3]), hex(v[4]), hex(v[5])])
+    }
+    /// A ramp around one colour, for what takes the colour of a people.
+    pub fn of(c: C) -> Self {
+        Ramp([c.dark(0.66), c.dark(0.44), c.dark(0.2), c, c.light(0.24), c.light(0.5)])
+    }
+    pub fn mix(self, o: Ramp, t: f32) -> Self {
+        Ramp(std::array::from_fn(|k| self.0[k].mix(o.0[k], t)))
+    }
+    /// 0 is the darkest and 1 the lightest.
+    pub fn at(&self, v: f32) -> C {
+        self.0[((v * 6.0).floor() as i32).clamp(0, 5) as usize]
+    }
+    pub fn step(&self, i: i32) -> C {
+        self.0[i.clamp(0, 5) as usize]
+    }
+}
+
+/// A number from 0 to 1 that is always the same for a pixel.
+pub fn grain(x: i32, y: i32, salt: u32) -> f32 {
+    let mut h = (x as u32).wrapping_mul(374_761_393) ^ (y as u32).wrapping_mul(668_265_263) ^ salt.wrapping_mul(2_246_822_519);
+    h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
+    h ^= h >> 16;
+    (h & 0xffff) as f32 / 65535.0
 }
 
 pub struct Rng(u32);
@@ -246,6 +281,88 @@ impl Pen {
         let paint = Paint { shader: Shader::SolidColor(c.sk()), anti_alias: false, ..Default::default() };
         let stroke = Stroke { width: thick.max(1.01), line_cap: LineCap::Round, line_join: LineJoin::Round, ..Default::default() };
         self.map.stroke_path(&path, &paint, &stroke, Transform::identity(), None);
+    }
+
+    /// Reads a drawing written in letters: one letter for each pixel, from the top, `.` for nothing. The foot is in the
+    /// middle of the last row.
+    pub fn from_rows(rows: &[impl AsRef<str>], colour: impl Fn(u8) -> Option<C>) -> Self {
+        let w = rows.iter().map(|r| r.as_ref().len()).max().unwrap_or(1);
+        let mut p = Self::new(w as f32 / TILE_PX, rows.len() as f32 / TILE_PX);
+        p.stamp(0, 0, rows, colour);
+        p
+    }
+
+    /// Letters over what is already drawn, with their upper left corner at a pixel counted without the border.
+    pub fn stamp(&mut self, x: i32, y: i32, rows: &[impl AsRef<str>], colour: impl Fn(u8) -> Option<C>) {
+        for (j, r) in rows.iter().enumerate() {
+            for (i, k) in r.as_ref().bytes().enumerate() {
+                if let Some(c) = colour(k) {
+                    self.dot(x + i as i32 + PAD as i32, y + j as i32 + PAD as i32, c);
+                }
+            }
+        }
+    }
+
+    /// The same picture with fewer pixels per tile: each new pixel takes the colour that most of its old ones have.
+    pub fn shrunk(&self, px: f32) -> Self {
+        let mut out = Self::with_scale(self.size.0, self.size.1, px, PAD);
+        let k = self.px / px;
+        let (w, h) = (out.map.width() as i32, out.map.height() as i32);
+        let (sw, sh) = (self.map.width() as i32, self.map.height() as i32);
+        for y in 0..h {
+            for x in 0..w {
+                let from = |v: i32| ((v as f32 - PAD) * k + PAD).round() as i32;
+                let mut seen: Vec<(tiny_skia::PremultipliedColorU8, usize)> = Vec::new();
+                for j in from(y)..from(y + 1).max(from(y) + 1) {
+                    for i in from(x)..from(x + 1).max(from(x) + 1) {
+                        if i >= 0 && j >= 0 && i < sw && j < sh {
+                            let c = self.map.pixels()[(j * sw + i) as usize];
+                            match seen.iter_mut().find(|s| s.0 == c) {
+                                Some(s) => s.1 += 1,
+                                None => seen.push((c, 1)),
+                            }
+                        }
+                    }
+                }
+                // rare dark pixels are eyes: they win a tie
+                if let Some(s) = seen.iter().max_by_key(|s| (s.1, 765 - s.0.red() as i32 - s.0.green() as i32 - s.0.blue() as i32)) {
+                    out.map.pixels_mut()[(y * w + x) as usize] = s.0;
+                }
+            }
+        }
+        out
+    }
+
+    /// The pixel of the picture under a point given in tiles.
+    pub fn pixel(&self, x: f32, y: f32) -> (i32, i32) {
+        let (px, py) = self.at((x, y));
+        (px.round() as i32, py.round() as i32)
+    }
+
+    /// One pixel, straight. A colour with no opacity clears it.
+    pub fn dot(&mut self, x: i32, y: i32, c: C) {
+        let (w, h) = (self.map.width() as i32, self.map.height() as i32);
+        if x < 0 || y < 0 || x >= w || y >= h {
+            return;
+        }
+        self.map.pixels_mut()[(y * w + x) as usize] = if c.3 == 0.0 { c } else { c.a(1.0) }.sk().premultiply().to_color_u8();
+    }
+
+    pub fn is_empty(&self, x: i32, y: i32) -> bool {
+        let (w, h) = (self.map.width() as i32, self.map.height() as i32);
+        x < 0 || y < 0 || x >= w || y >= h || self.map.pixels()[(y * w + x) as usize].alpha() < 128
+    }
+
+    /// A block of whole pixels given by its corners in tiles, coloured one by one: `f(column, row from the top, columns, rows)`.
+    pub fn block(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, f: impl Fn(i32, i32, i32, i32) -> Option<C>) {
+        let ((ax, by), (bx, ay)) = (self.pixel(x0, y0), self.pixel(x1, y1));
+        for y in ay..by {
+            for x in ax..bx {
+                if let Some(c) = f(x - ax, y - ay, bx - ax, by - ay) {
+                    self.dot(x, y, c);
+                }
+            }
+        }
     }
 
     /// Draws only where there is already something, as light or shade falling over it.

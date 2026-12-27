@@ -1,11 +1,11 @@
 {
  "exit": 0,
  "photos": [
-  "menu_left.png"
+  "menu.png"
  ],
  "results": [
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
    "id": "title.text0",
    "check": "tamanho",
@@ -22,7 +22,7 @@
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
    "id": "title.text0",
    "check": "contraste",
@@ -39,145 +39,77 @@
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "continue.text4",
+   "id": "create.text4",
    "check": "tamanho",
    "status": "ok",
    "value": 66.2,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    1911,
-    558,
-    366,
+    2007,
+    555,
+    174,
     66
    ],
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "continue.text4",
-   "check": "contraste",
-   "status": "ok",
-   "value": 4.65,
-   "limit": ">= 3.0:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1911,
-    558,
-    366,
-    66
-   ],
-   "optional": false
-  },
-  {
-   "photo": "menu_left.png",
-   "scene": "",
-   "id": "continue.text5",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1941,
-    648,
-    312,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "menu_left.png",
-   "scene": "",
-   "id": "continue.text5",
-   "check": "contraste",
-   "status": "ok",
-   "value": 4.65,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1941,
-    648,
-    312,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "menu_left.png",
-   "scene": "",
-   "id": "continue.text6",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 33.1,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2031,
-    696,
-    129,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "menu_left.png",
-   "scene": "",
-   "id": "continue.text6",
+   "id": "create.text4",
    "check": "contraste",
    "status": "ok",
    "value": 5.24,
-   "limit": ">= 4.5:1",
+   "limit": ">= 3.0:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    2031,
-    696,
-    129,
-    33
+    2007,
+    555,
+    174,
+    66
    ],
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "create.text10",
+   "id": "create.text5",
    "check": "tamanho",
    "status": "ok",
-   "value": 31.8,
+   "value": 63.5,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    2547,
-    357,
-    231,
-    33
+    1968,
+    633,
+    252,
+    66
    ],
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "create.text10",
+   "id": "create.text5",
    "check": "contraste",
    "status": "ok",
-   "value": 4.64,
-   "limit": ">= 4.5:1",
+   "value": 5.24,
+   "limit": ">= 3.0:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    2547,
-    357,
-    231,
-    33
+    1968,
+    633,
+    252,
+    66
    ],
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "worlds.text14",
+   "id": "worlds.text9",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -192,9 +124,9 @@
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "worlds.text14",
+   "id": "worlds.text9",
    "check": "contraste",
    "status": "ok",
    "value": 4.64,
@@ -209,9 +141,9 @@
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "options.text18",
+   "id": "options.text13",
    "check": "tamanho",
    "status": "ok",
    "value": 30.2,
@@ -226,9 +158,9 @@
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "options.text18",
+   "id": "options.text13",
    "check": "contraste",
    "status": "ok",
    "value": 5.36,
@@ -243,9 +175,9 @@
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "quit.text22",
+   "id": "quit.text17",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -260,9 +192,9 @@
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "quit.text22",
+   "id": "quit.text17",
    "check": "contraste",
    "status": "ok",
    "value": 5.12,
@@ -277,9 +209,9 @@
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "update.text24",
+   "id": "update.text19",
    "check": "tamanho",
    "status": "ok",
    "value": 29.2,
@@ -288,15 +220,15 @@
    "box": [
     51,
     1362,
-    675,
+    666,
     39
    ],
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
-   "id": "update.text24",
+   "id": "update.text19",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -305,13 +237,13 @@
    "box": [
     51,
     1362,
-    675,
+    666,
     39
    ],
    "optional": false
   },
   {
-   "photo": "menu_left.png",
+   "photo": "menu.png",
    "scene": "",
    "id": "menu",
    "check": "composição",

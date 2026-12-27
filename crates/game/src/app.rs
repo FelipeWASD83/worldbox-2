@@ -219,6 +219,9 @@ impl Game {
         let ctx = ui.ctx().clone();
         let (kit, app) = (&mut self.kit, &mut self.app);
         app.pics.load(&ctx);
+        if let Some(s) = &app.sheet {
+            app.pics.pose(&ctx, s.portrait);
+        }
         app.time += f64::from(dt);
         app.dt = dt.min(0.1);
         app.frames.push_back(dt);
@@ -480,7 +483,7 @@ impl App {
 
     fn effect(&mut self, kind: EffectKind, x: f32, y: f32, radius: f32) {
         // While the button is held the same light is asked for many times each second.
-        let wide = matches!(kind, EffectKind::Bless | EffectKind::Curse | EffectKind::Water);
+        let wide = matches!(kind, EffectKind::Bless | EffectKind::Curse | EffectKind::Water | EffectKind::Dust);
         if wide && self.effects.iter().any(|e| e.kind == kind && e.at < 0.35 && (e.x - x).hypot(e.y - y) < radius) {
             return;
         }
@@ -529,14 +532,19 @@ impl App {
         let kind = match p.id.as_str() {
             "raio" => Some(EffectKind::Bolt),
             "meteoro" | "bomba" | "chuva_de_meteoros" | "abismo" | "arrasar" => Some(EffectKind::Blast),
-            "tsunami" | "chuva" | "apagar_fogo" => Some(EffectKind::Water),
+            "tornado" => Some(EffectKind::Whirl),
+            "tsunami" => Some(EffectKind::Wave),
+            "terremoto" | "arruinar" | "demolir" => Some(EffectKind::Dust),
+            id if id.starts_with("erguer_") => Some(EffectKind::Dust),
+            "chuva" | "apagar_fogo" => Some(EffectKind::Water),
             "praga" | "pestilencia" | "maldicao" | "odio" | "dizimar" | "fome_geral" | "esfomear" | "ignorancia" | "esquecer" | "desanimar" => Some(EffectKind::Curse),
             id if p.continuous => (["vida", "reino", "saber"].contains(&CATEGORIES[p.category]) && id != "criar").then_some(EffectKind::Spark),
             id if ["vida", "reino", "saber"].contains(&CATEGORIES[p.category]) && id != "criar" => Some(EffectKind::Bless),
             _ => None,
         };
         if let Some(k) = kind {
-            self.effect(k, x, y, radius.max(1.5));
+            let radius = if p.id.starts_with("erguer_") { 1.5 } else { radius.max(1.5) };
+            self.effect(k, x, y, radius);
         }
         let at = Some((x, y));
         match p.id.as_str() {
@@ -947,7 +955,13 @@ impl App {
         }
         self.camera.step(self.dt);
         for e in &mut self.effects {
-            e.at += self.dt / if e.kind == EffectKind::Bolt { 0.45 } else { 0.9 };
+            e.at += self.dt
+                / match e.kind {
+                    EffectKind::Bolt => 0.45,
+                    EffectKind::Whirl => 2.6,
+                    EffectKind::Wave => 1.4,
+                    _ => 0.9,
+                };
         }
         self.effects.retain(|e| e.at < 1.0);
         self.shake *= (-self.dt * 5.0).exp();

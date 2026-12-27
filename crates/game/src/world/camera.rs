@@ -19,9 +19,9 @@ pub struct Camera {
     pub loose: bool,
 }
 
-pub const NEAREST: f32 = 48.0;
+pub const NEAREST: f32 = 60.0;
 /// Where the zoom rests: each pixel of the picture covers whole pixels of the screen.
-const RESTS: [f32; 13] = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0, 40.0, 48.0];
+const RESTS: [f32; 12] = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 10.0, 15.0, 20.0, 30.0, 40.0, 60.0];
 
 impl Camera {
     pub fn new(world: [f32; 2]) -> Self {

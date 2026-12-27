@@ -382,7 +382,7 @@ impl Painter {
 
 /// 16 to a tile, as the pictures. From far, fewer, so that a square is never smaller than a pixel of the screen.
 fn grid(scale: f32) -> f32 {
-    [16.0, 8.0, 4.0, 2.0].into_iter().find(|g| *g <= scale * 1.01).unwrap_or(1.0)
+    [20.0, 10.0, 5.0, 2.0].into_iter().find(|g| *g <= scale * 1.01).unwrap_or(1.0)
 }
 
 const MAX_REALMS: usize = 1024;

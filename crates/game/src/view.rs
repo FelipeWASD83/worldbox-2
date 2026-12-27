@@ -11,6 +11,8 @@ pub mod mark {
     pub const FIGHTING: u8 = 8;
     pub const ASLEEP: u8 = 16;
     pub const WALKING: u8 = 32;
+    pub const LEADER: u8 = 64;
+    pub const WORKING: u8 = 128;
 }
 
 #[derive(Clone, Copy, Default)]
@@ -30,6 +32,10 @@ pub struct Being {
     pub weapon: u8,
     pub shield: u8,
     pub armour: u8,
+    /// Realm it belongs to, or -1: gives the colour of the clothes.
+    pub realm: i16,
+    /// Trade, 0 for none.
+    pub trade: u8,
 }
 
 /// What stands on a tile: only the tile at the anchor has something.

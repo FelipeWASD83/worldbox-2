@@ -6,3 +6,4 @@ pub mod beings;
 pub mod buildings;
 pub mod nature;
 pub mod pen;
+pub mod solid;

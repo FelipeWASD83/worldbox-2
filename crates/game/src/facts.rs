@@ -2,11 +2,12 @@
 //! thread of the simulation, a few times each second.
 
 use sim::commands::{self, TAXES};
-use sim::creatures::{MARK_SICK, MARK_SOLDIER, state};
+use sim::creatures::{MARK_LEADER, MARK_SICK, MARK_SOLDIER, state};
 use sim::data::*;
 use sim::systems::{culture, economy, genetics, knowledge, professions, seasons, urbanism};
 use sim::world::{Realm, World};
 
+use crate::art::beings;
 use crate::word::{Word, fill, key, num, raw};
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -84,7 +85,8 @@ pub struct Bar {
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Portrait {
-    Being(usize),
+    /// The very one on the map: `face` and `dress` as in `art::beings`, and the colour of the realm.
+    Being { species: usize, face: usize, dress: usize, own: Option<[u8; 3]> },
     Building { kind: usize, material: usize, species: usize },
     Resource(usize),
     Biome(usize),
@@ -356,7 +358,7 @@ fn being(w: &World, i: usize) -> Sheet {
     }
     Sheet {
         pick: Pick::Being { slot: i, generation: c.generation[i] },
-        portrait: Portrait::Being(sp),
+        portrait: Portrait::Being { species: sp, face: beings::face_of(i as u32), dress: beings::dress_of(sp, c.marks[i] & MARK_LEADER != 0, c.marks[i] & MARK_SOLDIER != 0, c.profession(i)), own: realm.map(|r| rgb(r.color)) },
         title: if civilized { raw(w.creature_name(i)) } else { key(format!("species.{}", def.id)) },
         under,
         bars,

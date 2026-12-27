@@ -2,7 +2,9 @@
 
 use std::collections::HashMap;
 
-use crate::art::{beings, buildings, nature, pen::Pen};
+use crate::art::nature::Dress;
+use crate::art::pen::{Pen, TILE_PX, WORLD_PX};
+use crate::art::{beings, buildings, icons, nature};
 
 pub const SIDE: u32 = 4096;
 const LEVELS: u32 = 5;
@@ -11,13 +13,29 @@ const CELL: u32 = 16;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Pic {
-    Resource(u8, u8),
+    /// Kind, variant and what the season made of it.
+    Resource(u8, u8, Dress),
+    /// The same, but young: what grows in front of a building must not hide it.
+    Young(u8, u8, Dress),
     Building { kind: u8, material: u8, people: u8, variant: u8 },
     Sails,
+    /// An animal and which picture of it.
     Being(u8, u8),
-    Equipment(u8),
-    Boat(u8),
-    Flame,
+    /// A person: people, face, picture and what the trade puts on.
+    Person { people: u8, face: u8, frame: u8, dress: u8 },
+    /// Only the clothes of that person, in greys.
+    Clothes { people: u8, face: u8, frame: u8, dress: u8 },
+    /// Weapon and which end of the swing it is at.
+    Weapon(u8, u8),
+    Tool(u8, u8),
+    /// Shield or armour.
+    Worn(u8),
+    Boat(u8, u8),
+    Flame(u8),
+    /// What floats over a head: fight, fright, sickness, soldier.
+    Badge(u8),
+    /// Rings around what is in the water, two pictures.
+    Ripple(u8),
 }
 
 /// Where a picture is and how big it is on the map, in tiles, border included.
@@ -119,7 +137,7 @@ impl Atlas {
         }
         let s = SIDE as f32;
         let (x0, y0) = ((x + off) as f32, (y + off) as f32);
-        Spot { uv: [x0 / s, y0 / s, (x0 + w as f32) / s, (y0 + h as f32) / s], size: [w as f32 / px, h as f32 / px], pad: pen.pad() }
+        Spot { uv: [x0 / s, y0 / s, (x0 + w as f32) / s, (y0 + h as f32) / s], size: [w as f32 / px, h as f32 / px], pad: pen.pad() * pen.scale() / px }
     }
 }
 
@@ -129,19 +147,28 @@ fn encode(v: f32) -> u8 {
 }
 
 fn draw(pic: Pic) -> (Pen, f32) {
+    if let Pic::Young(k, v, d) = pic {
+        return (nature::dressed(k as usize, v as usize, d, 10.0), WORLD_PX);
+    }
     let pen = match pic {
-        Pic::Resource(k, v) => nature::resource(k as usize, v as usize),
+        Pic::Resource(k, v, d) => nature::dressed(k as usize, v as usize, d, TILE_PX),
+        Pic::Young(..) => unreachable!("drawn above"),
         Pic::Building { kind, material, people, variant } => buildings::building(kind as usize, material as usize, people as usize, variant as usize),
         Pic::Sails => buildings::sails(),
         Pic::Being(s, f) => beings::being(s as usize, f as usize),
-        Pic::Equipment(k) => beings::equipment(k as usize),
-        Pic::Boat(k) => beings::boat(k as usize),
-        Pic::Flame => {
-            let mut p = Pen::new(0.9, 1.3);
-            buildings::flame(&mut p, 0.0, 0.08, 1.05);
+        Pic::Person { people, face, frame, dress } => beings::someone(people as usize, face as usize, frame as usize, dress as usize),
+        Pic::Clothes { people, face, frame, dress } => beings::clothes(people as usize, face as usize, frame as usize, dress as usize),
+        Pic::Weapon(k, at) => beings::weapon(k as usize, beings::swing(k as usize, at as usize)),
+        Pic::Tool(k, at) => beings::tool(k as usize, beings::SWING[at as usize]),
+        Pic::Worn(k) => beings::worn(k as usize),
+        Pic::Boat(k, f) => beings::boat(k as usize, f as usize),
+        Pic::Flame(f) => {
+            let mut p = Pen::new(1.1, 1.5);
+            buildings::burn(&mut p, 0.0, 0.0, 1.2, f as usize);
             p
         }
+        Pic::Badge(k) => icons::badge(k as usize),
+        Pic::Ripple(f) => icons::ripple(f as usize),
     };
-    let px = pen.scale();
-    (pen, px)
+    (pen, WORLD_PX)
 }

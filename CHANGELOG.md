@@ -2,6 +2,33 @@
 
 A versão mais nova fica em cima. Ela mora aqui e no `Cargo.toml` (até a 2.1.1, no `package.json`), sempre com o mesmo número.
 
+## 3.1.0 (26/12/2026)
+
+Todos os desenhos do mundo foram refeitos, ainda em pixel art. As regras do mundo não mudaram: os mundos salvos continuam iguais, com a mesma história.
+
+**Novo**
+
+- **Construções com profundidade.** As 22 construções mostram a frente e o telhado inteiro subindo para trás, com telha, viga, janela acesa e porta. Mudam com o material, com o povo e de uma para a outra. Lavoura agora tem trigo, cenoura e outras plantas.
+- **As estações aparecem nas árvores.** Cerejeira na primavera, copa amarela, laranja e vermelha no outono, galho pelado no inverno, com pétala e folha caindo.
+- **Gente com cara própria.** Rosto, barba e cabelo variam, a roupa segue o ofício e a cor do reino, e a arma, o escudo, a armadura e a ferramenta aparecem na mão e no corpo.
+- **Tornado, tsunami e terremoto agora aparecem na tela**: o funil girando com o que arrancou, a parede de água com espuma e a poeira subindo. Erguer e derrubar construção também levanta poeira.
+- **O retrato do painel é o da própria pessoa** em que você clicou, e o da construção mostra o material e o povo dela.
+
+**Mudou**
+
+- **Tudo no mapa ficou 20% menor**, para as aldeias e florestas respirarem. Dá para chegar mais perto do que antes.
+- Árvores, pedras e minérios têm oito desenhos de cada um. As que ficam na frente de uma construção são menores, para não escondê-la.
+- Bichos e gente andam com mais quadros, preparam o golpe antes de bater, trabalham e descansam. Na água, afundam até o peito.
+- Grama, rocha, barranco e fronteira redesenhados. A fronteira do reino virou uma faixa listrada da cor dele.
+- A explosão tem fogo com brasa por dentro, onda no chão e fumaça que se desfaz em pedaços. Meteoro cai com cauda, incêndio solta fagulha, bênção e maldição soltam estrelinhas.
+- Guerra, alerta e doença aparecem como desenhos pequenos em cima da pessoa.
+
+**Corrigido**
+
+- Neve pintava árvore e pedra inteiras de branco. Agora ela só assenta por cima.
+- Os desenhos se encostavam na lista de obras da aldeia.
+- O retrato de gente e bicho pequeno sobrava na moldura.
+
 ## 3.0.0 (26/12/2026)
 
 O jogo foi reescrito do zero em Rust. Agora é um programa nativo do Windows, um `.exe` só, sem Electron, e o mundo foi todo redesenhado, ainda em pixel art.

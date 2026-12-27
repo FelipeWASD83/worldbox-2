@@ -1,4 +1,4 @@
-// The ground, in pixel art: every pixel of the screen first finds its square in a grid of 16 to a tile, and all
+// The ground, in pixel art: every pixel of the screen first finds its square in a grid of 20 to a tile, and all
 // that is decided is decided for that square. Tones are counted, borders are hard, water moves in steps.
 
 struct Globals {
@@ -59,7 +59,7 @@ fn dither(c: vec2f) -> f32 {
 // Rounds to a number of tones, mixing the pattern only near the change.
 fn tones(v: f32, count: f32, d: f32) -> f32 {
     let x = clamp(v, 0.0, 1.0) * (count - 1.0);
-    return floor(x + 0.5 + (d - 0.5) * 0.55) / (count - 1.0);
+    return floor(x + 0.5 + (d - 0.5) * 0.24) / (count - 1.0);
 }
 
 // A small drawing of up to 5 by 5 pixels somewhere in a square of 8: 0 nothing, 1 ink.
@@ -81,13 +81,47 @@ const FLOWER = 0x00042u;
 const WAVE_A = 0x0024Eu; const WAVE_B = 0x0000Fu;
 const CRACK_A = 0x08C62u; const CRACK_B = 0x11988u;
 
+// Two inks: the drawing and its light, a pixel up and to the left. 0 nothing, 1 dark, 2 light.
+fn tuft(c: vec2f, chance: f32, salt: f32) -> f32 {
+    let cell = floor(c / 9.0);
+    let r = hash(cell + salt);
+    if r.x > chance { return 0.0; }
+    let o = c - cell * 9.0 - floor(r.yz * 4.0);
+    if any(o < vec2f(0.0)) || any(o > vec2f(4.0)) { return 0.0; }
+    // blades that open from the foot
+    let kind = u32(r.y * 3.99);
+    var dark = array<u32, 4>(0x0E44Au, 0x04E40u, 0x0E640u, 0x04520u);
+    var tips = array<u32, 4>(0x00211u, 0x00015u, 0x00009u, 0x0000Au);
+    let i = u32(o.y) * 5u + u32(o.x);
+    if ((tips[kind] >> i) & 1u) == 1u { return 2.0; }
+    return f32((dark[kind] >> i) & 1u);
+}
+
+// Stones laid one against the other: x is the tone, y is 1 on the seam between two.
+fn stones(c: vec2f, size: vec2f) -> vec2f {
+    let u = c / size;
+    let at = floor(u);
+    var first = 9.0; var second = 9.0; var who = vec2f(0.0); var off = vec2f(0.0);
+    for (var j = -1; j <= 1; j++) {
+        for (var i = -1; i <= 1; i++) {
+            let cell = at + vec2f(f32(i), f32(j));
+            let h = hash(cell);
+            let d = u - (cell + 0.15 + h.xy * 0.7);
+            let l = dot(d, d);
+            if l < first { second = first; first = l; who = h.yz; off = d; } else if l < second { second = l; }
+        }
+    }
+    let seam = step(sqrt(second) - sqrt(first), 0.085);
+    return vec2f((who.x - 0.5) * 0.5 - (off.x * 0.8 + off.y) * 0.75, seam);
+}
+
 fn water(p: vec2f, c: vec2f, h: f32, wet: f32, stream: f32, d: f32) -> vec3f {
     let t = floor(g.time * 6.0) / 6.0;
     let deep = clamp((SEA - h) / 66.0, 0.0, 1.0);
     let off = smoothstep(0.5, 0.98, wet);
     let big = n(p + vec2f(t * 0.10, t * 0.05), 0.019).r;
     var v = clamp(deep * 1.32 + off * 0.12 + (big - 0.5) * 0.09, 0.0, 1.0);
-    v = tones(v, 7.0, d) * 6.0;
+    v = floor(v * 6.0 + 0.5 + (d - 0.5) * 0.6);
     var ramp = array<vec3f, 7>(
         vec3f(0.170, 0.680, 0.640), vec3f(0.075, 0.510, 0.590), vec3f(0.035, 0.345, 0.530), vec3f(0.022, 0.235, 0.455),
         vec3f(0.016, 0.160, 0.365), vec3f(0.012, 0.105, 0.275), vec3f(0.009, 0.068, 0.200));
@@ -243,8 +277,9 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
         if near && !is_snow {
             // little drawings on the ground
             if grass > 0.4 {
-                let s = stamp(c, 0.42, 1.0, TUFT_A, TUFT_B);
-                if s.x > 0.0 { ground *= select(vec3f(0.68, 0.74, 0.70), vec3f(1.22, 1.20, 1.05), s.y > 0.6); }
+                let s = tuft(c, select(0.16, 0.62, mid.b > 0.42), 1.0);
+                if s > 1.5 { ground *= vec3f(1.26, 1.24, 1.02); } else if s > 0.5 { ground *= vec3f(0.70, 0.78, 0.76); }
+                if stamp(c + 5.0, 0.05, 21.0, PEBBLE_A, PEBBLE_B).x > 0.0 { ground = vec3f(0.36, 0.34, 0.33) * (0.8 + 0.5 * k); }
                 let lots = 0.34 * g.season.x + 0.14 * g.season.y + 0.30 * g.season.z;
                 let l = stamp(c + 3.0, lots * step(0.46, mid.b), 2.0, FLOWER, FLOWER);
                 if l.x > 0.0 {
@@ -269,9 +304,26 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
             let q = p0 * vec2f(1.0, 1.25);
             let a = n(q, 0.036).a * 0.75 + n(q, 0.085).a * 0.25;
             let b = n(q + vec2f(0.45, 0.55), 0.036).a * 0.75 + n(q + vec2f(0.45, 0.55), 0.085).a * 0.25;
-            lift = lift * 1.2 + clamp((b - a) * 2.6, -0.17, 0.24) * rock;
-            if a > 0.72 && b < a { lift -= 0.12; }
-            if stamp(c, 0.22, 13.0, CRACK_A, CRACK_B).x > 0.0 { lift -= 0.16; }
+            lift = lift * 1.2 + clamp((b - a) * 1.5, -0.12, 0.16) * rock;
+            if near && !is_snow {
+                let st = stones(c + floor(bend * 3.0), select(vec2f(13.0, 9.0), vec2f(21.0, 14.0), slow.b > 0.5));
+                lift += st.x * 0.30 * rock;
+                if st.y > 0.5 && mid.b > 0.30 { lift -= 0.17 * rock; }
+            } else if a > 0.72 && b < a { lift -= 0.12; }
+        }
+        // the ground goes up in steps, and what faces south shows its wall
+        var wall = 0.0;
+        if hot < 0.5 && g.scale >= 6.0 && canopy < 0.5 {
+            let jag = floor((fine.r - 0.5) * 3.0 + (mid.g - 0.5) * 6.0) * one;
+            let at_ = p0 + bend * 0.4 + vec2f(0.0, jag);
+            let step_h = select(17.0, 11.0, rock > 0.3);
+            let here = floor((height(at_) - 122.0) / step_h);
+            let tall = select(4.0, 7.0, rock > 0.3);
+            if floor((height(at_ - vec2f(0.0, tall * one)) - 122.0) / step_h) > max(here, -1.0) {
+                // how far below the lip
+                wall = 1.0;
+                for (var j = 1; j < 7; j++) { if floor((height(at_ - vec2f(0.0, f32(j) * one)) - 122.0) / step_h) > here { wall = f32(j); break; } }
+            } else if floor((height(at_ + vec2f(0.0, one)) - 122.0) / step_h) < here && here >= 0.0 { wall = -1.0; }
         }
         if canopy > 0.1 {
             ground *= mix(vec3f(1.0), vec3f(0.66, 0.70, 0.64), step(k * 0.5, canopy) * 0.8);
@@ -285,6 +337,12 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
             if cold > -0.9 { ground = vec3f(0.60, 0.70, 0.86); }
             if near && stamp(c, 0.16, 9.0, FLOWER, PEBBLE_B).x > 0.0 { ground = vec3f(0.74, 0.82, 0.94); }
         }
+        if wall > 0.0 {
+            let face = select(vec3f(0.30, 0.215, 0.135), vec3f(0.235, 0.215, 0.225), rock > 0.3 || is_snow);
+            let crack = hash(vec2f(floor(c.x / 3.0), floor((c.y + floor(c.x / 3.0)) / 5.0))).x;
+            ground = mix(ground * 0.46, face, select(0.25, 0.6, is_snow)) * (1.18 - wall * 0.11 + (crack - 0.5) * 0.5);
+            lift = 0.0;
+        } else if wall < 0.0 { ground *= 1.22; }
         if track > 0.36 {
             ground = mix(vec3f(0.42, 0.27, 0.135), vec3f(0.60, 0.42, 0.22), tones(0.5 + (fine.g - 0.5) * 1.2, 3.0, k));
             if is_snow { ground = mix(ground, vec3f(0.78, 0.84, 0.93), 0.35); }
@@ -353,9 +411,12 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
             let gap = (top - second) * 3.0 * g.grid;
             let tint = colours[who - 1u].rgb;
             let far = g.scale < 6.0;
-            // inside, one square in four takes the colour; by the border, one in two
-            let some = select(0.20, 0.42, gap < 11.0) + select(0.0, 0.25, far);
-            if near && g.scale >= 15.0 { if k < some { col = mix(col, tint, 0.42); } } else { col = mix(col, tint, some * 0.6); }
+            // a thin wash inside, and by the border a band of slanted lines that opens as it goes in
+            if near && g.scale >= 15.0 {
+                col = mix(col, tint, 0.07);
+                let slant = (c.x + c.y) - floor((c.x + c.y) / 5.0) * 5.0;
+                if gap < 20.0 && slant < select(1.0, 2.0, gap < 10.0) { col = mix(col, tint, 0.46); }
+            } else { col = mix(col, tint, select(0.13, 0.26, gap < 11.0) + select(0.0, 0.14, far)); }
             let thick = max(2.0, 2.0 * g.grid / g.scale);
             if gap < thick { col = tint * 1.05 + 0.03; }
             else if gap < thick * 1.5 { col *= 0.62; }

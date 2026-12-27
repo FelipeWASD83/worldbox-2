@@ -1,7 +1,7 @@
 //! Copies the world of the simulation into what the drawing sees.
 
 use sim::World;
-use sim::creatures::{MARK_SICK, MARK_SOLDIER, state};
+use sim::creatures::{MARK_LEADER, MARK_SICK, MARK_SOLDIER, state};
 use sim::data::TICKS_PER_YEAR;
 
 use crate::view::{Being, Boat, Bomb, CHUNK, Cloud, Thing, View, mark};
@@ -60,8 +60,10 @@ pub fn feed(v: &mut View, w: &mut World, world_id: u64) {
             set(c.state[i] == state::FLEEING, mark::FLEEING);
             set(c.state[i] == state::ATTACKING, mark::FIGHTING);
             set(c.state[i] == state::SLEEPING, mark::ASLEEP);
+            set(c.state[i] == state::WORKING, mark::WORKING);
+            set(c.marks[i] & MARK_LEADER != 0, mark::LEADER);
             set((from[0] - x).abs() + (from[1] - y).abs() > 0.002 || (fresh && !matches!(c.state[i], state::IDLE | state::SLEEPING)), mark::WALKING);
-            Being { slot: i as u32, generation: c.generation[i], x, y, from, species: c.species[i], right: c.dir[i] == 1, marks, weapon: c.weapon[i], shield: c.shield[i], armour: c.armor[i] }
+            Being { slot: i as u32, generation: c.generation[i], x, y, from, species: c.species[i], right: c.dir[i] == 1, marks, weapon: c.weapon[i], shield: c.shield[i], armour: c.armor[i], realm: c.realm[i], trade: c.profession(i) }
         })
         .collect();
 

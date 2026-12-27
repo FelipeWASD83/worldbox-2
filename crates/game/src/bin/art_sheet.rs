@@ -7,14 +7,14 @@ fn main() {
     let what = std::env::args().nth(2).unwrap_or_default();
     let mut all: Vec<Vec<Pen>> = Vec::new();
     if what != "beings" {
-        all.push((0..15).flat_map(|k| (0..2).map(move |v| nature::resource(k, v + 1))).collect());
+        all.push((0..15).flat_map(|k| (0..nature::VARIANTS).map(move |v| nature::resource(k, v))).collect());
         for (m, s) in [(0, 0), (1, 3), (2, 2), (3, 1)] {
-            all.push((0..22).map(|k| buildings::building(k, m, s, k % 2)).collect());
+            all.push((0..22).map(|k| buildings::building(k, m, s, k % buildings::VARIANTS)).collect());
         }
     } else {
-        all.push((0..26).flat_map(|k| (0..3).map(move |f| beings::being(k, f))).collect());
+        all.push((0..26).flat_map(|k| (0..beings::FRAMES).map(move |f| beings::being(k, f))).collect());
         all.push((0..10).map(beings::equipment).collect());
-        all.push((0..2).map(beings::boat).chain([buildings::sails()]).collect());
+        all.push((0..2).map(|k| beings::boat(k, 0)).chain([buildings::sails()]).collect());
     }
     let mut sheet = Pixmap::new(2600, 2000).expect("sheet");
     sheet.fill(Color::from_rgba8(126, 172, 92, 255));

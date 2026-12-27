@@ -31,6 +31,11 @@ fn stage(host: &mut Host, moment: &str, look: Option<[f32; 3]>) {
         let saved = app.files.list().into_iter().find(|w| w.name == world).expect("the world to photograph");
         app.load(kit, &saved);
         settle(host);
+        // `AHEAD` runs the world this many steps first, to photograph another season
+        if let Some(n) = std::env::var("AHEAD").ok().and_then(|v| v.parse().ok()) {
+            host.game.app.worker.order(Order::Ahead(n));
+            settle(host);
+        }
         let app = &mut host.game.app;
         app.set_speed(1);
         host.run(0.5);

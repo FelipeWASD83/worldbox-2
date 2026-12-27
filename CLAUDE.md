@@ -14,7 +14,7 @@ civilizações que fundam aldeias, constroem, guerreiam e fazem as pazes, e pode
 só, sem arquivo ao lado. O código antigo está na tag `v2.1.1`.
 
 **É pixel art e continua pixel art** (ele lembrou disso no meio da reescrita). "Mais bonito" nunca quer dizer trocar o
-estilo: 16 pixels por tile, sem suavizar, contorno de um pixel, tons chapados, pontilhado de Bayer, animação em passos.
+estilo: pixel inteiro, sem suavizar, contorno de um pixel, tons chapados, pontilhado de Bayer, animação em passos.
 
 O repositório é **público, MIT**: nada pessoal no código, nas fotos nem nos textos. O código é todo em inglês; os `id` dos
 dados e as chaves do save ficaram em português porque é assim que os mundos salvos foram escritos.
@@ -57,9 +57,12 @@ Cada arquivo começa dizendo o que faz. O que não dá para ver num arquivo só:
   `view.rs` descreve) e os números da interface (`facts.rs`). Passo pesado da simulação não segura quadro.
 - **A frase nasce sem idioma** (`word.rs`): chave e valores, traduzidos na hora de desenhar. Trocar o idioma troca a crônica.
 - **Nenhuma imagem no projeto.** `art/` desenha tudo por código com `pen.rs` (o pincel de pixel); cada figura vai para o
-  atlas na primeira vez que aparece. O ícone é a exceção: `tools/make_icon.py` monta com as figuras do `art_export`.
+  atlas na primeira vez que aparece. O ícone é a exceção: `tools/make_icon.py` montou com as figuras do `art_export` da 3.0.0, e
+  rodar de novo com as da 3.1.0 piora (o castelo encolhe): se precisar de outro, desenhar no tamanho dele.
+- **Construção é feita de sólidos** (`art/solid.rs`, um traçador de raios de bolso): só frente e telhado, **nunca lado** (decisão do
+  Felipe). O desenho é feito a 16 pixels por tile e mostrado a 20 (`WORLD_PX`), porque ele achou o mapa lotado. Regras no `ARTE.md`.
 - **O chão é um shader** (`world/terrain.wgsl`): uma textura de dados por tile, e o pixel art sai na placa. Território em
-  blocos de 6 × 6, neve por limiar de temperatura.
+  faixa listrada, neve por limiar de temperatura.
 - **Save em JSON, com as chaves da versão 2.** Mundo da 2.x abre na 3.0. Pasta: `%APPDATA%\worldbox-2\mundos`, a mesma.
   O mundo em andamento fica em `continuar.wb2` (gravado ao sair e a cada 5 minutos).
 
@@ -108,18 +111,18 @@ nunca toca nos mundos.
 ## 6. Medidas (26/12/2026, Core Ultra 9 285 e RTX 5070)
 
 Quadro inteiro (simulação rodando, mundo, interface, espera da placa), 3440 × 1440, qualidade padrão, sem limite de quadros,
-com outra compilação aberta no PC. Mediana e o 1% mais lento:
+versão 3.1.0, com a placa quase livre (10% em uso por outros). Mediana e o 1% mais lento:
 
 | Cena | Velocidade 1 | Velocidade 8 |
 |---|---|---|
-| Mundo grande, visto de longe | 6,3 ms (159 fps), 18,7 ms | 4,1 ms (246 fps), 11 ms |
-| Mundo grande, aldeia de perto | 9,0 ms (112 fps), 28 ms | 2,3 ms (430 fps), 9 ms |
-| Mundo grande, gaveta aberta | 7,9 ms (126 fps), 24 ms | 3,3 ms (307 fps), 9,6 ms |
-| Planeta (2800 × 1600), visto de longe | 8,2 ms (123 fps), 28 ms | 15,9 ms (63 fps), 42 ms |
-| Planeta, de perto | 1,7 ms (578 fps), 7 ms | 7,4 ms (136 fps), 35 ms |
+| Mundo médio, visto de longe | 1,8 ms (572 fps), 2,9 ms | 1,9 ms (537 fps), 3,5 ms |
+| Mundo médio, aldeia e floresta de perto | 1,5 ms (669 fps), 2,6 ms | 1,8 ms (569 fps), 3,9 ms |
+| Mundo médio, gaveta aberta | 2,1 ms (487 fps), 3,3 ms | 2,4 ms (413 fps), 4,6 ms |
+| Mundo grande, visto de longe | 2,8 ms (361 fps), 4,1 ms | 2,9 ms (347 fps), 4,5 ms |
+| Planeta (2800 × 1600), visto de longe | 9,8 ms (102 fps), 21 ms | 12,9 ms (78 fps), 27 ms |
 
-A coluna da velocidade 1 do mundo grande foi medida com a placa mais disputada que a da velocidade 8: o que muda entre elas é o
-que mais rodava no PC, não a velocidade. O menu fica em 2,2 ms.
+As medidas da 3.0.0 foram feitas com a placa disputada e não se comparam com estas. O castelo é a figura mais cara de desenhar pela
+primeira vez (19 ms sem otimização, menos no `.exe`), e só acontece uma vez por material e povo.
 
 Simulação, por passo: mundo pequeno 0,20 ms (0,54 no TypeScript), médio 0,50 (1,11), grande 0,96 (2,24).
 

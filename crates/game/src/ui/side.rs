@@ -111,22 +111,15 @@ fn tabs(p: &mut Page, app: &mut App, r: Rect, top: f32, names: &[&str]) -> f32 {
 }
 
 fn portrait(pen: &mut Pen, pics: &Pics, r: Rect, what: Portrait) {
-    let (back, floor, name) = match what {
-        Portrait::Being(s) => (0x6db554, 0x4f9a3a, format!("portrait_{s}")),
-        Portrait::Building { kind, .. } => (0x9fd3ea, 0x6db554, format!("tall_{kind}")),
-        Portrait::Resource(k) => (0x9fd3ea, 0x6db554, format!("resource_{k}")),
-        Portrait::Biome(b) => (0x9fd3ea, 0x6db554, format!("bioma_{}", sim::data::BIOMES[b].id)),
-    };
+    let (back, floor) = if matches!(what, Portrait::Being { .. }) { (0x6db554, 0x4f9a3a) } else { (0x9fd3ea, 0x6db554) };
     let c = |v: u32| Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8);
     look::notch(pen.painter, r, look::LINE, 2);
     look::notch(pen.painter, r.shrink(D), c(back), 1);
     pen.painter.rect_filled(Rect::from_min_max(pos2(r.left() + D, r.bottom() - a(9.0)), pos2(r.right() - D, r.bottom() - D)), 0.0, c(floor));
-    if matches!(what, Portrait::Biome(_)) {
-        pics.mid(pen, &name, r.center());
+    if let Portrait::Biome(b) = what {
+        pics.mid(pen, &format!("bioma_{}", sim::data::BIOMES[b].id), r.center());
     } else {
-        let size = pics.size(&name);
-        let tall = size.y.min(r.height() - a(4.0));
-        pics.bust(pen, &name, r.center().x, r.bottom() - a(4.0) - tall, vec2(r.width() - a(4.0), tall));
+        pics.portrait(pen, pos2(r.center().x, r.bottom() - a(4.0)), vec2(r.width() - a(4.0), r.height() - a(6.0)));
     }
 }
 
@@ -211,7 +204,7 @@ fn columns(p: &mut Page, pics: &Pics, list: &[Counted]) {
                 if !picture.is_empty() {
                     let size = pics.size(picture);
                     if size.y > a(22.0) {
-                        pics.bust(pen, picture, x + a(11.0), r.top() + a(1.0), Vec2::splat(a(20.0)));
+                        pics.bust(pen, picture, pos2(x + a(11.0), r.top() + a(21.0)), Vec2::splat(a(20.0)));
                     } else {
                         pics.mid(pen, picture, pos2(x + a(11.0), r.center().y));
                     }

@@ -40,6 +40,8 @@ struct Out {
     @location(6) @interpolate(flat) frame: vec4f,
 };
 
+// pixels of a drawing in a tile, the same as WORLD_PX
+const PX = 20.0;
 const SPRITE = 0u; const CLOUD = 1u; const RAIN = 2u; const SNOWFALL = 3u; const GLOW = 4u; const SMOKE = 5u; const DOT = 6u; const RING = 7u; const SPIN = 8u; const BOLT = 9u;
 
 fn corner(i: u32) -> vec2f { return vec2f(f32(i & 1u), f32(i >> 1u)); }
@@ -59,15 +61,15 @@ fn hash(p: vec2f) -> vec3f {
 }
 // The corner of a picture falls on a whole square, or its pixels would not match the others.
 fn seat(pos: vec2f, size: vec2f) -> vec2f {
-    let corner_ = round((pos - vec2f(size.x * 0.5, size.y)) * 16.0) / 16.0;
+    let corner_ = round((pos - vec2f(size.x * 0.5, size.y)) * PX) / PX;
     return corner_ + vec2f(size.x * 0.5, size.y);
 }
 // Whole pixels, with a soft seam only when a pixel of the picture is not a whole number on the screen.
 fn picture(uv: vec2f) -> vec4f {
-    if g.scale < 15.0 { return textureSample(atlas, soft, uv); }
+    if g.scale < PX * 0.99 { return textureSample(atlas, soft, uv); }
     let t = uv * 4096.0;
     let s = floor(t + 0.5);
-    let q = s + clamp((t - s) * g.scale / 16.0, vec2f(-0.5), vec2f(0.5));
+    let q = s + clamp((t - s) * g.scale / PX, vec2f(-0.5), vec2f(0.5));
     return textureSampleLevel(atlas, soft, q / 4096.0, 0.0);
 }
 // How many pixels the wind moves this row, always a whole number.
@@ -132,11 +134,21 @@ fn fs(o: Out) -> @location(0) vec4f {
             let c = picture(uv);
             if c.a < 0.02 { discard; }
             var rgb = c.rgb * o.colour.rgb;
-            // snow lies on what faces up: the bright tones of the upper part turn white
+            // snow lies on what faces up: the first pixels under each dark line, more of them the more it snowed
             if o.kind == SPRITE && o.colour.a < 0.99 {
+                let deep = (1.0 - o.colour.a) * 6.0;
                 let lum = dot(c.rgb / max(c.a, 0.01), vec3f(0.3, 0.6, 0.1));
-                let lie = (1.0 - o.colour.a) * 1.25 - o.box.y * 0.75 + (lum - 0.12) * 0.7;
-                if lie > 0.42 + (k - 0.5) * 0.25 && lum > 0.02 { rgb = select(vec3f(0.62, 0.74, 0.92), vec3f(0.90, 0.95, 1.0), lum > 0.10) * c.a; }
+                let at = vec2i(floor(uv * 4096.0));
+                // the line around the picture stays
+                if textureLoad(atlas, at - vec2i(0, 1), 0).a < 0.5 { return vec4f(rgb, c.a); }
+                var up = 1;
+                for (; up < 7; up++) {
+                    let b = textureLoad(atlas, at - vec2i(0, up), 0);
+                    if b.a < 0.5 || dot(b.rgb, vec3f(0.3, 0.6, 0.1)) < min(0.022, lum * 0.5) { break; }
+                }
+                let lie = deep - f32(up) + 0.5;
+                rgb = mix(rgb, vec3f(dot(rgb, vec3f(0.3, 0.6, 0.1))) * vec3f(0.86, 1.02, 1.30), 0.35 * (1.0 - o.colour.a));
+                if lie > 0.0 && lum > 0.022 { rgb = select(vec3f(0.90, 0.95, 1.0), vec3f(0.56, 0.69, 0.90), lie < 1.0) * c.a; }
             }
             return vec4f(rgb, c.a);
         }
@@ -156,7 +168,7 @@ fn fs(o: Out) -> @location(0) vec4f {
         }
         case 2u: {
             // rain: streaks two pixels wide and six tall, falling a little to the side
-            let fall = floor(vec2f(w.x * 16.0 + w.y * 4.0, w.y * 16.0 - t * 230.0));
+            let fall = floor(vec2f(w.x * PX + w.y * 5.0, w.y * PX - t * 230.0));
             let cell = floor(fall / vec2f(7.0, 22.0));
             let h = hash(cell);
             let m = fall - cell * vec2f(7.0, 22.0) - floor(h.yz * vec2f(6.0, 14.0));
@@ -164,7 +176,7 @@ fn fs(o: Out) -> @location(0) vec4f {
             return vec4f(o.colour.rgb, 1.0) * o.colour.a;
         }
         case 3u: {
-            let fall = floor(vec2f(w.x * 16.0 + sin(t * 0.9 + w.y * 0.5) * 5.0, w.y * 16.0 - t * 26.0));
+            let fall = floor(vec2f(w.x * PX + sin(t * 0.9 + w.y * 0.5) * 5.0, w.y * PX - t * 26.0));
             let cell = floor(fall / 9.0);
             let h = hash(cell);
             let m = fall - cell * 9.0 - floor(h.yz * 7.0);
@@ -177,20 +189,24 @@ fn fs(o: Out) -> @location(0) vec4f {
             return vec4f(o.colour.rgb * m * m * o.colour.a, 0.0);
         }
         case 5u: {
-            let a = textureSampleLevel(noise, wrap, w * 0.05 + o.param + vec2f(0.0, t * 0.01), 1.0).r;
-            let edge = 0.86 + (a - 0.5) * 0.5;
-            // thins out by losing pixels
-            if r > edge || k > o.colour.a * 1.9 { discard; }
-            // a ball of three tones, lit from the upper left
+            let from_ = w * 0.05 + o.param + vec2f(0.0, t * 0.01);
+            let a = textureSampleLevel(noise, wrap, from_, 1.0).r;
+            let lump = textureSampleLevel(noise, wrap, from_ * 3.1, 1.0).r;
+            let edge = 0.74 + (a - 0.5) * 0.36 + (lump - 0.5) * 0.44;
+            let left = clamp(o.colour.a * 1.9, 0.0, 1.0);
+            // it opens in holes and goes away from the rim to the middle, by whole patches
+            let tear = textureSampleLevel(noise, wrap, from_ * 3.7 + 0.37, 1.0).g;
+            if r > edge * (0.55 + 0.45 * left) || tear > left * 1.5 + 0.12 - r * 0.25 { discard; }
+            // three tones, lit from the upper left, with the lumps in relief
             let up = sqrt(max(edge * edge - r * r, 0.0)) / edge;
-            let lit = dot(vec3f(q / edge, up), vec3f(-0.46, -0.62, 0.63)) + (k - 0.5) * 0.22;
+            let lit = dot(vec3f(q / edge, up), vec3f(-0.42, -0.66, 0.62)) + (lump - 0.5) * 0.9 + (k - 0.5) * 0.10;
             var tone = 1.0;
-            if lit < 0.06 { tone = 0.50; } else if lit < 0.52 { tone = 0.74; } else if lit > 0.93 { tone = 1.25; }
+            if lit < 0.10 { tone = 0.55; } else if lit < 0.50 { tone = 0.78; } else if lit > 0.92 { tone = 1.28; }
             return vec4f(o.colour.rgb * tone, 1.0);
         }
         case 6u: {
             let e = max(abs(o.box.x * 2.0 - 1.0), abs(o.box.y * 2.0 - 1.0));
-            let inside = e < 0.62;
+            let inside = e < 0.62 || o.param.x > 0.5;
             return vec4f(select(o.colour.rgb * 0.18, o.colour.rgb, inside), 1.0);
         }
         case 7u: {

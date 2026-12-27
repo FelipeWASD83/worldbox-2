@@ -397,7 +397,7 @@ fn tools(p: &mut Page, app: &mut App, all: Rect, narrow: bool) -> Rect {
             let pics = &app.pics;
             let at = area(origin.x + a(spots[n].0 as f32 * 25.0), y + a(spots[n].1 as f32 * 25.0), a(24.0), a(24.0));
             let used = mold(p, &format!("species_{s}"), at, kind, |pen, r, _| {
-                pics.bust(pen, &format!("being_{s}"), r.center().x, r.top() + a(2.0), vec2(a(20.0), a(18.0)));
+                pics.bust(pen, &format!("being_{s}"), pos2(r.center().x, r.top() + a(20.0)), vec2(a(20.0), a(18.0)));
             });
             if used {
                 app.species = s;

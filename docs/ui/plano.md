@@ -158,3 +158,7 @@ Fotos do jogo rodando em 26/12/2026, 3440 x 1440, neve (clara), terra queimada c
 16. O foco volta para onde estava: é o que o percurso com teclado e controle confere em cada volta.
 17. Direcional segurado espera 400 ms e repete a cada 110. As telas entram em passos e aceitam o botão desde o primeiro quadro. Trocar de aparelho no meio troca os desenhos dos botões na hora; isso foi visto no percurso, não medido à parte.
 18. Faltam de propósito: resolução (a tela cheia é sem borda e usa a do monitor), música e vozes (o jogo não tem), legenda (não há fala). Troca de teclas, tamanho da interface, painéis completos, mínimos ou nenhum, tremor e idioma estão lá.
+
+### Na 3.1.0 (26/12/2026)
+
+Os desenhos do mundo mudaram e os ícones vieram junto. Visto nas fotos e consertado: ícones de construção encostando na linha de baixo da lista de obras; retrato de gente com um terço da moldura; retrato de construção sempre no azul dos humanos, mesmo sendo casa de anão. O retrato agora é desenhado na hora para quem está no painel, com o rosto, a roupa e a cor do reino. Medido de novo: as três folhas saem com 0; pior contraste 4,98 na HUD e 4,31 no título do menu (198 px, pede 3).
