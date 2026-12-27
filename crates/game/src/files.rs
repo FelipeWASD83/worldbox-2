@@ -126,9 +126,12 @@ pub struct Choices {
     pub master: f32,
     pub effects: f32,
     pub ambient: f32,
+    pub music: f32,
     pub shadows: bool,
     pub bloom: bool,
     pub clouds: bool,
+    /// Day and night over the world.
+    pub day: bool,
     pub shake: bool,
     pub calm: bool,
     pub numbers: bool,
@@ -151,9 +154,11 @@ impl Default for Choices {
             master: 0.8,
             effects: 0.8,
             ambient: 0.6,
+            music: 0.6,
             shadows: true,
             bloom: true,
             clouds: true,
+            day: true,
             shake: true,
             calm: false,
             numbers: false,
@@ -171,7 +176,7 @@ impl Choices {
     fn mend(&mut self) {
         self.limit = self.limit.min(LIMITS.len() - 1);
         self.scale = if self.scale.is_finite() { self.scale.clamp(0.5, 2.5) } else { 1.0 };
-        for v in [&mut self.master, &mut self.effects, &mut self.ambient] {
+        for v in [&mut self.master, &mut self.effects, &mut self.ambient, &mut self.music] {
             *v = if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.6 };
         }
     }
@@ -221,7 +226,7 @@ const PADS: [PadButton; 16] = [
 ];
 
 /// Action, key, button. In the order of the list of the options.
-pub const ACTIONS: [(&str, egui::Key, Option<PadButton>); 19] = {
+pub const ACTIONS: [(&str, egui::Key, Option<PadButton>); 22] = {
     use egui::Key::*;
     [
         ("use", Enter, Some(PadButton::South)),
@@ -235,6 +240,9 @@ pub const ACTIONS: [(&str, egui::Key, Option<PadButton>); 19] = {
         ("speed_2", Num2, None),
         ("speed_3", Num3, None),
         ("speed_4", Num4, None),
+        ("speed_5", Num5, None),
+        ("undo", Z, None),
+        ("last_tool", Q, None),
         ("brush_less", OpenBracket, Some(PadButton::Down)),
         ("brush_more", CloseBracket, Some(PadButton::Up)),
         ("zoom_in", Equals, Some(PadButton::RightTrigger)),

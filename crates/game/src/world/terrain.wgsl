@@ -14,6 +14,8 @@ struct Globals {
     quality: f32,
     wind: vec2f,
     shake: vec2f,
+    // the colour of the light, and how dark the night is
+    sun: vec4f,
 };
 struct Look { lush: vec4f, dry: vec4f, mix: vec4f };
 
@@ -115,12 +117,18 @@ fn stones(c: vec2f, size: vec2f) -> vec2f {
     return vec2f((who.x - 0.5) * 0.5 - (off.x * 0.8 + off.y) * 0.75, seam);
 }
 
-fn water(p: vec2f, c: vec2f, h: f32, wet: f32, stream: f32, d: f32) -> vec3f {
+fn water(p: vec2f, c: vec2f, h: f32, wet: f32, stream: f32, d: f32, rim: f32) -> vec3f {
     let t = floor(g.time * 6.0) / 6.0;
     let deep = clamp((SEA - h) / 66.0, 0.0, 1.0);
     let off = smoothstep(0.5, 0.98, wet);
     let big = n(p + vec2f(t * 0.10, t * 0.05), 0.019).r;
-    var v = clamp(deep * 1.32 + off * 0.12 + (big - 0.5) * 0.09, 0.0, 1.0);
+    // the deeper, the slower it darkens: the open sea never turns into a black frame around the lands
+    var v = 0.66 * (1.0 - exp(-2.3 * deep)) + off * 0.10 + (big - 0.5) * 0.09;
+    // and it gets shallow again where it meets the sand around the world
+    let shelf = max(9.0, g.world.x * 0.012);
+    let slope = n(p, 0.0077).r;
+    v = min(v, 0.20 + 0.5 * smoothstep(0.0, g.world.x * 0.13, rim + (slope - 0.5) * g.world.x * 0.07));
+    v = clamp(mix(0.10, v, smoothstep(0.0, shelf, rim + (big - 0.5) * shelf)), 0.0, 1.0);
     v = floor(v * 6.0 + 0.5 + (d - 0.5) * 0.6);
     var ramp = array<vec3f, 7>(
         vec3f(0.170, 0.680, 0.640), vec3f(0.075, 0.510, 0.590), vec3f(0.035, 0.345, 0.530), vec3f(0.022, 0.235, 0.455),
@@ -192,7 +200,7 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
     let outside_v = abs(p0 - g.world * 0.5) - g.world * 0.5;
     let out_d = length(max(outside_v, vec2f(0.0))) + min(max(outside_v.x, outside_v.y), 0.0) + (mid.r - 0.5) * 2.0 + (fine.g - 0.5) * 0.8 + 0.8;
     if out_d > 0.8 {
-        return vec4f(sand_outside(p0, c, out_d - 0.8, k) * mix(vec3f(1.0), vec3f(0.45, 0.45, 0.62), dark), 1.0);
+        return vec4f(sand_outside(p0, c, out_d - 0.8, k) * mix(vec3f(1.0), vec3f(0.45, 0.45, 0.62), dark) * g.sun.rgb, 1.0);
     }
 
     // the coast is a smooth curve through the nine tiles around, cut hard
@@ -209,6 +217,8 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
     var fire = 0.0;
     var road = 0.0;
     var road_down = 0.0;
+    var yard = 0.0;
+    var soil = 0.0;
     var canopy = 0.0;
     var best = -1.0;
     var kind = 8u;
@@ -223,7 +233,9 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
             let e = textureLoad(extra, q, 0);
             temp += w * f32(b.a);
             fire += w * f32(e.r) / 255.0;
-            let r = f32(min(e.g, 1u));
+            let r = f32(e.g == 1u);
+            yard += w * f32(e.g == 2u);
+            soil += w * f32(e.g == 3u);
             road += w * r;
             road_down += wx[i] * dy[j] * r;
             canopy += w * f32(e.b) / 255.0;
@@ -251,18 +263,21 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
 
     var col: vec3f;
     var glow = vec3f(0.0);
+    // lava shines day and night
+    var burning = 0.0;
     let sea = wet > 0.5;
     if !sea {
         let look = looks[kind];
         let grass = look.mix.x; let dune = look.mix.y; let rock = look.mix.z; let hot = look.mix.w;
 
         // four tones between dry and lush, then light and dark patches
-        let tone = tones(veg * 0.9 + (mid.g - 0.5) * 0.5 + 0.05, 4.0, k);
+        let still = mix(0.5, k, 0.35);
+        let tone = tones(veg * 0.9 + (mid.g - 0.5) * 0.36 + (slow.g - 0.5) * 0.3 + 0.05, 4.0, still);
         var ground = mix(look.dry.rgb, look.lush.rgb, tone);
-        let patch_ = tones(0.5 + (mid.r - 0.5) * 0.8 + (slow.r - 0.5) * 0.5 + (fine.r - 0.5) * 0.25, 4.0, k);
-        ground *= 0.80 + 0.30 * patch_;
+        let patch_ = tones(0.5 + (mid.r - 0.5) * 0.75 + (slow.r - 0.5) * 0.4 + (fine.r - 0.5) * 0.12, 3.0, still);
+        ground *= 0.84 + 0.22 * patch_;
         // nothing on the ground is as vivid as a flag
-        ground = mix(vec3f(dot(ground, vec3f(0.3, 0.55, 0.15))), ground, 0.86);
+        ground = mix(vec3f(dot(ground, vec3f(0.3, 0.55, 0.15))), ground, 0.94);
 
         let green = grass * step(0.0, ground.g - ground.r * 0.7);
         ground *= mix(vec3f(1.0), vec3f(1.62, 0.96, 0.50), green * g.season.z * 0.7);
@@ -272,12 +287,13 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
 
         let cold = temp - g.snow + (fine.r - 0.5) * 9.0 + (mid.b - 0.5) * 6.0 + (k - 0.5) * 1.6;
         let is_snow = cold < 0.0 && hot < 0.5;
+        let worn_at = max(yard, soil * 1.15);
         let track = road + (fine.b - 0.5) * 0.14 + (raw.x - 0.5) * 0.06;
 
         if near && !is_snow {
             // little drawings on the ground
             if grass > 0.4 {
-                let s = tuft(c, select(0.16, 0.62, mid.b > 0.42), 1.0);
+                let s = tuft(c, select(0.12, 0.66, mid.b > 0.46) * step(worn_at, 0.30), 1.0);
                 if s > 1.5 { ground *= vec3f(1.26, 1.24, 1.02); } else if s > 0.5 { ground *= vec3f(0.70, 0.78, 0.76); }
                 if stamp(c + 5.0, 0.05, 21.0, PEBBLE_A, PEBBLE_B).x > 0.0 { ground = vec3f(0.36, 0.34, 0.33) * (0.8 + 0.5 * k); }
                 let lots = 0.34 * g.season.x + 0.14 * g.season.y + 0.30 * g.season.z;
@@ -343,6 +359,18 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
             ground = mix(ground * 0.46, face, select(0.25, 0.6, is_snow)) * (1.18 - wall * 0.11 + (crack - 0.5) * 0.5);
             lift = 0.0;
         } else if wall < 0.0 { ground *= 1.22; }
+        // the earth that feet wore around the houses, and the tilled one around the crops: what was built sits on them
+        let worn = max(yard, soil * 1.15) + (fine.b - 0.5) * 0.26 + (mid.b - 0.5) * 0.16;
+        if worn > 0.30 && track <= 0.36 && hot < 0.5 {
+            let v = tones(0.46 + (fine.g - 0.5) * 0.9, 3.0, 0.5);
+            var earth = mix(vec3f(0.37, 0.245, 0.125), vec3f(0.53, 0.375, 0.205), v);
+            if soil > yard { earth = mix(vec3f(0.135, 0.070, 0.042), vec3f(0.215, 0.115, 0.066), v); }
+            // most of the colour of the place shows through, and the rim is a line of half worn grass
+            ground = mix(ground, earth, select(0.72, 0.86, soil > yard));
+            if is_snow { ground = mix(ground, vec3f(0.62, 0.70, 0.82), 0.62); }
+            if worn < 0.345 { ground *= 0.80; }
+            if near && stamp(c + 3.0, 0.16, 17.0, PEBBLE_A, PEBBLE_B).x > 0.0 { ground *= 1.22; }
+        }
         if track > 0.36 {
             ground = mix(vec3f(0.42, 0.27, 0.135), vec3f(0.60, 0.42, 0.22), tones(0.5 + (fine.g - 0.5) * 1.2, 3.0, k));
             if is_snow { ground = mix(ground, vec3f(0.78, 0.84, 0.93), 0.35); }
@@ -378,6 +406,7 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
             let heat = tones(1.0 - abs(flow.r - flow.a * 0.5 - 0.24) * 3.4 + 0.08 * sin(t * 1.3 + flow.g * 12.0), 5.0, k) * 4.0;
             var melt = array<vec3f, 5>(vec3f(0.11, 0.035, 0.035), vec3f(0.33, 0.045, 0.02), vec3f(0.86, 0.13, 0.015), vec3f(1.45, 0.42, 0.03), vec3f(1.9, 1.05, 0.22));
             ground = melt[i32(heat + 0.5)];
+            burning = step(1.5, heat);
         }
         if fire > 0.04 {
             ground *= vec3f(0.42, 0.36, 0.36);
@@ -386,7 +415,7 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
         }
         col = ground;
     } else {
-        col = water(p0, c, min(h, SEA - 1.0), clamp(wet, 0.5, 1.0), clamp(stream, 0.0, 1.0), k);
+        col = water(p0, c, min(h, SEA - 1.0), clamp(wet, 0.5, 1.0), clamp(stream, 0.0, 1.0), k, -max(outside_v.x, outside_v.y));
         // the bank above throws a line of shade on the water
         if wet - wet_down * one * 2.0 < 0.5 && wet_down > 0.0 { col *= vec3f(0.62, 0.70, 0.80); }
     }
@@ -423,6 +452,6 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
         }
     }
 
-    col *= mix(vec3f(1.0), vec3f(0.42, 0.44, 0.62), dark);
+    col *= mix(vec3f(1.0), vec3f(0.42, 0.44, 0.62), dark) * mix(g.sun.rgb, vec3f(1.0), burning);
     return vec4f(col + glow, 1.0);
 }

@@ -2,14 +2,15 @@
 
 use egui::{Color32, Pos2, Rect, pos2, vec2};
 use game_ui_kit::{Device, Page};
-use sim::data::{SP_CIVILIZED, SPECIES, SPECIES_COUNT};
-use sim::powers::{CATEGORIES, POWERS};
+use sim::data::{SP_CIVILIZED, SP_MONSTER, SPECIES, SPECIES_COUNT, TICKS_PER_YEAR};
+use sim::powers::{CATEGORIES, POWERS, Tip};
 
 use super::look::{self, D, Kind, Size, a, area, snap};
 use super::{mold, panel, pics, side};
-use crate::app::{App, Side, tint};
+use crate::app::{App, BIGGEST_BRUSH, Side, tint};
 use crate::files::Hud;
 use crate::word::{capital, number};
+use crate::world::Brush;
 
 /// The powers of each drawer, in groups of what goes together.
 const GROUPS: [&[&str]; 8] = [
@@ -41,7 +42,7 @@ const GROUPS: [&[&str]; 8] = [
         "erguer_mercado erguer_banco erguer_templo erguer_taverna erguer_biblioteca erguer_prefeitura",
         "erguer_muralha erguer_torre erguer_quartel erguer_castelo",
     ],
-    &["raio fogo queimada meteoro chuva_de_meteoros bomba", "terremoto abismo tsunami tornado", "era_do_gelo desertificar", "praga pestilencia fome_geral maldicao dizimar", "arrasar apagar_reino"],
+    &["raio tempestade fogo queimada", "meteoro chuva_de_meteoros bomba_atomica raio_orbital buraco_negro", "terremoto abismo vulcao_novo tsunami tornado", "chuva_acida granizo era_do_gelo desertificar gafanhotos", "praga pestilencia horda fome_geral maldicao dizimar bomba", "arrasar apagar_reino"],
     &["iluminar revelar presente inspirar desanimar", "enriquecer confiscar coroar novo_cla", "expandir retrair povoar_vila", "unir tregua", "odio separar revoltar guerra_geral"],
     &[
         "sabedoria ignorancia esquecer",
@@ -57,6 +58,9 @@ pub fn first_of(tab: usize) -> &'static str {
 fn by_id(id: &str) -> usize {
     POWERS.iter().position(|p| p.id == id).unwrap_or(0)
 }
+
+/// Spring, summer, autumn and winter on the strip of the year.
+const SEASONS: [Color32; 4] = [Color32::from_rgb(0xf4, 0x9c, 0xb8), Color32::from_rgb(0xf6, 0xc4, 0x3c), Color32::from_rgb(0xdc, 0x74, 0x34), Color32::from_rgb(0x8c, 0xc4, 0xee)];
 
 /// The margin around everything.
 const EDGE: f32 = 16.0;
@@ -111,7 +115,7 @@ fn aim(p: &mut Page, app: &mut App) {
     let Some(px) = app.aim(&ctx, p.kit) else { return };
     if let Some(power) = app.power {
         let danger = CATEGORIES[POWERS[power].category] == "destruicao" || matches!(POWERS[power].id.as_str(), "demolir" | "arruinar" | "limpar" | "desmatar");
-        app.brush_at = Some((app.camera.to_world(px[0], px[1]), app.brush.round(), danger));
+        app.brush_at = Some(Brush { at: app.camera.to_world(px[0], px[1]), radius: app.brush.round(), harm: danger, tip: app.tip });
     }
     if p.kit.device() == Device::Mouse {
         return;
@@ -241,7 +245,7 @@ fn stats(p: &mut Page, app: &mut App, all: Rect) {
 /// The time and its speed, with the small map when there is room. Returns its top.
 fn clock(p: &mut Page, app: &mut App, all: Rect, above: Option<f32>) -> f32 {
     let map = above.is_none();
-    let h = if map { a(144.0) } else { a(50.0) };
+    let h = if map { a(153.0) } else { a(59.0) };
     let bottom = above.map_or(all.bottom() - EDGE, |y| y - a(8.0));
     let r = area(all.left() + EDGE, bottom - h, a(172.0), h);
     panel(p, app, "clock", r);
@@ -281,10 +285,10 @@ fn clock(p: &mut Page, app: &mut App, all: Rect, above: Option<f32>) -> f32 {
         }
         y = r.top() + a(101.0);
     }
-    for (k, label) in ["", "1×", "2×", "4×", "8×"].into_iter().enumerate() {
-        let at = area(r.left() + a(6.0 + 32.0 * k as f32), y, a(32.0), a(20.0));
-        let kind = if app.speed == k { Kind::Chosen } else { Kind::Plain };
-        let tip = p.t(if k == 0 { "speed.pause" } else { "speed.tip" });
+    for (k, label) in ["", "½", "1", "2", "4", "8", "16"].into_iter().enumerate() {
+        let at = area(r.left() + a(6.0 + 20.0 * k as f32), y, a(20.0), a(20.0));
+        let kind = if app.speed == k && app.skipping.is_none() { Kind::Chosen } else { Kind::Plain };
+        let tip = if k == 0 { p.t("speed.pause") } else { p.kit.texts.fill("speed.tip", &[label]) };
         p.tip(tip);
         let used = mold(p, &format!("speed_{k}"), at.shrink2(vec2(D * 0.5, 0.0)), kind, |pen, r, _| {
             let m = r.center() - vec2(0.0, D);
@@ -300,16 +304,132 @@ fn clock(p: &mut Page, app: &mut App, all: Rect, above: Option<f32>) -> f32 {
             if k == 0 { app.toggle_pause() } else { app.set_speed(k) }
         }
     }
+    let at = area(r.left() + a(146.0), y, a(20.0), a(20.0));
+    let kind = if app.skip_open || app.skipping.is_some() { Kind::Chosen } else { Kind::Plain };
+    let tip = p.t("skip.tip");
+    p.tip(tip);
+    if mold(p, "skip", at.shrink2(vec2(D * 0.5, 0.0)), kind, |pen, r, _| {
+        let (x, y) = (snap(r.center().x), snap(r.center().y - D));
+        for from in [-6.0, 0.0] {
+            for k in 0..4 {
+                let k = k as f32;
+                pen.painter.rect_filled(area(x + a(from + k), y - a(4.0 - k), a(1.0), a(8.0 - k * 2.0)), 0.0, look::INK);
+            }
+        }
+        pen.painter.rect_filled(area(x + a(5.0), y - a(4.0), a(2.0), a(8.0)), 0.0, look::INK);
+    }) {
+        app.skip_open = !app.skip_open && app.skipping.is_none();
+        app.stop_skip();
+    }
     let season = p.t(&format!("season.{}", app.facts.season));
     let text = p.kit.texts.fill("date", &[&capital(&season), &app.facts.year.to_string()]);
+    let year = app.facts.of_year;
     let icon = ["primavera", "verao", "outono", "inverno"][app.facts.season.min(3)];
     let pics = &app.pics;
     p.draw("date", false, |pen| {
-        let mid = r.bottom() - a(14.0);
+        let mid = r.bottom() - a(22.0);
         pics.mid(pen, icon, pos2(r.left() + a(17.0), mid));
         look::say(pen, r.left() + a(30.0), mid, 0.0, &text, Size::Text, look::INK);
+        // the year as a strip: one colour for each season, and where it is now
+        let strip = area(r.left() + a(7.0), r.bottom() - a(11.0), a(158.0), a(4.0));
+        pen.painter.rect_filled(strip.expand(D), 0.0, look::LINE);
+        let quarter = snap(strip.width() / 4.0);
+        for (k, c) in SEASONS.into_iter().enumerate() {
+            let left = strip.left() + quarter * k as f32;
+            let right = if k == 3 { strip.right() } else { left + quarter };
+            pen.painter.rect_filled(Rect::from_min_max(pos2(left, strip.top()), pos2(right, strip.bottom())), 0.0, c);
+        }
+        let x = snap(strip.left() + strip.width() * year);
+        pen.painter.rect_filled(area(x - a(2.0), strip.top() - a(2.0), a(4.0), a(8.0)), 0.0, look::LINE);
+        pen.painter.rect_filled(area(x - a(1.0), strip.top() - a(1.0), a(2.0), a(6.0)), 0.0, look::WHITE);
     });
+    if app.skip_open || app.skipping.is_some() {
+        return ahead(p, app, r);
+    }
     r.top()
+}
+
+/// How far to run ahead, or how far it already went. Returns its top.
+fn ahead(p: &mut Page, app: &mut App, clock: Rect) -> f32 {
+    let h = a(54.0);
+    let r = area(clock.left(), clock.top() - h - a(8.0), clock.width(), h);
+    panel(p, app, "ahead", r);
+    let (title, share) = match app.skipping {
+        Some((done, total)) => (p.kit.texts.fill("skip.running", &[&(done / TICKS_PER_YEAR).to_string(), &(total / TICKS_PER_YEAR).to_string()]), Some(done as f32 / total.max(1) as f32)),
+        None => (p.t("skip.title"), None),
+    };
+    p.draw("ahead", false, |pen| {
+        look::say(pen, r.left() + a(8.0), r.top() + a(13.0), 0.0, &title, Size::Text, look::INK);
+        if let Some(share) = share {
+            let bar = area(r.left() + a(8.0), r.top() + a(30.0), a(88.0), a(8.0));
+            pen.painter.rect_filled(bar.expand(D), 0.0, look::LINE);
+            pen.painter.rect_filled(bar, 0.0, look::light(look::BLUE, 0.7));
+            pen.painter.rect_filled(area(bar.left(), bar.top(), snap(bar.width() * share.clamp(0.0, 1.0)), bar.height()), 0.0, look::SUN);
+        }
+    });
+    if share.is_some() {
+        let stop = p.t("skip.stop");
+        if mold(p, "skip_stop", area(r.right() - a(66.0), r.top() + a(24.0), a(60.0), a(22.0)), Kind::Plain, |pen, r, _| {
+            look::say(pen, r.center().x, r.center().y - D, 0.5, &stop, Size::Text, look::INK);
+        }) {
+            app.stop_skip();
+        }
+        return r.top();
+    }
+    for (k, years) in [1, 10, 50].into_iter().enumerate() {
+        let tip = p.kit.texts.fill(if years == 1 { "skip.years.one" } else { "skip.years" }, &[&years.to_string()]);
+        p.tip(tip);
+        let text = format!("+{years}");
+        if mold(p, &format!("skip_{years}"), area(r.left() + a(6.0 + 54.0 * k as f32), r.top() + a(24.0), a(52.0), a(22.0)), Kind::Plain, |pen, r, _| {
+            look::say(pen, r.center().x, r.center().y - D, 0.5, &text, Size::Text, look::INK);
+        }) {
+            app.skip(years);
+        }
+    }
+    r.top()
+}
+
+/// The shape of the brush and the way back, beside its size.
+fn brush_kinds(p: &mut Page, app: &mut App, right: f32, top: f32) -> f32 {
+    let w = 24.0;
+    let from = right - a(w * 4.0 + 6.0);
+    for (k, (id, tip)) in [("tip_round", Tip::Round), ("tip_square", Tip::Square), ("tip_loose", Tip::Loose)].into_iter().enumerate() {
+        let about = p.t(id);
+        p.tip(about);
+        let kind = if app.tip == tip { Kind::Chosen } else { Kind::Plain };
+        let used = mold(p, id, area(from + a(w * k as f32), top, a(w - 1.0), a(20.0)), kind, |pen, r, _| {
+            let mid = pos2(snap(r.center().x), snap(r.center().y - D));
+            let rows: &[&str] = match tip {
+                Tip::Round => &["..####..", ".######.", "########", "########", "########", "########", ".######.", "..####.."],
+                Tip::Square => &["########"; 8],
+                Tip::Loose => &["..#....#", "#...#...", "......#.", ".#......", "....#..#", "#.......", "..#...#.", ".....#.."],
+            };
+            dots(pen, mid, rows);
+        });
+        if used {
+            app.tip = tip;
+        }
+    }
+    let why = (app.undo == 0).then(|| p.t("undo.none"));
+    let about = p.t("undo.tip");
+    p.tip(about).disabled(why);
+    if mold(p, "undo", area(from + a(w * 3.0 + 6.0), top, a(w - 1.0), a(20.0)), Kind::Plain, |pen, r, _| {
+        let mid = pos2(snap(r.center().x), snap(r.center().y - D));
+        dots(pen, mid, &["..#.....", ".##.....", "######..", ".##...#.", "..#....#", ".......#", "......#.", "..####.."]);
+    }) {
+        app.take_back();
+    }
+    from
+}
+
+/// A little drawing in dots of the interface around a middle.
+fn dots(pen: &mut game_ui_kit::Pen, mid: Pos2, rows: &[&str]) {
+    let (w, h) = (rows[0].len() as f32, rows.len() as f32);
+    for (y, row) in rows.iter().enumerate() {
+        for (x, _) in row.bytes().enumerate().filter(|(_, c)| *c == b'#') {
+            pen.painter.rect_filled(area(mid.x + a(x as f32 - w / 2.0), mid.y + a(y as f32 - h / 2.0), a(1.0), a(1.0)), 0.0, look::INK);
+        }
+    }
 }
 
 /// Where each piece goes, row by row. A group stays together while there is room for it.
@@ -352,12 +472,16 @@ fn tools(p: &mut Page, app: &mut App, all: Rect, narrow: bool) -> Rect {
         let chosen = app.power.map(|k| POWERS[k].id.as_str());
         let kinds: Vec<usize> = match chosen {
             // peoples first, with those of mixed blood; the animals in the line under them
-            Some("criar") if CATEGORIES[tab] == "vida" => (0..4).chain(20..SPECIES_COUNT).chain(4..20).collect(),
+            Some("criar") if CATEGORIES[tab] == "vida" => {
+                let mut all: Vec<usize> = (0..SPECIES_COUNT).collect();
+                all.sort_by_key(|s| (SP_CIVILIZED[*s] == 0, SP_MONSTER[*s] == 1));
+                all
+            }
             Some("aldeia") if CATEGORIES[tab] == "vida" => (0..SPECIES_COUNT).filter(|s| SP_CIVILIZED[*s] != 0).collect(),
             _ => vec![],
         };
         let most = ((w / D - 16.0) / 25.0).floor() as usize;
-        let peoples = kinds.iter().filter(|s| !(4..20).contains(*s)).count();
+        let peoples = kinds.iter().filter(|s| SP_CIVILIZED[**s] != 0).count();
         // where each one goes
         let mut spots = vec![];
         let (mut line, mut col) = (0, 0);
@@ -375,7 +499,8 @@ fn tools(p: &mut Page, app: &mut App, all: Rect, narrow: bool) -> Rect {
         panel(p, app, "drawer", r);
         let slider = area(r.right() - a(204.0), r.top() + a(4.0), a(196.0), a(20.0));
         let label = p.t("brush");
-        p.at(slider, |p| p.height(a(20.0)).slider("brush", &label, &mut app.brush, 1.0..=40.0, 1.0, |v| format!("{v:.0}")));
+        p.at(slider, |p| p.height(a(20.0)).slider("brush", &label, &mut app.brush, 1.0..=BIGGEST_BRUSH, 1.0, |v| format!("{v:.0}")));
+        let kinds_left = brush_kinds(p, app, slider.left() - a(4.0), r.top() + a(4.0));
         let origin = pos2(r.left() + a(8.0), r.top() + a(45.0));
         for (power, at) in pieces {
             let id = POWERS[power].id.as_str();
@@ -435,7 +560,7 @@ fn tools(p: &mut Page, app: &mut App, all: Rect, narrow: bool) -> Rect {
         };
         p.draw("chosen", false, |pen| {
             let x = r.left() + a(9.0);
-            let name = look::clip(pen.painter, &name, Size::Text, slider.left() - x - a(6.0));
+            let name = look::clip(pen.painter, &name, Size::Text, kinds_left - x - a(6.0));
             look::say(pen, x, r.top() + a(14.0), 0.0, &name, Size::Text, look::INK);
             let about = look::clip(pen.painter, &about, Size::Text, r.width() - a(18.0));
             look::say(pen, x, r.top() + a(31.0), 0.0, &about, Size::Text, look::SOFT);

@@ -48,6 +48,20 @@ fn pair(table: &[u8], a: u8, b: u8) -> bool {
     table[a as usize * SPECIES_COUNT + b as usize] == 1
 }
 
+/// The fire and the noise of a village keep a beast off whoever is by the plaza, unless it is starving. A dozen
+/// founders used to end in the belly of two bears before the first house stood.
+fn guarded(w: &World, beast: usize, person: usize) -> bool {
+    let c = &w.creatures;
+    if SP_MONSTER[c.species[beast] as usize] == 1 || SP_CIVILIZED[c.species[beast] as usize] == 1 || c.village[person] < 0 {
+        return false;
+    }
+    let v = &w.villages[c.village[person] as usize];
+    let (dx, dy) = (c.x[person] as f64 - v.x as f64, c.y[person] as f64 - v.y as f64);
+    SP_CIVILIZED[c.species[person] as usize] == 1
+        && dx * dx + dy * dy <= bal::FIRE_KEEPS_OFF * bal::FIRE_KEEPS_OFF
+        && c.hunger[beast] as f64 <= bal::FIRE_FEARED_BELOW
+}
+
 fn nearest_prey(w: &World, i: usize, sight: f64) -> Option<usize> {
     let c = &w.creatures;
     let mine = c.species[i];
@@ -56,6 +70,7 @@ fn nearest_prey(w: &World, i: usize, sight: f64) -> Option<usize> {
             // a tamed herd belongs to the realm: nobody of that realm hunts it
             && !(c.marks[id] & MARK_TAMED != 0 && c.realm[id] == c.realm[i])
             && pair(&SP_HUNTS, mine, c.species[id])
+            && !guarded(w, i, id)
     })
 }
 
@@ -112,6 +127,7 @@ fn nearest_victim(w: &World, i: usize, sight: f64) -> Option<usize> {
             && species != mine
             && (pair(&SP_HUNTS, mine, species)
                 || SP_MONSTER[mine as usize] == 1 && SP_CIVILIZED[species as usize] == 1)
+            && !guarded(w, i, id)
     })
 }
 
@@ -152,12 +168,31 @@ fn wander(w: &mut World, i: usize, radius: f64) {
     let (cx, cy) = (c.x[i] as f64, c.y[i] as f64);
     // whoever is already on the rock accepts walking on it, or it would stay there forever
     let on_hill = g.is_mountain_near(int(cx), int(cy));
+    let kind = &SPECIES[c.species[i] as usize];
+    let home = (kind.category == Category::Animal).then_some(kind.biomes);
+    // A hunt or a scare takes it to a land that is not its own: from there it walks back, looking far.
+    if let Some(land) = home.filter(|h| !h.contains(&(g.biome[g.idx(g.clamp_x(int(cx)), g.clamp_y(int(cy)))] as usize))) {
+        for t in 1..=bal::WAY_HOME_LOOKS {
+            let far = radius * (1.0 + t as f64 * 0.4);
+            let x = g.clamp_x(int(cx + rng.range(-far, far)));
+            let y = g.clamp_y(int(cy + rng.range(-far, far)));
+            if land.contains(&(g.biome[g.idx(x, y)] as usize)) && tile_suits(g, domain, x, y, on_hill) {
+                go_to(c, i, x, y);
+                c.state[i] = state::WANDERING;
+                return;
+            }
+        }
+    }
     for t in 0..6 {
         let x = g.clamp_x(int(cx + rng.range(-radius, radius)));
         let y = g.clamp_y(int(cy + rng.range(-radius, radius)));
         // Whoever flies crosses the sea but does not live there: without this preference the birds spread
         // over the ocean, with no pasture and no mate, and the species vanished in every game.
         if domain == 2 && g.is_water(g.idx(x, y)) && t < 4 {
+            continue;
+        }
+        // an animal keeps to the kind of land it lives in: penguins used to stroll across the desert
+        if t < 5 && home.is_some_and(|h| !h.contains(&(g.biome[g.idx(x, y)] as usize))) {
             continue;
         }
         if tile_suits(g, domain, x, y, on_hill) {
@@ -190,6 +225,8 @@ fn find_plants(w: &mut World, i: usize, radius: f64) -> bool {
     let World { creatures: c, grid: g, rng, .. } = w;
     let (cx, cy) = (c.x[i] as f64, c.y[i] as f64);
     let mut best = None;
+    let kind = &SPECIES[c.species[i] as usize];
+    let land = (kind.category == Category::Animal).then_some(kind.biomes);
     let mut best_score = 40; // below this it is not worth the trip
     for _ in 0..12 {
         let x = g.clamp_x(int(cx + rng.range(-radius, radius)));
@@ -202,6 +239,10 @@ fn find_plants(w: &mut World, i: usize, radius: f64) -> bool {
         let r = g.resource[t] as usize;
         if r != 0 && RES_FOOD[r - 1] == 1 && g.resource_amount[t] > 3 {
             score += 120 + g.resource_amount[t] as i32;
+        }
+        // the grass of its own land tastes better
+        if land.is_some_and(|l| l.contains(&(g.biome[t] as usize))) {
+            score += bal::HOME_GRASS;
         }
         if score > best_score {
             best_score = score;
@@ -320,7 +361,11 @@ fn animal(w: &mut World, i: usize) {
 
     // The season says when it is time for cubs. A draw and not a ban, so a quarter of the year is not
     // without births.
-    if can_breed(&w.creatures, i) && w.rng.chance(by_season(w.tick, &bal::SEASON_MATING)) {
+    // Away from its land there are few, so each species fills the place it belongs to.
+    let (x, y) = (w.grid.clamp_x(int(w.creatures.x[i] as f64)), w.grid.clamp_y(int(w.creatures.y[i] as f64)));
+    let away = !SPECIES[s].biomes.contains(&(w.grid.biome[w.grid.idx(x, y)] as usize));
+    let season = by_season(w.tick, &bal::SEASON_MATING) * if away { bal::MATING_AWAY } else { 1.0 };
+    if can_breed(&w.creatures, i) && w.rng.chance(season) {
         // two brakes: the whole world (how many fit in the map) and the neighborhood, which spreads them
         let cap = SP_CROWDING[s] as f64;
         let c = &w.creatures;

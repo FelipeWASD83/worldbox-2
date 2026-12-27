@@ -156,7 +156,8 @@ fn settlers_without_a_landing_go_home() {
     boats::run(&mut w);
     w.boats[0].wait = 0.0;
     boats::run(&mut w);
-    assert_eq!(w.villages[home.village].population, before + 5);
+    // a rich village may send the ship out again at once, with others aboard
+    assert_eq!(w.villages[home.village].population + w.boats[0].crew, before + 5);
 }
 
 /// The population of the village stays the number of its people, ships or no ships.
@@ -214,4 +215,16 @@ fn save_translates_the_species_of_everyone() {
     assert!(w.villages.iter().zip(&other.villages).all(|(a, b)| swapped(a.species) == b.species));
     assert!(w.realms.iter().zip(&other.realms).all(|(a, b)| swapped(a.species) == b.species));
     assert!(w.clans.iter().zip(&other.clans).all(|(a, b)| swapped(a.species) == b.species));
+}
+
+/// The table the game reads by the million is the same as the list each species declares.
+#[test]
+fn who_hunts_whom_is_said_once() {
+    for (a, s) in SPECIES.iter().enumerate() {
+        for b in 0..SPECIES_COUNT {
+            let at = a * SPECIES_COUNT + b;
+            assert_eq!(SP_HUNTS[at] == 1, s.prey.contains(&b), "{} hunts {}", s.id, SPECIES[b].id);
+            assert_eq!(SP_FEARS[at] == 1, s.fears.contains(&b), "{} fears {}", s.id, SPECIES[b].id);
+        }
+    }
 }

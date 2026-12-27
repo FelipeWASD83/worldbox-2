@@ -390,8 +390,11 @@ fn firm_ground(g: &Grid, cx: i32, cy: i32) -> Option<(i32, i32)> {
 
 /// A coast far from here, across a navigable crossing, with free land next to it.
 fn find_distant_coast(w: &mut World, b: &Boat) -> Option<(i32, i32)> {
-    for _ in 0..220 {
-        let (x, y) = draw_point(&mut w.rng, b, bal::CROSSING_MIN, bal::CROSSING_MAX);
+    let farthest = bal::CROSSING_MAX.max(w.grid.width as f64 * bal::CROSSING_SHARE);
+    for k in 0..320 {
+        // near coasts first
+        let max = if k < 160 { bal::CROSSING_MAX } else { farthest };
+        let (x, y) = draw_point(&mut w.rng, b, bal::CROSSING_MIN, max);
         let g = &w.grid;
         if x < 3 || y < 3 || x >= g.width as i32 - 3 || y >= g.height as i32 - 3 || !navigable(g, g.idx(x, y)) {
             continue;

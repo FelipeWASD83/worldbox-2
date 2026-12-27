@@ -56,7 +56,7 @@ fn left() -> Game {
 fn world() -> Game {
     let mut g = left();
     g.app.playing = Some("Vale de Durheim".into());
-    g.app.set_speed(1);
+    g.app.set_speed(sim::world::USUAL_SPEED);
     g.kit.go("world");
     g
 }

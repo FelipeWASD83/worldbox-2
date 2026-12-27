@@ -21,6 +21,14 @@ pub const HUNGER_PER_TICK: f64 = 0.055;
 pub const HUNGER_BOTHERS: f64 = 45.0;
 /// Higher than for animals on purpose: with a low bar, big villages swept the fauna off the map.
 pub const HUNGER_TO_HUNT: f64 = 68.0;
+/// So close to the plaza the fire keeps beasts off people, as long as the beast is less hungry than this.
+pub const FIRE_KEEPS_OFF: f64 = 14.0;
+pub const FIRE_FEARED_BELOW: f64 = 88.0;
+/// How many places, each farther, an animal out of its land looks at to find the way back.
+pub const WAY_HOME_LOOKS: i32 = 12;
+/// How much better the pasture of its own land looks, and how often it mates out of there.
+pub const HOME_GRASS: i32 = 80;
+pub const MATING_AWAY: f64 = 0.15;
 /// Above this the people drop work, chase and strolls and go home to eat.
 pub const HUNGER_DROPS_ALL: f64 = 70.0;
 /// Above this, and farther than this from home, they stop to eat what grows by the way.
@@ -94,6 +102,8 @@ pub const SAIL_CHANCE: f64 = 0.35;
 pub const SHIP_SEATS: f64 = 8.0;
 pub const CROSSING_MIN: f64 = 20.0;
 pub const CROSSING_MAX: f64 = 130.0;
+/// In a large world the sea is wider: this share of its width, when it is more than that.
+pub const CROSSING_SHARE: f64 = 0.3;
 
 // ---- politics
 pub const POLITICS_INTERVAL: i64 = 120;
@@ -106,10 +116,13 @@ pub const INHERITANCE: f64 = 0.25;
 pub const WAGE_PER_LOAD: f64 = 0.35;
 
 // ---- weather
-pub const CLOUDS_PER_90K_TILES: f64 = 9.0;
+pub const CLOUDS_PER_90K_TILES: f64 = 12.0;
 pub const NEW_CLOUD_CHANCE: f64 = 0.06;
 pub const RAIN_CLOUD_CHANCE: f64 = 0.42;
 pub const CLOUD_RADIUS: [i32; 2] = [7, 18];
+/// Ticks a cloud lasts, and how many it takes to open and to close.
+pub const CLOUD_LIFE: [f64; 2] = [1400.0, 3600.0];
+pub const CLOUD_FADE: f64 = 180.0;
 /// At 0.018 a cloud took over fifteen minutes to cross the medium map and nobody saw a front arrive.
 pub const WIND_SPEED: f64 = 0.06;
 pub const WIND_INTERVAL: i64 = 240;
@@ -141,6 +154,8 @@ pub const ERUPTION_INTERVAL: i64 = 110;
 pub const ERUPTION_CHANCE: f64 = 0.35;
 pub const BOMBS_PER_ERUPTION: [i32; 2] = [3, 9];
 pub const MAX_BOMBS: f64 = 300.0;
+/// How many disasters of the player last at the same time.
+pub const MAX_DISASTERS: usize = 160;
 pub const BOMB_GRAVITY: f64 = 0.012;
 pub const LAVA_COOL_INTERVAL: i64 = 40;
 pub const LAVA_COOL_CHANCE: f64 = 0.05;
@@ -175,6 +190,8 @@ pub const WORK_RANGE: f64 = 24.0;
 pub const FARM_INCOME: f64 = 0.1;
 /// Not zero: a level 1 village cannot build a mill yet and would starve waiting.
 pub const FARMS_WITHOUT_MILL: f64 = 8.0;
+/// Fields a mill holds around it.
+pub const FARMS_PER_MILL: f64 = 14.0;
 pub const WORKS_WAIT: f64 = 90.0;
 /// One entry per level, like the other level tables: with one missing, level 5 is out of reach.
 pub const LEVEL_UP_FOOD: [f64; 6] = [0.0, 60.0, 140.0, 260.0, 440.0, 700.0];
@@ -190,6 +207,22 @@ pub const COLONIZE_CHANCE: f64 = 0.008;
 pub const COLONIZE_CHANCE_FULL: f64 = 0.22;
 /// Must be more than two grown territories, or the colony is born inside its mother and suffocates.
 pub const VILLAGE_DISTANCE: f64 = 36.0;
+/// Pieces of wall in one work.
+pub const WALL_STRETCH: usize = 8;
+/// So few people are not a village: they move to the one next door.
+pub const HANDFUL: i32 = 3;
+pub const HANDFUL_AFTER: i64 = 1200;
+/// How far villages look at each other: to move in, to join and to open a road.
+pub const NEIGHBOR_RANGE: f64 = 78.0;
+pub const BOND_CHANCE: f64 = 0.012;
+pub const ROAD_CHANCE: f64 = 0.004;
+/// A realm of one village below this population and past this age may join a larger one.
+pub const JOINS_BELOW: i32 = 14;
+pub const JOINS_AFTER: i64 = 1600;
+pub const JOINED_LOYALTY: f32 = 58.0;
+pub const DECLINE_CHANCE: f64 = 0.03;
+/// Most tiles a shrinking village lets go in a pass.
+pub const TILES_LEFT_PER_PASS: usize = 40;
 pub const SOLDIER_FRACTION: f64 = 0.35;
 pub const SOLDIER_FRACTION_TOTAL_WAR: f64 = 0.7;
 

@@ -42,6 +42,20 @@ new.draw	Sortear	Shuffle
 new.draw.tip	Sorteia outra semente	Draws another seed
 new.size	Tamanho	Size
 new.size.tip	{0} por {1} quadros de terra. Quanto maior, mais demora para nascer	{0} by {1} tiles of land. The larger, the longer it takes to be born
+new.shape	Formato	Layout
+new.shape.tip	Como as terras ficam espalhadas pelo mapa	How the lands are spread over the map
+new.shape.continents	continentes	continents
+new.shape.pangea	uma terra só	one land
+new.shape.archipelago	arquipélago	archipelago
+new.shape.inner_sea	mar no meio	inner sea
+new.shape.two_lands	duas terras	two lands
+new.rivers	Rios	Rivers
+new.rivers.tip	A água que desce das montanhas para o mar	The water that runs from the mountains to the sea
+new.rivers.0	quase nenhum	barely any
+new.rivers.1	alguns	some
+new.rivers.2	bastantes	plenty
+new.rivers.3	muitos	many
+new.rivers.4	todo canto	everywhere
 new.land	Terra seca	Dry land
 new.land.tip	Quanto do mapa fica acima do mar	How much of the map stays above the sea
 new.mountains	Relevo	Relief
@@ -159,13 +173,17 @@ opt.bloom	Brilho	Glow
 opt.bloom.tip	Luz em volta de lava, fogo e janela acesa	Light around lava, fire and lit windows
 opt.clouds	Nuvens	Clouds
 opt.clouds.tip	Desligadas, continua chovendo: só não se vê	When off, it still rains: you just do not see them
+opt.day	Dia e noite	Day and night
+opt.day.tip	A luz muda com as horas e as janelas acendem à noite	The light changes with the hours and the windows light up at night
 video.about	O jogo desenha sempre no tamanho exato da tela, {0} por {1}: em outro, o pixel borra.	The game always draws at the exact size of the screen, {0} by {1}: at any other the pixels blur.
 opt.master	Volume geral	Master volume
 opt.master.tip	Tudo o que se ouve	Everything you hear
+opt.music	Música	Music
+opt.music.tip	Uma para cada estação, para a noite, a guerra e o menu	One for each season, for the night, for war and for the menu
 opt.effects	Efeitos	Effects
-opt.effects.tip	Raio, sino, guerra e os botões	Lightning, bells, war and the buttons
+opt.effects.tip	Raio, sino, guerra, bichos e os botões	Lightning, bells, war, animals and the buttons
 opt.ambient	Ambiente	Ambience
-opt.ambient.tip	Vento, mar, chuva e fogo do lugar que se vê	Wind, sea, rain and fire of the place you see
+opt.ambient.tip	Vento, mar, chuva, grilos, vilas e desastres do lugar que se vê	Wind, sea, rain, crickets, villages and disasters of the place you see
 key.space	Espaço	Space
 key.tip	Confirme e aperte a tecla nova. Esc desiste	Confirm and press the new key. Esc gives up
 key.swapped	Essa já era de "{0}", que ficou com a antiga	That one belonged to "{0}", which got the old one
@@ -180,6 +198,9 @@ key.speed_1	Velocidade 1	Speed 1
 key.speed_2	Velocidade 2	Speed 2
 key.speed_3	Velocidade 4	Speed 4
 key.speed_4	Velocidade 8	Speed 8
+key.speed_5	Velocidade 16	Speed 16
+key.undo	Desfazer o último toque	Undo the last touch
+key.last_tool	Voltar à ferramenta anterior	Back to the previous tool
 key.brush_less	Pincel menor	Smaller brush
 key.brush_more	Pincel maior	Larger brush
 key.zoom_in	Aproximar	Zoom in
@@ -195,7 +216,21 @@ stats.tip	Números do mundo e crônica	Numbers of the world and chronicle
 numbers	{0} quadros/s, {1} passos/s, {2} ms por passo	{0} frames/s, {1} steps/s, {2} ms per step
 map.tip	Clique para ir até lá	Click to go there
 speed.pause	Parar o tempo	Stop time
-speed.tip	Velocidade do tempo	Speed of time
+speed.tip	Tempo {0}×	Time {0}×
+skip.tip	Adiantar anos de uma vez	Run years ahead at once
+skip.title	Adiantar quantos anos?	How many years ahead?
+skip.years	{0} anos	{0} years
+skip.years.one	Um ano	One year
+skip.running	Ano {0} de {1}	Year {0} of {1}
+skip.stop	Parar	Stop
+skip.done	{years} anos depois: de {before} para {after} habitantes, de {realms_before} para {realms_after} reinos	{years} years later: from {before} to {after} people, from {realms_before} to {realms_after} realms
+skip.done.one	Um ano depois: de {before} para {after} habitantes, de {realms_before} para {realms_after} reinos	One year later: from {before} to {after} people, from {realms_before} to {realms_after} realms
+tip_round	Pincel redondo	Round brush
+tip_square	Pincel quadrado	Square brush
+tip_loose	Pincel solto: um pouco aqui, um pouco ali	Loose brush: a bit here, a bit there
+undo.tip	Desfazer: o mundo inteiro volta para antes do último toque	Undo: the whole world goes back to before the last touch
+undo.none	Nada para desfazer	Nothing to undo
+undone	O mundo voltou para antes do último toque	The world went back to before the last touch
 date	{0}, ano {1}	{0}, year {1}
 brush	Pincel	Brush
 hint.to_world	voltar ao mapa	back to the map
@@ -351,6 +386,7 @@ tale.era	{a} entra na era {era}	{a} enters the age {era}
 tale.village_founded	{v} é fundada	{v} is founded
 tale.village_fell	{v} é abandonada	{v} is abandoned
 tale.conquered	{v} é tomada por {a}	{v} is taken by {a}
+tale.joined	{v} se une em paz a {a}	{v} joins {a} in peace
 tale.grew	{v} vira {level}	{v} becomes a {level}
 tale.new_house	{who} toma o trono de {a} e funda outra casa real	{who} takes the throne of {a} and starts another royal house
 tale.crowned	{who} é coroado em {a}	{who} is crowned in {a}
@@ -359,6 +395,25 @@ tale.rebellion_many	{v} e mais {n} se rebelam contra {old} e viram {new}	{v} and
 tale.alliance	{a} e {b} viram aliados	{a} and {b} become allies
 tale.alliance_broken	{a} e {b} rompem a aliança	{a} and {b} break their alliance
 tale.eruption	um vulcão entra em erupção	a volcano erupts
+tale.toll	{what}: {dead} mortos e {wrecked} obras no chão	{what}: {dead} dead and {wrecked} buildings down
+tale.toll_dead	{what}: {dead} mortos	{what}: {dead} dead
+tale.toll_wrecked	{what}: {wrecked} obras no chão	{what}: {wrecked} buildings down
+disaster.meteoro	meteoro	meteor
+disaster.tornado	tornado	tornado
+disaster.terremoto	terremoto	earthquake
+disaster.tsunami	maremoto	tsunami
+disaster.abismo	abismo	chasm
+disaster.era_do_gelo	era do gelo	ice age
+disaster.desertificar	seca	drought
+disaster.bomba_atomica	bomba atômica	atomic bomb
+disaster.radiacao	radiação	fallout
+disaster.buraco_negro	buraco negro	black hole
+disaster.raio_orbital	raio orbital	orbital ray
+disaster.chuva_acida	chuva ácida	acid rain
+disaster.granizo	granizo	hail
+disaster.gafanhotos	gafanhotos	locusts
+disaster.tempestade	tempestade	thunderstorm
+disaster.vulcao_novo	vulcão novo	new volcano
 tale.migration	chegam {who} de fora	{who} arrive from outside
 said.focus	{village} agora cuida de {focus}	{village} now looks after {focus}
 gone.being	{who} morreu	{who} died
@@ -392,12 +447,12 @@ power.converter.about	Quem estiver aqui passa a servir ao reino mais próximo	Wh
 power.raio	Raio	Lightning
 power.raio.about	Mata no ponto e acende o que pega fogo	Kills on the spot and lights whatever burns
 power.fogo.about	Acende, e o resto se espalha sozinho	Lights it, and the rest spreads by itself
-power.meteoro.about	Abre cratera, mata em volta e ateia fogo na borda	Opens a crater, kills around it and burns the edge
+power.meteoro.about	Cai do céu, abre uma cratera funda e ateia fogo na borda	Falls from the sky, digs a deep crater and burns the edge
 power.bomba.about	Apaga toda a vida da área, sem tocar no terreno	Wipes out all life in the area, sparing the terrain
 power.praga.about	Doença que passa adiante. Quem morre dela pode virar zumbi	A disease that spreads. Its dead may rise as zombies
-power.terremoto.about	Derruba construções e racha o terreno	Brings buildings down and cracks the terrain
-power.tsunami.about	O mar avança e engole a costa	The sea advances and swallows the coast
-power.tornado.about	Arranca árvores, telhados e quem estiver por perto	Tears away trees, roofs and whoever is near
+power.terremoto.about	O tremor se espalha, derruba construções e abre rachaduras	The shock spreads, brings buildings down and opens cracks
+power.tsunami.about	A onda corre, engole a parte baixa e arrasta o resto	The wave runs, swallows the low ground and drags the rest
+power.tornado.about	Anda sozinho arrancando árvores, telhados e gente	Walks by itself tearing away trees, roofs and people
 power.iluminar.about	Os reinos daqui descobrem na hora a próxima coisa	The realms here make their next discovery at once
 power.revoltar.about	Derruba a lealdade. Aldeia infeliz se separa em guerra	Breaks loyalty. Unhappy villages leave, already at war
 power.revelar	Revelação	Revelation
@@ -444,10 +499,19 @@ power.estancar.about	Ninguém daqui tem filho tão cedo	Nobody here has a child 
 power.espantar.about	Todos correm para longe do ponto escolhido	Everyone runs away from the chosen point
 power.demolir.about	Derruba construções sem tocar em mais nada	Brings buildings down without touching anything else
 power.arruinar.about	Transforma o que está de pé em ruína	Turns what stands into ruins
-power.chuva_de_meteoros.about	Sete meteoros de uma vez, espalhados pela área	Seven meteors at once, spread over the area
-power.abismo.about	Rasga o chão até o fundo, e o mar entra	Tears the ground to the bottom, and the sea comes in
-power.era_do_gelo.about	Congela o chão, a água e quem estiver do lado de fora	Freezes the ground, the water and whoever is outdoors
-power.desertificar.about	A terra vira areia, e nada nasce ali por muito tempo	The land turns to sand, and nothing grows for long
+power.chuva_de_meteoros.about	Doze meteoros, um atrás do outro, espalhados pela área	Twelve meteors, one after the other, spread over the area
+power.abismo.about	Uma fenda rasga o chão até o fundo, e o mar entra	A crack tears the ground to the bottom, and the sea comes in
+power.era_do_gelo.about	O frio se espalha e congela o chão, a água e quem está fora	The cold spreads and freezes ground, water and whoever is out
+power.desertificar.about	A seca se espalha: a terra vira areia e nada nasce ali	The drought spreads: land turns to sand and nothing grows
+power.bomba_atomica.about	Não deixa nada de pé, e o chão fica doente por anos	Leaves nothing standing, and the ground sick for years
+power.buraco_negro.about	Puxa todos para o meio, engole o chão e estoura no fim	Pulls all to the middle, swallows the ground, then bursts
+power.raio_orbital.about	Um feixe do céu passeia derretendo o que encontra	A beam from the sky strolls melting what it meets
+power.vulcao_novo.about	O chão incha, a cratera abre, e o vulcão fica no mapa	The ground swells, a crater opens, and the volcano stays
+power.chuva_acida.about	Mata plantas, corrói casas e queima quem está fora	Kills plants, wears houses down and burns whoever is out
+power.granizo.about	Acaba com a plantação e machuca quem está fora	Ruins the crops and hurts whoever is outdoors
+power.tempestade.about	Vai com o vento e solta um raio atrás do outro	Goes with the wind and throws bolt after bolt
+power.gafanhotos.about	Procuram as plantações e esvaziam os celeiros	They look for the crops and empty the granaries
+power.horda.about	Os mortos saem do chão com fome	The dead leave the ground hungry
 power.queimada.about	Acende a área inteira de uma vez	Lights the whole area at once
 power.pestilencia	Pestilência	Pestilence
 power.pestilencia.about	Doença e fome juntas	Disease and hunger together

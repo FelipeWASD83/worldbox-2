@@ -7,6 +7,7 @@ use crate::data::*;
 use crate::events::{Event, Origin};
 use crate::grid::Grid;
 use crate::js;
+use crate::systems::bonds;
 use crate::systems::culture::change_flag;
 use crate::systems::genetics::{can_cross, factor};
 use crate::systems::knowledge::best_material;
@@ -15,9 +16,10 @@ use crate::systems::politics::seat_chiefs;
 use crate::systems::professions::{BUILDER, is_material_of};
 use crate::systems::seasons::{SUMMER, WINTER, by_season, season_of, snowed};
 use crate::systems::urbanism::{
-    building_anchor, find_lot, knock_down, link_to_center, pave, raise, sow_around, village_reach,
+    building_anchor, find_lot, knock_down, link_to_streets, open_plaza, pave, raise, sow_around, village_reach,
 };
-use crate::world::{GRUDGE_MAX, GRUDGE_PER_TERRITORY, Village, World, territory_limit};
+use crate::systems::walls;
+use crate::world::{GRUDGE_MAX, GRUDGE_PER_TERRITORY, Village, World, largest, territory_limit};
 
 /// Every how many ticks a village is managed.
 pub const MANAGEMENT_INTERVAL: i64 = 10;
@@ -194,6 +196,7 @@ fn manage(w: &mut World, id: usize) {
         v.radius = bal::LEVEL_RADIUS[next.min(bal::LEVEL_RADIUS.len() - 1)];
         v.morale = 100f64.min(v.morale + 10.0);
         w.emit(Event::VillageGrew { village: id, level: next as i32 });
+        bonds::open_road(w, id);
     }
 
     // 6. Colonies. A full village is the main trigger: with no room where it is, the way is to found another.
@@ -211,7 +214,11 @@ fn manage(w: &mut World, id: usize) {
     let v = &w.villages[id];
     if v.population <= 0 && w.tick - v.founded_at > 400 {
         w.destroy_village(id, true);
+        return;
     }
+
+    // 8. what ties it to the others
+    bonds::run(w, id);
 }
 
 /// Someone from outside joins the village.
@@ -377,14 +384,20 @@ fn build_something(w: &mut World, id: usize) -> bool {
     // Farms want a mill in their middle. Until there is one the village plants a handful of loose fields; from
     // then on every new field is born around a mill.
     let no_mill = v.mill_tiles.is_empty();
-    let too_many_fields = no_mill && has(FARM) as f64 >= bal::FARMS_WITHOUT_MILL;
+    let fields = if no_mill { bal::FARMS_WITHOUT_MILL } else { v.mill_tiles.len() as f64 * bal::FARMS_PER_MILL };
+    let too_many_fields = has(FARM) as f64 >= fields;
     // the best material the technology of the realm reaches
     let material = best_material(realm);
     let shelter_known = w.realm_knows_tech(v.realm, tech::SHELTER as i32);
 
     // drawn even when nobody is at war, exactly as the queue always did
     let defends = at_war && level >= 2 && w.rng.chance(0.55);
-    let defense = if w.rng.chance(0.5) { WALL } else { TOWER };
+    let defense = if w.rng.chance(0.75) { WALL } else { TOWER };
+    let v = &w.villages[id];
+    // a rich town closes itself in walls in time of peace too
+    let walled = level >= 3
+        && v.stock[material::STONE] > if at_war { 30.0 } else { 80.0 }
+        && walls::missing(&w.grid, v, defense).is_some();
 
     // The wishes of the village, from the most urgent to the most dispensable. A list and not a ladder: the
     // ladder pushed the buildings of a city so far that they were never raised.
@@ -407,7 +420,7 @@ fn build_something(w: &mut World, id: usize) -> bool {
         (food > v.stock_cap * 0.75 && has(GRANARY) < 4, GRANARY),
         // war at the door changes everything
         (at_war && level >= 2 && has(FORGE) == 0, FORGE),
-        (defends, defense),
+        (defends && walled, defense),
         // the will of the player
         (v.focus == focus::ARMY && level >= 2 && has(BARRACKS) == 0, BARRACKS),
         (v.focus == focus::FOOD && level >= 2 && no_mill, WINDMILL),
@@ -427,6 +440,7 @@ fn build_something(w: &mut World, id: usize) -> bool {
         (level >= 3 && has(CASTLE) == 0 && !at_war, CASTLE),
         (level >= 3 && fits(TEMPLE), TEMPLE),
         (level >= 4 && has(BANK) == 0, BANK),
+        (walled, defense),
         // nothing urgent: more houses, more farms
         (v.population > v.houses * 3, HOUSE),
         (!too_many_fields, FARM),
@@ -470,10 +484,13 @@ fn build_something(w: &mut World, id: usize) -> bool {
     // the best the realm masters, never below what the building itself asks
     let material = material.max(BD_MIN_MATERIAL[choice]);
     raise(w, id, tile, choice, material);
-    // every work is born linked to the plaza: it is what turns scattered roofs into a town with streets
-    let (x, y) = w.grid.xy(tile);
+    if choice == WALL {
+        walls::extend(w, id, material);
+    }
+    // every work is born linked to the streets: it is what turns scattered roofs into a town
     let center = (w.villages[id].x, w.villages[id].y);
-    link_to_center(&mut w.grid, center, x, y);
+    open_plaza(&mut w.grid, center);
+    link_to_streets(&mut w.grid, center, tile, choice);
     if let Some(radius) = BUILDINGS[choice].sows_around.filter(|r| *r != 0) {
         sow_around(w, id, tile, radius);
     }
@@ -818,23 +835,28 @@ fn occupy(w: &mut World) {
     }
 }
 
+/// Hands a village over to another realm, with whoever lives there.
+pub fn change_owner(w: &mut World, id: usize, to: i32, loyalty: f32) {
+    if let Some(old) = usize::try_from(w.villages[id].realm).ok().and_then(|r| w.realms.get_mut(r)) {
+        old.villages.retain(|v| *v != id);
+        if old.capital == id as i32 {
+            old.capital = largest(&w.villages, &old.villages);
+        }
+    }
+    w.realms[to as usize].villages.push(id);
+    let v = &mut w.villages[id];
+    v.realm = to;
+    v.ruler = -1;
+    change_flag(w, &[id], to as usize, loyalty);
+}
+
 fn conquer(w: &mut World, id: usize, winner: i32) {
     let loser = w.villages[id].realm;
     if w.active_realm(winner).is_none() {
         return;
     }
-    if let Some(old) = usize::try_from(loser).ok().and_then(|r| w.realms.get_mut(r)) {
-        old.villages.retain(|v| *v != id);
-        if old.capital == id as i32 {
-            old.capital = old.villages.first().map_or(-1, |v| *v as i32);
-        }
-    }
-    w.realms[winner as usize].villages.push(id);
-    let v = &mut w.villages[id];
-    v.realm = winner;
-    v.morale = bal::CONQUERED_MORALE;
-    v.ruler = -1;
-    change_flag(w, &[id], winner as usize, bal::CONQUERED_LOYALTY);
+    change_owner(w, id, winner, bal::CONQUERED_LOYALTY);
+    w.villages[id].morale = bal::CONQUERED_MORALE;
     w.add_grudge(loser, winner, GRUDGE_MAX * 0.4);
     w.emit(Event::VillageConquered { village: id, from: loser, to: winner });
     seat_chiefs(w, id);

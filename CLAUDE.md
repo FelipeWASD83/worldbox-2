@@ -61,6 +61,8 @@ Cada arquivo começa dizendo o que faz. O que não dá para ver num arquivo só:
   rodar de novo com as da 3.1.0 piora (o castelo encolhe): se precisar de outro, desenhar no tamanho dele.
 - **Construção é feita de sólidos** (`art/solid.rs`, um traçador de raios de bolso): só frente e telhado, **nunca lado** (decisão do
   Felipe). O desenho é feito a 16 pixels por tile e mostrado a 20 (`WORLD_PX`), porque ele achou o mapa lotado. Regras no `ARTE.md`.
+- **Todo som e toda música são feitos por código** (`sound/`), numa thread à parte. Agente não ouve: o que dá é medir
+  (`KEEP=<pasta> cargo test -p worldbox2 --lib keep -- --ignored` escreve os `.wav`), e dizer que foi só medido.
 - **O chão é um shader** (`world/terrain.wgsl`): uma textura de dados por tile, e o pixel art sai na placa. Território em
   faixa listrada, neve por limiar de temperatura.
 - **Save em JSON, com as chaves da versão 2.** Mundo da 2.x abre na 3.0. Pasta: `%APPDATA%\worldbox-2\mundos`, a mesma.
@@ -70,7 +72,7 @@ Cada arquivo começa dizendo o que faz. O que não dá para ver num arquivo só:
 
 Até a 3.1.0 era o mundo do TypeScript, bit a bit; isso provou a reescrita e custou a aritmética do JavaScript (`js.rs`), o
 seno e o cosseno do V8 (`trig.rs`) e conjuntos que lembram a ordem de inserção (`ordered.rs`). Na **3.2.0** as regras mudaram
-(o Felipe pediu para melhorar o jogo): o terreno e o começo de cada semente continuam os da versão 2, a história não.
+e na **4.0.0** o terreno também, os dois a pedido do Felipe: hoje nada na mesma semente é igual à versão 2.
 `tests/golden.rs` guarda os resumos, agora escritos pelo Rust.
 
 - Otimização **nunca** muda um resumo. Mudou, é defeito.
@@ -124,6 +126,10 @@ Simulação, por passo, até a 3.1.0: mundo pequeno 0,20 ms (0,54 no TypeScript)
 para 1,06. Quadro inteiro com a placa 25 a 35% ocupada por outros programas (não se compara com a tabela): médio 449 fps, grande 354,
 Planeta 101 na velocidade 1; na velocidade 8, 396, 328 e 61. O Planeta a 8 é o único no limite dos 60: comparando na mesma
 hora, a 3.1.0 deu 65, 71 e 56 fps e a 3.2.0 deu 56, 61 e 59.
+
+**Na 4.0.0** (27/12/2026, placa 5% ocupada por outros): médio 437 fps na velocidade 1 e 411 na 8; grande 389 e 393; um Planeta com
+540 aldeias, 91 e 64. À noite, médio 528 e Planeta 83. Bomba atômica e tempestade não derrubam (o quadro mais lento de cada cem no
+Planeta fica em 20 ms). O passo do mundo médio custa de 0,86 a 1,09 ms na média de 20 mil ticks.
 
 O `.exe` tem 18 MB; o pacote da release, 7 MB. A pasta `target` cresce para alguns GB: limpar com `cargo clean` ao terminar (o
 jogo instalado não depende dela).

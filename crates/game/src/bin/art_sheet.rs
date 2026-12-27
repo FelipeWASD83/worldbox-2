@@ -12,7 +12,7 @@ fn main() {
             all.push((0..22).map(|k| buildings::building(k, m, s, k % buildings::VARIANTS)).collect());
         }
     } else {
-        all.push((0..26).flat_map(|k| (0..beings::FRAMES).map(move |f| beings::being(k, f))).collect());
+        all.push((0..beings::SIZE.len()).flat_map(|k| (0..beings::FRAMES).map(move |f| beings::being(k, f))).collect());
         all.push((0..10).map(beings::equipment).collect());
         all.push((0..2).map(|k| beings::boat(k, 0)).chain([buildings::sails()]).collect());
     }

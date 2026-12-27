@@ -8,17 +8,19 @@ use game_ui_kit::{Bindings, Cue, Device, Input, Kit, PadButton, Page, Texts, Toa
 use sim::events::Cause;
 use sim::events::Event;
 use sim::generation;
-use sim::powers::{CATEGORIES, POWERS};
-use sim::world::SPEEDS;
+use sim::data::TICKS_PER_YEAR;
+use sim::powers::{CATEGORIES, POWERS, Tip};
+use sim::world::{SPEEDS, USUAL_SPEED};
 
 use crate::chronicle::{LONGEST, Line, Mood};
 use crate::facts::{Facts, Pick, Sheet};
 use crate::field::Field;
 use crate::files::{Choices, Files, Left, Saved};
+use crate::sound::Noise;
 use crate::ui::{self, look, pics::Pics};
 use crate::word::{Word, capital};
 use crate::worker::{News, Order, Worker};
-use crate::world::{Camera, Effect, EffectKind, Options, Overlay, Painter};
+use crate::world::{Brush, Camera, Effect, EffectKind, Options, Overlay, Painter};
 
 /// Everything written on the screen, in both languages. The later file corrects the earlier one.
 pub const TEXTS: &str = concat!(include_str!("../../../assets/text/sim.tsv"), "\n", include_str!("../../../assets/text/ui.tsv"));
@@ -27,6 +29,10 @@ pub const SIZES: [&str; 8] = ["pequeno", "medio", "grande", "enorme", "imenso", 
 
 /// Seconds between two uses of a power that goes on.
 const REPEAT: f64 = 0.035;
+/// Real seconds of a whole day at speed 1.
+const DAY_SECONDS: f32 = 150.0;
+const MORNING: f32 = 0.04;
+pub const BIGGEST_BRUSH: f32 = 60.0;
 
 /// What was heard since the last frame, for the speakers.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -36,32 +42,13 @@ pub enum Fx {
     World(Noise, f32, f32),
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub enum Noise {
-    Thunder,
-    Boom,
-    Eruption,
-    Rumble,
-    Crackle,
-    Hit,
-    Bell,
-    Crumble,
-    Fanfare,
-    Splash,
-    Gust,
-    Earth,
-    Tap,
-    Horn,
-    Drum,
-    Peace,
-    Alliance,
-    Discovery,
-}
-
 /// The choices of the screen that creates a world.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Draft {
     pub size: usize,
+    /// Which of `generation::SHAPES`.
+    pub shape: usize,
+    pub rivers: f32,
     pub land: f32,
     pub wildlife: f32,
     pub realms: f32,
@@ -75,7 +62,7 @@ pub struct Draft {
 
 impl Default for Draft {
     fn default() -> Self {
-        Self { size: 1, land: 40.0, wildlife: 10.0, realms: 4.0, mountains: 30.0, islands: 15.0, climate: 0.0, humidity: 50.0, richness: 100.0, migration: true }
+        Self { size: 1, shape: 0, rivers: 100.0, land: 40.0, wildlife: 10.0, realms: 4.0, mountains: 30.0, islands: 15.0, climate: 0.0, humidity: 50.0, richness: 100.0, migration: true }
     }
 }
 
@@ -83,7 +70,9 @@ impl Draft {
     pub fn options(&self) -> generation::Options {
         let share = |v: f32| f64::from(v.round()) / 100.0;
         generation::Options {
+            shape: generation::SHAPES[self.shape.min(generation::SHAPES.len() - 1)],
             land: share(self.land),
+            rivers: share(self.rivers),
             wildlife: f64::from(self.wildlife.round()) / 10.0,
             civilizations: self.realms.round() as usize,
             migration: self.migration,
@@ -92,7 +81,6 @@ impl Draft {
             climate: share(self.climate),
             humidity: share(self.humidity),
             richness: share(self.richness),
-            ..Default::default()
         }
     }
 }
@@ -146,6 +134,18 @@ pub struct App {
     pub power: Option<usize>,
     pub species: usize,
     pub brush: f32,
+    pub tip: Tip,
+    /// The tool used before this one.
+    last_power: Option<usize>,
+    /// Where the stroke last touched, in tiles.
+    stroke: Option<[f32; 2]>,
+    /// Strokes that can be taken back.
+    pub undo: usize,
+    /// The choices of how far to run ahead are open.
+    pub skip_open: bool,
+    pub skipping: Option<(i64, i64)>,
+    /// Hour of the day over the world, 0 to 1. Only light: nobody in the world knows of it.
+    pub hour: f32,
     pub side: Side,
     pub side_tab: usize,
     pub draft: Draft,
@@ -189,7 +189,7 @@ pub struct App {
     pub frames: VecDeque<f32>,
     loud_at: f64,
     /// The circle of the tool in this frame.
-    pub brush_at: Option<([f32; 2], f32, bool)>,
+    pub brush_at: Option<Brush>,
 }
 
 pub struct Game {
@@ -291,6 +291,13 @@ impl App {
             sheet: None,
             tales: VecDeque::new(),
             notices: VecDeque::new(),
+            tip: Tip::Round,
+            last_power: None,
+            stroke: None,
+            undo: 0,
+            skip_open: false,
+            skipping: None,
+            hour: MORNING,
             speed: 0,
             usual: 1,
             tab: None,
@@ -369,6 +376,7 @@ impl App {
             let s = &mut *s;
             self.facts.clone_from(&s.facts);
             self.sheet.clone_from(&s.sheet);
+            (self.undo, self.skipping) = (s.undo, s.skipping);
             (std::mem::take(&mut s.news), std::mem::take(&mut s.heard))
         };
         for e in &heard {
@@ -400,6 +408,12 @@ impl App {
                     }
                 }
                 News::Tale(line) => self.tell(line),
+                News::Undone(lines) => {
+                    self.tales.drain(..lines.min(self.tales.len()));
+                    self.notices.clear();
+                    self.effects.clear();
+                    kit.toast(kit.texts.get("undone"), ToastKind::Info);
+                }
             }
         }
     }
@@ -416,10 +430,11 @@ impl App {
         self.camera.frame_all();
         match self.waiting.take() {
             Some(Waiting::World) => {
-                (self.power, self.tab) = (None, None);
+                (self.power, self.tab, self.last_power, self.skip_open) = (None, None, None, false);
+                self.hour = MORNING;
                 self.saved_at = self.time;
                 self.kept_year = self.saved_name.as_ref().map(|_| self.facts.year);
-                self.set_speed(1);
+                self.set_speed(USUAL_SPEED);
                 kit.go("world");
             }
             _ => self.set_speed(0),
@@ -461,7 +476,7 @@ impl App {
     }
 
     /// Side and loudness of a place, or `None` when it is out of what is seen.
-    fn place(&self, x: f32, y: f32) -> Option<(f32, f32)> {
+    pub fn place(&self, x: f32, y: f32) -> Option<(f32, f32)> {
         let [x0, y0, x1, y1] = self.camera.area();
         let slack = (x1 - x0).max(y1 - y0) * 0.15;
         if x < x0 - slack || x > x1 + slack || y < y0 - slack || y > y1 + slack {
@@ -503,6 +518,18 @@ impl App {
                 self.noise(Noise::Eruption, Some((x, y)), 0.7, false);
                 self.shake_from(x, y, 5.0);
             }
+            Event::Impact { kind, x, y, radius } => {
+                use sim::systems::disasters as d;
+                let (x, y, radius) = (x as f32, y as f32, radius as f32);
+                let (effect, noise, volume, shake) = match kind {
+                    d::NUKE => (EffectKind::Mushroom, Noise::Nuke, 1.0, 16.0),
+                    d::BLACK_HOLE => (EffectKind::Release, Noise::Release, 0.9, 10.0),
+                    _ => (EffectKind::Blast, Noise::Boom, (0.35 + radius * 0.04).min(0.9), 3.0 + radius * 0.6),
+                };
+                self.effect(effect, x, y, radius);
+                self.noise(noise, Some((x, y)), volume, true);
+                self.shake_from(x, y, shake);
+            }
             Event::DryLightning { x, y } => {
                 self.effect(EffectKind::Bolt, x as f32, y as f32, 2.0);
                 self.noise(Noise::Thunder, Some((x as f32, y as f32)), 0.5, false);
@@ -519,6 +546,7 @@ impl App {
             Event::BoatLaunched { village: v, .. } => self.noise(Noise::Splash, village(v), 0.3, false),
             Event::WarDeclared { .. } => self.noise(Noise::Horn, None, 0.32, true),
             Event::PeaceSigned { .. } => self.noise(Noise::Peace, None, 0.2, true),
+            Event::VillageJoined { village: v, .. } => self.noise(Noise::Bell, village(v), 0.3, true),
             Event::AllianceSigned { .. } => self.noise(Noise::Alliance, None, 0.2, true),
             Event::Rebellion { .. } => self.noise(Noise::Drum, None, 0.35, true),
             Event::TechDiscovered { .. } => self.noise(Noise::Discovery, None, 0.08, true),
@@ -531,10 +559,8 @@ impl App {
         let radius = self.brush;
         let kind = match p.id.as_str() {
             "raio" => Some(EffectKind::Bolt),
-            "meteoro" | "bomba" | "chuva_de_meteoros" | "abismo" | "arrasar" => Some(EffectKind::Blast),
-            "tornado" => Some(EffectKind::Whirl),
-            "tsunami" => Some(EffectKind::Wave),
-            "terremoto" | "arruinar" | "demolir" => Some(EffectKind::Dust),
+            "bomba" | "arrasar" => Some(EffectKind::Blast),
+            "horda" | "arruinar" | "demolir" => Some(EffectKind::Dust),
             id if id.starts_with("erguer_") => Some(EffectKind::Dust),
             "chuva" | "apagar_fogo" => Some(EffectKind::Water),
             "praga" | "pestilencia" | "maldicao" | "odio" | "dizimar" | "fome_geral" | "esfomear" | "ignorancia" | "esquecer" | "desanimar" => Some(EffectKind::Curse),
@@ -548,18 +574,34 @@ impl App {
         }
         let at = Some((x, y));
         match p.id.as_str() {
-            "raio" => self.noise(Noise::Thunder, at, 0.7, true),
-            "meteoro" | "bomba" | "chuva_de_meteoros" => self.noise(Noise::Boom, at, 0.8, true),
-            "terremoto" | "abismo" => self.noise(Noise::Rumble, at, 0.6, true),
-            "fogo" | "queimada" => self.noise(Noise::Crackle, at, 0.4, true),
-            "tsunami" | "agua" | "chuva" => self.noise(Noise::Splash, at, 0.35, true),
-            "tornado" | "virar_vento" => self.noise(Noise::Gust, at, 0.4, true),
-            "elevar" | "rebaixar" | "nivelar" | "montanha" | "erodir" | "ilha" | "depressao" => self.noise(Noise::Earth, at, 0.15, true),
-            _ => self.noise(Noise::Tap, at, 0.12, true),
+            "raio" => self.noise(Noise::Thunder, at, 0.8, true),
+            "tempestade" => self.noise(Noise::Thunder, at, 0.5, true),
+            "bomba" | "arrasar" => self.noise(Noise::Boom, at, 0.8, true),
+            "meteoro" | "chuva_de_meteoros" => self.noise(Noise::Fall, at, 0.5, true),
+            "bomba_atomica" => self.noise(Noise::Drop, at, 0.5, true),
+            "terremoto" | "abismo" | "vulcao_novo" => self.noise(Noise::Rumble, at, 0.7, true),
+            "fogo" | "queimada" | "lava" | "aquecer" => self.noise(Noise::Crackle, at, 0.5, true),
+            "tsunami" | "agua" | "chuva" | "umedecer" | "apagar_fogo" | "cardume" => self.noise(Noise::Splash, at, 0.4, true),
+            "tornado" | "virar_vento" | "dissipar" | "nublar" | "revoada" => self.noise(Noise::Gust, at, 0.45, true),
+            "neve" | "nevasca" | "resfriar" | "era_do_gelo" => self.noise(Noise::Freeze, at, 0.35, true),
+            "elevar" | "rebaixar" | "nivelar" | "montanha" | "erodir" | "ilha" | "depressao" | "limpar" | "deserto" | "pantano" => self.noise(Noise::Earth, at, 0.3, true),
+            "planicie" | "floresta" | "capim" | "desmatar" | "fertilizar" => self.noise(Noise::Leaves, at, 0.3, true),
+            "demolir" | "arruinar" => self.noise(Noise::Crumble, at, 0.4, true),
+            "pavimentar" | "despavimentar" => self.noise(Noise::Build, at, 0.3, true),
+            "guerra_geral" | "separar" => self.noise(Noise::Drum, at, 0.4, true),
+            "criar" | "aldeia" | "matilha" | "rebanho" => self.noise(Noise::Pop, at, 0.35, true),
+            "praga" | "pestilencia" | "esfomear" | "enfurecer" | "revoltar" | "odio" | "horda" | "envelhecer" | "estancar" | "desanimar" | "esquecer" | "ignorancia" | "confiscar" => self.noise(Noise::Curse, at, 0.35, true),
+            "curar" | "saciar" | "acalmar" | "fecundar" | "rejuvenescer" | "iluminar" | "tregua" | "presente" | "inspirar" | "converter" | "domesticar" | "revelar" | "enriquecer" | "sabedoria" | "coroar" | "unir" => self.noise(Noise::Bless, at, 0.3, true),
+            id if id.starts_with("erguer_") => self.noise(Noise::Build, at, 0.4, true),
+            id if id.starts_with("bioma_") => self.noise(Noise::Earth, at, 0.3, true),
+            id if id.starts_with("dom_") => self.noise(Noise::Bless, at, 0.25, true),
+            id if id.starts_with("plantar_") => self.noise(Noise::Leaves, at, 0.3, true),
+            id if id.starts_with("ensinar_") => self.noise(Noise::Discovery, at, 0.2, true),
+            _ => self.noise(Noise::Tap, at, 0.25, true),
         }
         let force = match p.id.as_str() {
             "terremoto" => 9.0,
-            "meteoro" | "chuva_de_meteoros" | "abismo" => 7.0,
+            "abismo" | "vulcao_novo" => 7.0,
             "bomba" | "arrasar" => 5.0,
             "raio" => 2.5,
             _ => 0.0,
@@ -573,13 +615,64 @@ impl App {
         }
     }
 
+    /// The ground goes on shaking while a quake runs or the beam digs.
+    fn shake_with_disasters(&mut self) {
+        use sim::systems::disasters as d;
+        if self.playing.is_none() || self.speed == 0 {
+            return;
+        }
+        let shaking: Vec<_> = {
+            let s = self.worker.lock();
+            let force = |q: &crate::view::Disaster| match q.kind {
+                _ if q.age < 0.0 => 0.0,
+                d::QUAKE => 7.0 * (1.0 - q.age / q.life) + 1.0,
+                d::NEW_VOLCANO | d::CHASM => 3.5,
+                d::RAY if q.age > 14.0 => 2.0,
+                d::BLACK_HOLE => 2.5 * q.age / q.life,
+                d::TORNADO | d::TSUNAMI => 1.2,
+                _ => 0.0,
+            };
+            s.view.disasters.iter().map(|q| (q.x, q.y, force(q))).filter(|q| q.2 > 0.0).collect()
+        };
+        for (x, y, force) in shaking {
+            self.shake_from(x, y, force);
+        }
+    }
+
     // ------------------------------------------------------------ orders of the player
 
     pub fn set_speed(&mut self, s: usize) {
+        self.stop_skip();
         self.speed = s.min(SPEEDS.len() - 1);
         if self.speed > 0 {
             self.usual = self.speed;
         }
+    }
+
+    /// Runs so many years ahead as fast as the machine can.
+    pub fn skip(&mut self, years: i64) {
+        self.skip_open = false;
+        self.worker.order(Order::Skip(years * TICKS_PER_YEAR));
+    }
+
+    pub fn stop_skip(&mut self) {
+        if self.skipping.take().is_some() {
+            self.worker.order(Order::Skip(0));
+        }
+    }
+
+    /// The world goes back to where it was before the last stroke.
+    pub fn take_back(&mut self) {
+        if self.undo > 0 {
+            self.undo -= 1;
+            self.worker.order(Order::Undo);
+            self.sounds.push(Fx::World(Noise::Release, 0.0, 0.25));
+        }
+    }
+
+    /// 0 by day, 1 in the middle of the night.
+    pub fn night(&self) -> f32 {
+        if self.choices.day { sun(self.hour)[3] } else { 0.0 }
     }
 
     pub fn toggle_pause(&mut self) {
@@ -588,8 +681,11 @@ impl App {
 
     pub fn choose(&mut self, power: usize) {
         if self.power == Some(power) {
-            self.power = None;
+            (self.power, self.last_power) = (None, self.power);
             return;
+        }
+        if self.power.is_some() {
+            self.last_power = self.power;
         }
         self.power = Some(power);
         self.brush = POWERS[power].radius as f32;
@@ -630,7 +726,7 @@ impl App {
         self.camera.screen = screen;
         self.camera.frame_all();
         self.saved_at = self.time;
-        self.set_speed(1);
+        self.set_speed(USUAL_SPEED);
         kit.go("world");
     }
 
@@ -795,7 +891,9 @@ impl App {
         if let Some(p) = pointer {
             let px = [p.x * ppp, p.y * ppp];
             let free = !self.over_panel(p);
-            if wheel != 0.0 && free {
+            if wheel != 0.0 && free && self.power.is_some() && ctx.input(|i| i.modifiers.shift || i.modifiers.ctrl) {
+                self.resize_brush(wheel.signum() * (self.brush * 0.12).ceil());
+            } else if wheel != 0.0 && free {
                 self.camera.zoom(wheel > 0.0, px);
             }
             if (down(PointerButton::Secondary) || down(PointerButton::Middle)) && (free || self.press.is_none()) && delta != egui::Vec2::ZERO {
@@ -807,13 +905,13 @@ impl App {
                 }
                 self.press = Some((p, false));
                 if let Some(power) = self.power {
-                    self.strike(power, px);
+                    self.begin(power, px);
                 }
             }
             if let Some((from, dragging)) = self.press {
                 if down(PointerButton::Primary) {
                     match self.power {
-                        Some(power) if POWERS[power].continuous && free && self.time - self.used_at > REPEAT => self.strike(power, px),
+                        Some(power) if POWERS[power].continuous && free => self.go_on(power, px),
                         None if dragging || from.distance(p) > 6.0 => {
                             self.press = Some((from, true));
                             self.camera.drag(delta.x * ppp, delta.y * ppp);
@@ -856,7 +954,8 @@ impl App {
         let pressed = self.key(ctx, kit, "use");
         if pressed || self.held(ctx, kit, "use") {
             match self.power {
-                Some(power) if pressed || POWERS[power].continuous && self.time - self.used_at > REPEAT => self.strike(power, at),
+                Some(power) if pressed => self.begin(power, at),
+                Some(power) if POWERS[power].continuous => self.go_on(power, at),
                 None if pressed => self.pick_at(at),
                 _ => {}
             }
@@ -864,7 +963,7 @@ impl App {
         if self.key(ctx, kit, "pause_time") {
             self.toggle_pause();
         }
-        for (name, s) in [("speed_1", 1), ("speed_2", 2), ("speed_3", 3), ("speed_4", 4)] {
+        for (name, s) in [("speed_1", 2), ("speed_2", 3), ("speed_3", 4), ("speed_4", 5), ("speed_5", 6)] {
             if self.key(ctx, kit, name) {
                 self.set_speed(s);
             }
@@ -876,10 +975,18 @@ impl App {
             self.set_speed(self.speed + 1);
         }
         if self.key(ctx, kit, "brush_less") {
-            self.brush = (self.brush - 1.0).max(1.0);
+            self.resize_brush(-1.0);
         }
         if self.key(ctx, kit, "brush_more") {
-            self.brush = (self.brush + 1.0).min(40.0);
+            self.resize_brush(1.0);
+        }
+        if self.key(ctx, kit, "undo") {
+            self.take_back();
+        }
+        if self.key(ctx, kit, "last_tool")
+            && let Some(power) = self.last_power.filter(|k| Some(*k) != self.power)
+        {
+            self.choose(power);
         }
         if self.key(ctx, kit, "sheet") {
             self.side = if self.side == Side::World { Side::Sheet } else { Side::World };
@@ -923,8 +1030,47 @@ impl App {
         if x < 0.0 || y < 0.0 || x >= self.camera.world[0] || y >= self.camera.world[1] {
             return;
         }
-        self.used_at = self.time;
-        self.worker.order(Order::Power { power, x: x.into(), y: y.into(), radius: self.brush.round().into(), species: self.species });
+        self.touch(power, [x, y]);
+    }
+
+    fn touch(&mut self, power: usize, at: [f32; 2]) {
+        (self.used_at, self.stroke) = (self.time, Some(at));
+        self.worker.order(Order::Power { power, x: at[0].into(), y: at[1].into(), radius: self.brush.round().into(), species: self.species, tip: self.tip });
+    }
+
+    /// The first touch of a stroke: from here on it is taken back all at once.
+    fn begin(&mut self, power: usize, px: [f32; 2]) {
+        self.stop_skip();
+        self.worker.order(Order::Mark);
+        self.stroke = None;
+        self.strike(power, px);
+    }
+
+    /// The button is still down. A quick hand leaves no holes: the way since the last touch is filled.
+    fn go_on(&mut self, power: usize, px: [f32; 2]) {
+        let [x, y] = self.camera.to_world(px[0], px[1]);
+        if let Some([fx, fy]) = self.stroke {
+            let step = (self.brush * 0.5).max(1.0);
+            let far = (x - fx).hypot(y - fy);
+            let count = (far / step).floor().min(40.0);
+            for k in 1..=count as i32 {
+                let t = k as f32 * step / far;
+                let at = [fx + (x - fx) * t, fy + (y - fy) * t];
+                if at[0] >= 0.0 && at[1] >= 0.0 && at[0] < self.camera.world[0] && at[1] < self.camera.world[1] {
+                    self.touch(power, at);
+                }
+            }
+            if count > 0.0 {
+                return;
+            }
+        }
+        if self.time - self.used_at > REPEAT {
+            self.strike(power, px);
+        }
+    }
+
+    fn resize_brush(&mut self, by: f32) {
+        self.brush = (self.brush + by).round().clamp(1.0, BIGGEST_BRUSH);
     }
 
     fn pick_at(&mut self, px: [f32; 2]) {
@@ -944,6 +1090,15 @@ impl App {
             self.sent = speed;
             self.worker.order(Order::Speed(speed));
         }
+        if !matches!(kit.screen(), "world" | "tray") {
+            self.skip_open = false;
+            self.stop_skip();
+        }
+        // The day follows the speed from afar, or the nights would blink.
+        let pace = if self.skipping.is_some() { SPEEDS[SPEEDS.len() - 1] } else { SPEEDS[self.sent] };
+        if pace > 0.0 {
+            self.hour = (self.hour + self.dt / DAY_SECONDS * pace.powf(0.35) as f32).fract();
+        }
         let ppp = ctx.pixels_per_point();
         let size = ctx.viewport_rect().size() * ppp;
         let size = [size.x.round(), size.y.round()];
@@ -958,13 +1113,14 @@ impl App {
             e.at += self.dt
                 / match e.kind {
                     EffectKind::Bolt => 0.45,
-                    EffectKind::Whirl => 2.6,
-                    EffectKind::Wave => 1.4,
+                    EffectKind::Mushroom => 5.0,
+                    EffectKind::Release => 1.4,
                     _ => 0.9,
                 };
         }
         self.effects.retain(|e| e.at < 1.0);
         self.shake *= (-self.dt * 5.0).exp();
+        self.shake_with_disasters();
         self.notices.retain(|n| self.time - n.born < 7.0);
         if self.playing.is_some() && self.sent > 0 && self.time - self.saved_at > 300.0 {
             self.keep_left();
@@ -1010,7 +1166,7 @@ impl App {
     }
 
     fn overlay(&self) -> Overlay {
-        let mut o = Overlay { effects: self.effects.clone(), ..Default::default() };
+        let mut o = Overlay { effects: self.effects.clone(), calm: self.choices.calm, ..Default::default() };
         if let Some(s) = self.sheet.as_ref().filter(|_| self.playing.is_some()) {
             match s.pick {
                 Pick::Being { slot, .. } => o.being = Some(slot as u32),
@@ -1030,7 +1186,7 @@ impl App {
     fn paint(&mut self, device: &wgpu::Device, queue: &wgpu::Queue) -> bool {
         let mut overlay = self.overlay();
         overlay.brush = self.brush_at.take();
-        let options = Options { realms: self.choices.borders && self.playing.is_some(), shadows: self.choices.shadows, bloom: self.choices.bloom, clouds: self.choices.clouds };
+        let options = Options { realms: self.choices.borders && self.playing.is_some(), shadows: self.choices.shadows, bloom: self.choices.bloom, clouds: self.choices.clouds, sun: if self.choices.day && self.playing.is_some() { sun(self.hour) } else { [1.0, 1.0, 1.0, 0.0] } };
         let mut s = self.worker.lock();
         if s.view.width == 0 {
             return false;
@@ -1050,6 +1206,25 @@ impl App {
     pub fn word(&self, p: &Page, w: &Word) -> String {
         w.say(&p.kit.texts)
     }
+}
+
+/// The light at an hour: white by day, golden as it goes down, blue at night.
+fn sun(hour: f32) -> [f32; 4] {
+    let high = (hour * std::f32::consts::TAU).sin();
+    let smooth = |a: f32, b: f32| {
+        let t = ((high - a) / (b - a)).clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    let night = 1.0 - smooth(-0.62, -0.18);
+    let low = smooth(-0.55, -0.12) * (1.0 - smooth(-0.05, 0.38));
+    let day = [1.0, 1.0, 1.0];
+    let gold = [1.0, 0.74, 0.60];
+    let dark = [0.24, 0.31, 0.62];
+    let c: [f32; 3] = std::array::from_fn(|k| {
+        let c = day[k] + (gold[k] - day[k]) * low;
+        c + (dark[k] - c) * night
+    });
+    [c[0], c[1], c[2], night]
 }
 
 pub fn tint(m: Mood) -> egui::Color32 {

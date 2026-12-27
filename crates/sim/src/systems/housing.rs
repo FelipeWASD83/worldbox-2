@@ -13,6 +13,7 @@ use crate::systems::genetics::{can_cross, child_species, child_traits, factor, m
 use crate::world::{Village, World};
 
 /// Who is inside each house now. Recounted every tick.
+#[derive(Clone)]
 pub struct Homes {
     occupants: Vec<u16>,
     touched: Vec<u32>,

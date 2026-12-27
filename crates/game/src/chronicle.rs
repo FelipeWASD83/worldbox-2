@@ -77,6 +77,9 @@ impl Writer {
             Event::VillageConquered { village: v, to, .. } => {
                 line(fill("tale.conquered", vec![("v", village(v)), ("a", realm(to.max(0) as usize))]), Bad, "reinos", at_village(v), true)
             }
+            Event::VillageJoined { village: v, to, .. } => {
+                line(fill("tale.joined", vec![("v", village(v)), ("a", realm(to.max(0) as usize))]), Good, "unir", at_village(v), false)
+            }
             Event::VillageGrew { village: v, level } => {
                 line(fill("tale.grew", vec![("v", village(v)), ("level", key(format!("level.{}", level.clamp(1, 5))))]), Plain, "expandir", at_village(v), false)
             }
@@ -93,6 +96,13 @@ impl Writer {
             Event::AllianceSigned { a, b } => line(fill("tale.alliance", vec![("a", realm(a)), ("b", realm(b))]), Good, "unir", at_realm(a), false),
             Event::AllianceBroken { a, b } => line(fill("tale.alliance_broken", vec![("a", realm(a)), ("b", realm(b))]), Plain, "separar", at_realm(a), false),
             Event::Eruption { x, y, .. } => line(key("tale.eruption"), Bad, "meteoro", Some([x as f32, y as f32]), true),
+            Event::DisasterOver { kind, x, y, dead, wrecked } => {
+                let id = sim::systems::disasters::KINDS[kind as usize];
+                let k = if dead == 0 { "tale.toll_wrecked" } else if wrecked == 0 { "tale.toll_dead" } else { "tale.toll" };
+                let holes = vec![("what", key(format!("disaster.{id}"))), ("dead", num(dead)), ("wrecked", num(wrecked))];
+                let icon = if id == "radiacao" { "bomba_atomica" } else { id };
+                line(fill(k, holes), Bad, icon, Some([x as f32, y as f32]), dead >= 20)
+            }
             Event::Migration { species, x, y, .. } => line(fill("tale.migration", vec![("who", plural(species))]), Plain, "natureza", Some([x as f32, y as f32]), false),
             _ => None,
         }

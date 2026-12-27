@@ -299,9 +299,13 @@ fn draft_rows(p: &mut Page, d: &mut Draft, part: usize) {
         let (w, h) = MAP_SIZES.iter().find(|m| m.id == SIZES[d.size]).map_or((0, 0), |m| (m.width, m.height));
         let tip = p.kit.texts.fill("new.size.tip", &[&number(lang, w as f64, 0), &number(lang, h as f64, 0)]);
         p.tip(tip).choice("size", &label, &mut d.size, &names);
+        let names = ["continents", "pangea", "archipelago", "inner_sea", "two_lands"].map(|s| p.t(&format!("new.shape.{s}")));
+        let (label, tip) = (p.t("new.shape"), p.t("new.shape.tip"));
+        p.tip(tip).choice("shape", &label, &mut d.shape, &names);
         slide(p, "land", &mut d.land, 15.0, 70.0, 1.0, &|_, v| format!("{v:.0}%"));
         slide(p, "mountains", &mut d.mountains, 0.0, 100.0, 5.0, &|p, v| degree(p, "new.mountains", v, 0.0, 100.0));
         slide(p, "islands", &mut d.islands, 0.0, 100.0, 5.0, &|p, v| degree(p, "new.islands", v, 0.0, 100.0));
+        slide(p, "rivers", &mut d.rivers, 0.0, 300.0, 20.0, &|p, v| degree(p, "new.rivers", v, 0.0, 300.0));
         slide(p, "richness", &mut d.richness, 20.0, 200.0, 10.0, &|p, v| degree(p, "new.richness", v, 20.0, 200.0));
     } else {
         let t = p.t("new.weather");
@@ -321,7 +325,7 @@ fn draft_rows(p: &mut Page, d: &mut Draft, part: usize) {
 pub fn create(p: &mut Page, app: &mut App) {
     let two = p.ui.max_rect().width() > a(560.0);
     let t = p.t("create_world");
-    let inside = sheet(p, app, &t, vec2(a(540.0), a(376.0)));
+    let inside = sheet(p, app, &t, vec2(a(540.0), a(394.0)));
     let label = p.t("new.seed");
     let head_r = Rect::from_min_size(inside.min, vec2(inside.width(), a(30.0)));
     let side = a(110.0);
@@ -340,8 +344,8 @@ pub fn create(p: &mut Page, app: &mut App) {
     }
     let rows = Rect::from_min_max(pos2(inside.left(), head_r.bottom() + a(2.0)), pos2(inside.right(), inside.bottom() - a(34.0)));
     let d = &mut app.draft;
-    // Three rows, two headings and two rows more is the tallest column.
-    if two && rows.height() >= a(170.0) {
+    // A heading and seven rows is the tallest column.
+    if two && rows.height() >= a(218.0) {
         let w = snap((rows.width() - a(20.0)) / 2.0);
         for part in 0..2 {
             p.at(area(rows.left() + (w + a(20.0)) * part as f32, rows.top(), w, rows.height()), |p| {

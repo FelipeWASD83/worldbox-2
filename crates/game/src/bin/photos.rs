@@ -3,6 +3,7 @@
 //! the interface. A moment may bring `@x,y,scale` for the camera.
 
 use game_ui_kit::Input;
+use sim::world::USUAL_SPEED;
 use worldbox2::app::{Game, Notice};
 use worldbox2::chronicle::{Line, Mood};
 use worldbox2::facts::Pick;
@@ -37,7 +38,10 @@ fn stage(host: &mut Host, moment: &str, look: Option<[f32; 3]>) {
             settle(host);
         }
         let app = &mut host.game.app;
-        app.set_speed(1);
+        app.set_speed(USUAL_SPEED);
+        if let Some(hour) = std::env::var("HOUR").ok().and_then(|v| v.parse().ok()) {
+            app.hour = hour;
+        }
         host.run(0.5);
         if let Some([x, y, scale]) = look {
             host.game.app.camera.look_at(x, y, scale);
@@ -86,7 +90,7 @@ fn stage(host: &mut Host, moment: &str, look: Option<[f32; 3]>) {
                 let s = app.worker.lock();
                 let v = &s.view;
                 let [x, y, _] = look.unwrap_or([0.0; 3]);
-                *v.beings.iter().filter(|b| b.species < 6).min_by(|a, b| (a.x - x).hypot(a.y - y).total_cmp(&(b.x - x).hypot(b.y - y))).expect("somebody")
+                *v.beings.iter().filter(|b| sim::data::SP_CIVILIZED[b.species as usize] != 0).min_by(|a, b| (a.x - x).hypot(a.y - y).total_cmp(&(b.x - x).hypot(b.y - y))).expect("somebody")
             };
             app.pick(Pick::Being { slot: b.slot as usize, generation: b.generation });
         }
@@ -106,6 +110,8 @@ fn stage(host: &mut Host, moment: &str, look: Option<[f32; 3]>) {
             app.strike(power(&name), [w * 0.5, h * 0.45]);
             host.run(std::env::var("AFTER").ok().and_then(|v| v.parse().ok()).unwrap_or(0.4));
         }
+        "skip" => app.skip_open = true,
+        "skipping" => app.skip(200),
         "sheet" => kit.go("sheet"),
         "notice" => {
             let line = |mood, icon, text, loud| Line { year: 65, text, mood, icon, place: Some([343.0, 33.0]), loud };

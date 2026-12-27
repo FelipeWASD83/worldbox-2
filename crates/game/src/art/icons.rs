@@ -664,6 +664,74 @@ pub fn icon(id: &str) -> Option<Pen> {
             p.poly(&[(-9.0, 6.0), (1.0, 6.0), (-4.0, 18.0)], GREEN.dark(0.25));
             flame(p, 3.8, 1.0, 0.98);
         }
+        "bomba_atomica" => {
+            p.poly(&[(-5.0, 14.0), (-6.4, 19.0), (6.4, 19.0), (5.0, 14.0)], SUN.dark(0.1));
+            p.ellipse(0.0, 8.6, 5.6, 7.6, ball(hex(0x62745c)));
+            p.rect(-5.4, 9.0, 5.4, 12.0, SUN);
+            for x in [-4.4, -0.8, 2.8] {
+                p.poly(&[(x, 9.0), (x + 1.8, 9.0), (x + 0.6, 12.0), (x - 1.2, 12.0)], INK);
+            }
+        }
+        "buraco_negro" => {
+            p.ellipse(0.0, 9.6, 9.8, 4.0, hex(0xe8703a));
+            p.ellipse(0.0, 9.6, 8.6, 2.8, SUN);
+            p.ellipse(0.0, 9.8, 5.8, 5.8, hex(0xfff1cf));
+            p.ellipse(0.0, 9.8, 4.8, 4.8, hex(0x120820));
+            p.curve(&[(-9.0, 9.0), (0.0, 5.4), (9.0, 9.0)], 1.8, SUN);
+        }
+        "raio_orbital" => {
+            p.rect(-2.6, 3.0, 2.6, 19.6, hex(0x58b8f0));
+            p.rect(-1.2, 3.0, 1.2, 19.6, hex(0xf4fbff));
+            p.ellipse(0.0, 3.2, 8.0, 2.8, FIRE);
+            p.ellipse(0.0, 3.4, 5.2, 1.7, SUN);
+            for x in [-7.0, 7.0] {
+                p.rect(x - 0.9, 7.0, x + 0.9, 8.8, SUN);
+            }
+        }
+        "vulcao_novo" => {
+            hill(p, 0.0, 1.0, 9.6, 9.0, hex(0x6d5560));
+            p.poly(&[(-2.0, 10.0), (2.8, 10.0), (1.8, 6.0), (3.0, 3.0), (-0.4, 4.6)], FIRE);
+            p.ellipse(0.4, 10.0, 2.6, 1.2, SUN);
+            p.line(&[(-3.6, 13.0), (-5.6, 16.4)], 2.0, FIRE);
+            p.line(&[(0.4, 13.4), (0.4, 18.6)], 2.0, SUN);
+            p.line(&[(4.4, 13.0), (6.6, 16.0)], 2.0, FIRE);
+        }
+        "chuva_acida" => {
+            cloud(p, 0.0, 10.0, hex(0x93b04e));
+            for (x, y) in [(-5.0, 4.0), (0.0, 1.0), (5.0, 4.0)] {
+                drop(p, x, y, 1.7, SICK);
+            }
+        }
+        "granizo" => {
+            cloud(p, 0.0, 10.0, hex(0xa9bbd4));
+            for (x, y, r) in [(-5.4, 6.0, 1.8), (-1.4, 2.6, 2.3), (3.0, 6.6, 1.6), (6.2, 2.8, 2.0)] {
+                p.ellipse(x, y, r, r, ball(ICE));
+            }
+        }
+        "tempestade" => {
+            bolt(p, -3.4, 0.0, 0.56, SUN);
+            bolt(p, 4.4, 1.6, 0.48, SUN);
+            cloud(p, 0.0, 10.4, hex(0x5a5f80));
+        }
+        "gafanhotos" => {
+            p.line(&[(3.4, 6.0), (6.4, 13.0), (9.0, 2.0)], 1.8, GREEN.dark(0.2));
+            p.ellipse(-0.4, 7.4, 7.4, 2.9, lit(SICK));
+            p.ellipse(-6.6, 9.4, 3.0, 3.2, ball(SICK));
+            p.ellipse(-7.6, 10.2, 1.0, 1.2, INK);
+            p.line(&[(-7.4, 12.4), (-4.4, 17.6)], 1.2, INK);
+            p.poly(&[(-3.0, 9.0), (8.6, 9.6), (3.0, 12.4)], PAPER.dark(0.1));
+            p.line(&[(-3.4, 5.0), (-4.6, 1.4)], 1.5, GREEN.dark(0.2));
+            p.line(&[(0.0, 4.8), (0.0, 1.4)], 1.5, GREEN.dark(0.2));
+        }
+        "horda" => {
+            p.ellipse(0.0, 1.8, 9.4, 2.6, EARTH.dark(0.2));
+            for (x, h) in [(-5.4, 9.0), (0.6, 14.0), (6.0, 8.0)] {
+                p.line(&[(x, 1.6), (x, h)], 3.0, SICK.dark(0.12));
+                for k in [-1.8, 0.0, 1.8] {
+                    p.line(&[(x + k * 0.6, h), (x + k, h + 3.4)], 1.3, SICK);
+                }
+            }
+        }
         "dizimar" => skull(p, 0.0, 2.0, PAPER),
         "arrasar" => {
             house(p, 0.0, 1.0, hex(0x7a4636));
@@ -930,7 +998,7 @@ pub const ALL: &[&str] = &[
     "erodir", "ilha", "depressao", "umedecer", "ressecar", "aquecer", "resfriar", "pavimentar", "despavimentar", "chuva", "nublar", "dissipar", "virar_vento", "apagar_fogo", "desmatar", "capim", "estiagem",
     "curar", "aldeia", "fertilizar", "mutar", "domesticar", "converter", "envelhecer", "rejuvenescer", "saciar", "esfomear", "enfurecer", "acalmar", "fecundar", "estancar", "espantar", "dom_forte",
     "dom_franzino", "dom_agil", "dom_lento", "dom_gordo", "dom_covarde", "dom_magro", "dom_robusto", "dom_doentio", "dom_sabio", "dom_tolo", "dom_ganancioso", "dom_generoso", "dom_destemido", "dom_belo", "dom_feio", "dom_fertil",
-    "dom_esteril", "dom_imortal", "demolir", "arruinar", "fogo", "meteoro", "chuva_de_meteoros", "bomba", "terremoto", "tsunami", "tornado", "abismo", "era_do_gelo", "desertificar", "queimada",
+    "dom_esteril", "dom_imortal", "demolir", "arruinar", "fogo", "meteoro", "chuva_de_meteoros", "bomba", "bomba_atomica", "buraco_negro", "raio_orbital", "vulcao_novo", "chuva_acida", "granizo", "tempestade", "gafanhotos", "horda", "terremoto", "tsunami", "tornado", "abismo", "era_do_gelo", "desertificar", "queimada",
     "pestilencia", "dizimar", "arrasar", "apagar_reino", "maldicao", "iluminar", "revoltar", "revelar", "tregua", "inspirar", "enriquecer", "confiscar", "desanimar", "expandir", "retrair", "novo_cla",
     "unir", "separar", "guerra_geral", "povoar_vila", "esquecer", "ensinar_coleta", "ensinar_caca", "ensinar_abrigo", "ensinar_agricultura", "ensinar_cestaria", "ensinar_arco_e_flecha",
     "ensinar_carpintaria", "ensinar_fermentacao", "ensinar_alvenaria", "ensinar_moagem", "ensinar_metalurgia", "ensinar_navegacao", "ensinar_escrita", "ensinar_moeda", "ensinar_cantaria", "ensinar_aco",
@@ -940,10 +1008,10 @@ pub const ALL: &[&str] = &[
 /// The little signs over a head: fight, fright, sickness, soldier.
 pub fn badge(kind: usize) -> Pen {
     const SIGNS: [&[&str]; 4] = [
-        &["w.....w", ".w...w.", "..w.w..", "...w...", ".ow.wo.", "..o.o..", ".o...o."],
-        &["yy", "yy", "yy", "yy", "..", "yy"],
-        &["..g..", ".ggg.", "gGggg", "gGggg", ".ggg."],
-        &["r....", "rRr..", "rrRr.", "rRr..", "r....", "b....", "b...."],
+        &["w...w", ".w.w.", "..w..", "ow.wo", ".o.o."],
+        &["yy", "yy", "yy", "..", "yy"],
+        &[".gg.", "gGgg", "gGgg", ".gg."],
+        &["r..", "rRr", "r..", "b.."],
     ];
     let mut p = Pen::from_rows(SIGNS[kind], |k| {
         Some(hex(match k {
@@ -964,6 +1032,6 @@ pub fn badge(kind: usize) -> Pen {
 
 /// Foam around what stands in the water.
 pub fn ripple(frame: usize) -> Pen {
-    const RINGS: [&[&str]; 2] = [&["...wwww..www...", ".ww..........w.", "w.............w", ".w..........ww.", "...www..wwww..."], &["....www.www....", "..w.........ww.", ".w...........w.", "..ww.........w.", "....wwww.ww...."]];
+    const RINGS: [&[&str]; 2] = [&["..ww..ww..", "w........w", "..www..w.."], &["...ww.w...", ".w......w.", "..ww.www.."]];
     Pen::from_rows(RINGS[frame], |k| (k == b'w').then(|| hex(0xe4f8f6)))
 }

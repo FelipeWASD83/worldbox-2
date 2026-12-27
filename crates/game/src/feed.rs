@@ -2,9 +2,14 @@
 
 use sim::World;
 use sim::creatures::{MARK_LEADER, MARK_SICK, MARK_SOLDIER, state};
-use sim::data::TICKS_PER_YEAR;
+use sim::data::{TICKS_PER_YEAR, building};
 
-use crate::view::{Being, Boat, Bomb, CHUNK, Cloud, Thing, View, mark};
+use crate::view::{Being, Boat, Bomb, CHUNK, Cloud, Disaster, Thing, View, mark};
+
+/// What people made of the ground, as the shader reads it.
+const ROAD: u8 = 1;
+const TRODDEN: u8 = 2;
+const TILLED: u8 = 3;
 
 /// Brings `v` up to date. Only the chunks marked as changed are copied; the marks go on to `v.dirty`.
 pub fn feed(v: &mut View, w: &mut World, world_id: u64) {
@@ -30,7 +35,13 @@ pub fn feed(v: &mut View, w: &mut World, world_id: u64) {
                 let i = y * g.width + x;
                 let tree = if View::is_tree(g.resource[i]) { 255 } else { 0 };
                 v.base[i] = [g.alt[i], g.biome[i], g.vegetation[i], g.temp[i]];
-                v.extra[i] = [g.fire[i], g.road[i], tree, g.hue[i]];
+                let used = match usize::try_from(g.occupancy[i]).ok().and_then(|at| g.building.get(at)) {
+                    _ if g.road[i] != 0 => ROAD,
+                    Some(&k) if k as usize == building::FARM + 1 => TILLED,
+                    Some(&k) if k != 0 && k as usize != building::VOLCANO + 1 => TRODDEN,
+                    _ => 0,
+                };
+                v.extra[i] = [g.fire[i], used, tree, g.hue[i]];
                 v.things[i] = Thing { building: g.building[i], finish: g.finish[i], resource: g.resource[i], amount: g.resource_amount[i] };
             }
         }
@@ -71,13 +82,16 @@ pub fn feed(v: &mut View, w: &mut World, world_id: u64) {
         .clouds
         .iter()
         .map(|c| {
-            // comes and goes slowly
-            let fade = (c.age / 60.0).min((c.life - c.age) / 90.0).clamp(0.0, 1.0);
-            Cloud { x: c.x as f32, y: c.y as f32, radius: c.radius as f32, kind: c.kind, strength: fade as f32, seed: ((c.life * 0.137 + c.radius * 1.71) % 1.0) as f32 }
+            Cloud { x: c.x as f32, y: c.y as f32, radius: c.radius as f32, kind: c.kind, strength: c.strength as f32, seed: ((c.life * 0.137 + c.radius * 1.71) % 1.0) as f32 }
         })
         .collect();
     v.boats = w.boats.iter().map(|b| Boat { x: b.x as f32, y: b.y as f32, kind: b.kind, right: b.dir > 0 }).collect();
     v.bombs = w.bombs.iter().map(|b| Bomb { x: b.x as f32, y: b.y as f32, z: b.z as f32 }).collect();
+    v.disasters = w
+        .disasters
+        .iter()
+        .map(|d| Disaster { kind: d.kind, x: d.x as f32, y: d.y as f32, vx: d.vx as f32, vy: d.vy as f32, radius: d.radius as f32, age: d.age as f32, life: d.life as f32, seed: d.seed as f32 })
+        .collect();
     v.volcanoes = w.volcanoes.iter().map(|&i| [(i % w.grid.width) as f32, (i / w.grid.width) as f32]).collect();
     v.realms = w.realms.iter().map(|r| [(r.color >> 16) as u8, (r.color >> 8) as u8, r.color as u8]).collect();
     v.wind = [w.wind_x as f32, w.wind_y as f32];

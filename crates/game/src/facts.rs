@@ -54,6 +54,8 @@ pub struct Facts {
     pub height: usize,
     pub year: i64,
     pub season: usize,
+    /// How much of the year went by, 0 to 1.
+    pub of_year: f32,
     pub people: i32,
     pub creatures: i32,
     pub realms: i32,
@@ -169,6 +171,7 @@ pub fn facts(w: &World) -> Facts {
         height: w.grid.height,
         year: w.year(),
         season: seasons::season_of(w.tick),
+        of_year: seasons::phase_of_year(w.tick) as f32,
         people,
         creatures: s.population,
         realms: s.realms,

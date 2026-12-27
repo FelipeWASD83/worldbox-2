@@ -50,6 +50,30 @@ species.elfo_orc	mestiço de elfo e orc	elf and orc mix
 species.elfo_orc.plural	mestiços de elfo e orc	elf and orc mixes
 species.anao_orc	mestiço de anão e orc	dwarf and orc mix
 species.anao_orc.plural	mestiços de anão e orc	dwarf and orc mixes
+species.galinha	galinha	hen
+species.galinha.plural	galinhas	hens
+species.vaca	vaca	cow
+species.vaca.plural	vacas	cows
+species.cavalo	cavalo	horse
+species.cavalo.plural	cavalos	horses
+species.elefante	elefante	elephant
+species.elefante.plural	elefantes	elephants
+species.camelo	camelo	camel
+species.camelo.plural	camelos	camels
+species.leao	leão	lion
+species.leao.plural	leões	lions
+species.macaco	macaco	monkey
+species.macaco.plural	macacos	monkeys
+species.jacare	jacaré	crocodile
+species.jacare.plural	jacarés	crocodiles
+species.tartaruga	tartaruga	turtle
+species.tartaruga.plural	tartarugas	turtles
+species.baleia	baleia	whale
+species.baleia.plural	baleias	whales
+species.caranguejo	caranguejo	crab
+species.caranguejo.plural	caranguejos	crabs
+species.urso_polar	urso-polar	polar bear
+species.urso_polar.plural	ursos-polares	polar bears
 biome.oceano_profundo	oceano profundo	deep ocean
 biome.oceano	oceano	ocean
 biome.raso	água rasa	shallows
@@ -371,17 +395,17 @@ power.raio.about	Um golpe seco: mata no ponto e acende o que for inflamável.	On
 power.fogo	Fogo	Fire
 power.fogo.about	Acende. O resto se espalha sozinho, e não pergunta de quem é a floresta.	Lights it. The rest spreads by itself, and does not ask whose forest it is.
 power.meteoro	Meteoro	Meteor
-power.meteoro.about	Abre uma cratera, mata tudo em volta e ateia fogo na borda.	Opens a crater, kills everything around and sets the edge on fire.
+power.meteoro.about	Cai do céu, abre uma cratera funda e ateia fogo na borda.	Falls from the sky, digs a deep crater and burns the edge.
 power.bomba	Extinguir	Extinguish
 power.bomba.about	Apaga toda a vida da área, sem tocar no terreno.	Wipes out all life in the area, without touching the terrain.
 power.praga	Praga	Plague
 power.praga.about	Infecta quem estiver perto. A doença passa de um para outro e quem morre dela pode levantar como zumbi.	Infects whoever is near. It passes from one to another, and whoever dies of it may rise as a zombie.
 power.terremoto	Terremoto	Earthquake
-power.terremoto.about	Sacode o chão: derruba construções e racha o terreno.	Shakes the ground: brings buildings down and cracks the terrain.
+power.terremoto.about	O tremor se espalha, derruba construções e abre rachaduras.	The shock spreads, brings buildings down and opens cracks.
 power.tsunami	Maremoto	Tsunami
-power.tsunami.about	A agua avanca e engole a costa. O que era terra some do mapa.	The water advances and swallows the coast. What was land leaves the map.
+power.tsunami.about	A onda corre, engole a parte baixa e arrasta o resto.	The wave runs, swallows the low ground and drags the rest.
 power.tornado	Tornado	Tornado
-power.tornado.about	Arranca o que encontra: arvores, telhados e quem estiver por perto.	Tears away what it finds: trees, roofs and whoever is near.
+power.tornado.about	Anda sozinho arrancando árvores, telhados e gente.	Walks by itself tearing away trees, roofs and people.
 power.iluminar	Iluminar	Enlighten
 power.iluminar.about	Os reinos daqui descobrem na hora a proxima coisa que estavam para descobrir, e ganham um empurrao de conhecimento por cima.	The realms here discover at once the next thing they were about to, and get a push of knowledge on top.
 power.revoltar	Incitar revolta	Incite revolt
@@ -465,13 +489,31 @@ power.demolir.about	Derruba construcao sem tocar em arvore, pedra nem no chao.	B
 power.arruinar	Arruinar	Ruin
 power.arruinar.about	Transforma o que esta de pe em escombro. A ruina desmorona sozinha com o tempo.	Turns what stands into rubble. The ruin crumbles by itself in time.
 power.chuva_de_meteoros	Chuva de meteoros	Meteor shower
-power.chuva_de_meteoros.about	Sete meteoros de uma vez, espalhados pela area. Nao sobra muito.	Seven meteors at once, spread over the area. Not much is left.
+power.chuva_de_meteoros.about	Doze meteoros, um atrás do outro, espalhados pela área.	Twelve meteors, one after the other, spread over the area.
 power.abismo	Abismo	Chasm
-power.abismo.about	Rasga o chao ate o fundo. O mar entra, e o que estava em cima nao volta.	Tears the ground open to the bottom. The sea comes in, and what was on top does not return.
+power.abismo.about	Uma fenda rasga o chão até o fundo, e o mar entra.	A crack tears the ground to the bottom, and the sea comes in.
 power.era_do_gelo	Era do gelo	Ice age
-power.era_do_gelo.about	Congela tudo: o chao, a agua e quem estiver do lado de fora.	Freezes everything: the ground, the water and whoever is outdoors.
+power.era_do_gelo.about	O frio se espalha e congela o chão, a água e quem está fora.	The cold spreads and freezes ground, water and whoever is out.
 power.desertificar	Desertificar	Desertify
-power.desertificar.about	A terra racha e vira areia. Nada nasce ali por muito tempo.	The land cracks and turns to sand. Nothing grows there for a long time.
+power.desertificar.about	A seca se espalha: a terra vira areia e nada nasce ali.	The drought spreads: land turns to sand and nothing grows.
+power.bomba_atomica	Bomba atômica	Atomic bomb
+power.bomba_atomica.about	Cai, clareia o céu e não deixa nada de pé. O chão fica doente por anos.	It falls, lights up the sky and leaves nothing standing. The ground stays sick for years.
+power.buraco_negro	Buraco negro	Black hole
+power.buraco_negro.about	Puxa todo mundo para o meio, engole o chão e no fim solta tudo de uma vez.	Pulls everybody to the middle, swallows the ground and lets go of it all at once.
+power.raio_orbital	Raio orbital	Orbital ray
+power.raio_orbital.about	Um feixe desce do céu e passeia derretendo o que encontra.	A beam comes down from the sky and strolls around melting what it meets.
+power.vulcao_novo	Erguer vulcão	Raise volcano
+power.vulcao_novo.about	O chão incha, a cratera abre e a lava voa. O vulcão fica no mapa.	The ground swells, the crater opens and lava flies. The volcano stays on the map.
+power.chuva_acida	Chuva ácida	Acid rain
+power.chuva_acida.about	Uma nuvem verde que mata plantas, corrói casas e queima quem está fora.	A green cloud that kills plants, wears houses down and burns whoever is outdoors.
+power.granizo	Granizo	Hail
+power.granizo.about	Pedras de gelo que acabam com a plantação e machucam quem está fora.	Stones of ice that ruin the crops and hurt whoever is outdoors.
+power.tempestade	Tempestade	Thunderstorm
+power.tempestade.about	Vai com o vento e solta um raio atrás do outro.	Goes with the wind and throws one bolt after another.
+power.gafanhotos	Gafanhotos	Locusts
+power.gafanhotos.about	A nuvem procura as plantações, come o verde e esvazia os celeiros.	The swarm looks for the crops, eats the green and empties the granaries.
+power.horda	Horda de zumbis	Zombie horde
+power.horda.about	Os mortos saem do chão com fome e atacam quem estiver vivo.	The dead leave the ground hungry and attack whoever is alive.
 power.queimada	Queimada	Wildfire
 power.queimada.about	Acende a area inteira de uma vez, em vez de um foco que se espalha.	Lights the whole area at once, instead of one fire that spreads.
 power.pestilencia	Pestilencia	Pestilence

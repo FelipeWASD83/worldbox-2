@@ -6,13 +6,14 @@ use crate::data::*;
 use crate::grid::Grid;
 use crate::js;
 use crate::rng::Rng;
+use crate::systems::walls;
 use crate::world::{Village, World};
 
 /// Side of the lot, in tiles. What is left between lots becomes street and yard.
 const LOT: i32 = 4;
-/// Distance between lots. Six tiles of slack looks too much and is not: with less, the roofs read as one
-/// solid block. If lots run out, look at the territory before tightening this.
-const STEP: i32 = LOT + 6;
+/// Distance between lots. It was ten while a house filled its lot; with the drawings smaller than their tiles a
+/// town at that distance was a handful of roofs lost in the grass.
+const STEP: i32 = LOT + 4;
 
 /// How far what belongs to the village goes, in tiles. The only measure of the size of a village: with three
 /// different radii there were houses out of the count and ghost buildings that never left the map.
@@ -35,9 +36,8 @@ fn footprint(kind: usize) -> (i32, i32) {
 pub fn find_lot(w: &mut World, village: usize, kind: usize) -> Option<usize> {
     let World { grid: g, villages, rng, .. } = w;
     let v = &villages[village];
-    // the wall is the exception: it goes to the border of the territory, where a wall is good for something
     if kind == building::WALL || kind == building::TOWER {
-        return find_on_border(g, rng, v, kind);
+        return walls::missing(g, v, kind);
     }
     // Once there is a mill, farms are only its fields: with no room around any mill the farm is not built.
     // Letting it fall in a common lot undid the design little by little.
@@ -207,6 +207,10 @@ pub fn check_lot(g: &Grid, village: usize, x: i32, y: i32, kind: usize) -> Lot {
             if g.building[i] != 0 || g.occupancy[i] != -1 {
                 return Lot::Built;
             }
+            // nobody builds in the middle of the street
+            if g.road[i] != 0 {
+                return Lot::BadGround;
+            }
             if !on_rock && BIOME_HABITABLE[g.biome[i] as usize] <= 0.0 {
                 return Lot::BadGround;
             }
@@ -221,6 +225,11 @@ pub fn check_lot(g: &Grid, village: usize, x: i32, y: i32, kind: usize) -> Lot {
         return Lot::BadGround;
     }
 
+    // the pieces of a wall touch each other, and whatever is by them
+    if kind == building::WALL || kind == building::TOWER {
+        return Lot::Fits;
+    }
+
     // a free strip around, or the village becomes one block of roof with no yard
     for (bx, by) in around_lot(x, y, width, depth) {
         if !g.inside(bx, by) {
@@ -228,6 +237,11 @@ pub fn check_lot(g: &Grid, village: usize, x: i32, y: i32, kind: usize) -> Lot {
         }
         let i = g.idx(bx, by);
         if g.building[i] != 0 || g.occupancy[i] != -1 {
+            // fields may touch each other: a plantation, and not squares lost in the grass
+            let field = building::FARM as u8 + 1;
+            if kind == building::FARM && building_anchor(g, i).is_some_and(|a| g.building[a] == field) {
+                continue;
+            }
             return Lot::Built;
         }
     }
@@ -255,37 +269,105 @@ fn has_mooring(g: &Grid, x: i32, y: i32, width: i32, depth: i32) -> bool {
         .is_some()
 }
 
-fn find_on_border(g: &Grid, rng: &mut Rng, v: &Village, kind: usize) -> Option<usize> {
-    for _ in 0..40 {
-        let angle = rng.f() * std::f64::consts::PI * 2.0;
-        let d = v.radius as f64 * rng.range(0.82, 1.0);
-        let x = js::round(v.x as f64 + js::cos(angle) * d) as i32;
-        let y = js::round(v.y as f64 + js::sin(angle) * d) as i32;
-        if lot_fits(g, v.id, x, y, kind) {
-            return Some(g.idx(x, y));
+/// Half of the side of the plaza, in tiles.
+const PLAZA: i32 = 1;
+
+/// Opens the plaza of a village: a small square of beaten earth, where every street ends.
+pub fn open_plaza(g: &mut Grid, (x, y): (i32, i32)) {
+    for dy in -PLAZA..=PLAZA {
+        for dx in -PLAZA..=PLAZA {
+            pave(g, x + dx, y + dy);
         }
     }
-    None
 }
 
-/// Links a point to the plaza with an L-shaped road. As the lots share one grid, the stretches meet and make
-/// real streets.
-pub fn link_to_center(g: &mut Grid, center: (i32, i32), x: i32, y: i32) {
-    let x_first = (x + y) & 1 == 0;
-    let (mut cx, mut cy) = (x, y);
-    pave(g, cx, cy);
-    for along_x in [x_first, !x_first] {
-        if along_x {
-            while cx != center.0 {
-                cx += (center.0 - cx).signum();
-                pave(g, cx, cy);
-            }
-        } else {
-            while cy != center.1 {
-                cy += (center.1 - cy).signum();
-                pave(g, cx, cy);
+/// Does this kind of work need a street up to its door? Fields and walls do not.
+fn has_door(kind: usize) -> bool {
+    !matches!(kind, building::FARM | building::WALL | building::TOWER | building::RUIN | building::VOLCANO)
+}
+
+/// Links the door of a building to the nearest street, or to the plaza. The path goes around houses, woods and
+/// water, and keeps straight while it can. Each work used to open a street of its own up to the plaza: the lines ran
+/// side by side and a third of the village was road.
+pub fn link_to_streets(g: &mut Grid, center: (i32, i32), anchor: usize, kind: usize) {
+    const FAR: i32 = 48;
+    const SIDE: usize = (FAR * 2 + 1) as usize;
+    if !has_door(kind) {
+        return;
+    }
+    let (width, depth) = footprint(kind);
+    let (ax, ay) = g.xy(anchor);
+    // the first free tile around the building, from the door on
+    let door = (ax + width / 2, ay + depth);
+    let free = |g: &Grid, x: i32, y: i32| {
+        g.inside(x, y) && {
+            let i = g.idx(x, y);
+            g.is_land(i) && !g.is_mountain(i) && g.building[i] == 0 && g.occupancy[i] == -1
+        }
+    };
+    let start = std::iter::once(door).chain(around_lot(ax, ay, width, depth)).find(|&(x, y)| free(g, x, y));
+    let Some(start) = start else { return };
+    let cell = |x: i32, y: i32| {
+        let (x, y) = (x - start.0 + FAR, y - start.1 + FAR);
+        (x >= 0 && y >= 0 && x < SIDE as i32 && y < SIDE as i32).then(|| y as usize * SIDE + x as usize)
+    };
+    const WAYS: [(i32, i32); 4] = [(0, 1), (1, 0), (-1, 0), (0, -1)];
+    // by which way each tile was reached, plus one
+    let mut from = vec![0u8; SIDE * SIDE];
+    let mut line = std::collections::VecDeque::from([start]);
+    from[cell(start.0, start.1).expect("the middle")] = 5;
+    let mut end = None;
+    while let Some((x, y)) = line.pop_front() {
+        let near = (x - center.0).abs() <= PLAZA && (y - center.1).abs() <= PLAZA;
+        if near || g.road[g.idx(x, y)] == 1 {
+            end = Some((x, y));
+            break;
+        }
+        for (k, (dx, dy)) in WAYS.into_iter().enumerate() {
+            let (nx, ny) = (x + dx, y + dy);
+            let Some(c) = cell(nx, ny) else { continue };
+            // the woods stay: the street goes around them
+            if from[c] == 0 && free(g, nx, ny) && g.resource[g.idx(nx, ny)] == 0 {
+                from[c] = k as u8 + 1;
+                line.push_back((nx, ny));
             }
         }
+    }
+    let Some((mut x, mut y)) = end else { return };
+    while (x, y) != start {
+        pave(g, x, y);
+        let (dx, dy) = WAYS[from[cell(x, y).expect("it was seen")] as usize - 1];
+        (x, y) = (x - dx, y - dy);
+    }
+    pave(g, x, y);
+}
+
+/// Draws all the streets of a village again, from the plaza out.
+pub fn replan_streets(w: &mut World, village: usize) {
+    let World { grid: g, villages, .. } = w;
+    let v = &villages[village];
+    let reach = village_reach(v);
+    let mut works = Vec::new();
+    for y in (v.y - reach).max(0)..=(v.y + reach).min(g.height as i32 - 1) {
+        for x in (v.x - reach).max(0)..=(v.x + reach).min(g.width as i32 - 1) {
+            let i = g.idx(x, y);
+            if g.village[i] as i32 != village as i32 {
+                continue;
+            }
+            if g.road[i] != 0 {
+                g.road[i] = 0;
+                g.vegetation[i] = 110;
+                g.mark_dirty(x, y);
+            }
+            if g.building[i] != 0 {
+                works.push(((x - v.x).pow(2) + (y - v.y).pow(2), i));
+            }
+        }
+    }
+    works.sort_unstable();
+    open_plaza(g, (v.x, v.y));
+    for (_, i) in works {
+        link_to_streets(g, (v.x, v.y), i, g.building[i] as usize - 1);
     }
 }
 
@@ -312,13 +394,15 @@ pub fn pave(g: &mut Grid, x: i32, y: i32) {
 pub fn sow_around(w: &mut World, village: usize, anchor: usize, radius: i32) {
     let (ax, ay) = w.grid.xy(anchor);
     let (width, depth) = footprint(building::FARM);
+    let mut left = bal::FARMS_PER_MILL as i32 / 2;
     for dy in -radius..=radius {
         for dx in -radius..=radius {
             if dx.abs() + dy.abs() < 2 {
                 continue; // leaves the foot of the mill free
             }
             let (x, y) = (ax + dx * width, ay + dy * depth);
-            if lot_fits(&w.grid, village, x, y, building::FARM) && w.rng.chance(0.65) {
+            if left > 0 && lot_fits(&w.grid, village, x, y, building::FARM) && w.rng.chance(0.5) {
+                left -= 1;
                 raise(w, village, w.grid.idx(x, y), building::FARM, 0);
             }
         }

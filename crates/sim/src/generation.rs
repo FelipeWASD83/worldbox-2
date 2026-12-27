@@ -8,11 +8,30 @@ use crate::js;
 use crate::noise::Noise;
 use crate::rivers;
 use crate::rng::Rng;
+use crate::systems::weather::fill_sky;
 use crate::world::{MAP_SIZES, MapSize, World};
 use std::f64::consts::PI;
 
+/// How the lands are laid out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Shape {
+    /// A few lands of different sizes, far from each other.
+    #[default]
+    Continents,
+    /// One land for everybody.
+    Pangea,
+    Archipelago,
+    /// Land all around a sea.
+    InnerSea,
+    /// Two lands and a strait.
+    TwoLands,
+}
+
+pub const SHAPES: [Shape; 5] = [Shape::Continents, Shape::Pangea, Shape::Archipelago, Shape::InnerSea, Shape::TwoLands];
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Options {
+    pub shape: Shape,
     /// Share of the map that is dry land, 0 to 1.
     pub land: f64,
     /// Rain that feeds the rivers. 1 is the default, 0 leaves the map almost dry.
@@ -37,6 +56,7 @@ pub struct Options {
 impl Default for Options {
     fn default() -> Self {
         Options {
+            shape: Shape::Continents,
             land: 0.4,
             rivers: 1.0,
             wildlife: 1.0,
@@ -83,7 +103,7 @@ pub fn biome_for(alt: i32, temp: i32, humidity: i32) -> usize {
     if alt < SEA {
         // sea that freezes at the cold ends
         return match alt {
-            _ if temp < 34 && alt > SEA - 26 => biome::ICE,
+            _ if temp < 30 => biome::ICE,
             _ if alt < SEA - 34 => biome::DEEP_OCEAN,
             _ if alt < SEA - 12 => biome::OCEAN,
             _ => biome::SHALLOWS,
@@ -101,7 +121,7 @@ pub fn biome_for(alt: i32, temp: i32, humidity: i32) -> usize {
     if humidity > 205 && alt < SEA + 14 && temp > 105 {
         return biome::SWAMP;
     }
-    if temp > 185 && humidity > 96 && humidity < 138 {
+    if temp > 178 && humidity > 100 && humidity < 112 {
         return biome::OASIS;
     }
     if temp < 58 {
@@ -158,6 +178,112 @@ fn byte(v: f64) -> u8 {
     js::clamp(js::round(v), 0.0, 255.0) as u8
 }
 
+/// Where the lands of a world are, before the noise bites their coasts.
+struct Lands {
+    /// Center, half axes, and the sine and cosine of the lean. All in shares of the height of the map.
+    blobs: Vec<[f64; 6]>,
+    /// How much they weigh next to the noise.
+    weight: f64,
+    /// A sea in the middle.
+    hollow: bool,
+}
+
+impl Lands {
+    fn draw(rng: &mut Rng, op: &Options, ratio: f64) -> Lands {
+        let mut blobs = Vec::new();
+        let mut put = |rng: &mut Rng, x: f64, y: f64, big: f64, long: f64| {
+            let lean = rng.range(0.0, PI);
+            blobs.push([x, y, big * long, big / long, js::sin(lean), js::cos(lean)]);
+        };
+        match op.shape {
+            Shape::Continents => {
+                // Far from one another, each with its own size and lean. Trying a few places for each and keeping the
+                // loneliest spreads them without a grid.
+                let count = 3 + rng.int(4);
+                let mut centers: Vec<(f64, f64)> = Vec::new();
+                for n in 0..count {
+                    let mut best = (0.0, 0.0);
+                    let mut room = -1.0;
+                    for _ in 0..12 {
+                        let (x, y) = (rng.range(0.16, ratio - 0.16), rng.range(0.16, 0.84));
+                        let near = centers.iter().map(|c| js::hypot(c.0 - x, c.1 - y)).fold(9.0, f64::min);
+                        if near > room {
+                            (room, best) = (near, (x, y));
+                        }
+                    }
+                    centers.push(best);
+                    let big = if n == 0 { rng.range(0.40, 0.52) } else { rng.range(0.20, 0.40) };
+                    let long = rng.range(1.0, 1.5);
+                    put(rng, best.0, best.1, big, long);
+                }
+            }
+            Shape::Pangea => {
+                let (x, y) = (ratio * rng.range(0.44, 0.56), rng.range(0.44, 0.56));
+                put(rng, x, y, 0.5, 1.3);
+                for _ in 0..4 {
+                    let (dx, dy) = (rng.range(-0.6, 0.6), rng.range(-0.3, 0.3));
+                    let big = rng.range(0.2, 0.36);
+                    put(rng, x + dx, y + dy, big, 1.2);
+                }
+            }
+            Shape::Archipelago => {
+                for _ in 0..26 {
+                    let (x, y, big, long) = (rng.range(0.1, ratio - 0.1), rng.range(0.1, 0.9), rng.range(0.07, 0.17), rng.range(1.0, 1.6));
+                    put(rng, x, y, big, long);
+                }
+            }
+            Shape::InnerSea => {}
+            Shape::TwoLands => {
+                for side in [0.25, 0.75] {
+                    let (x, y, big, long) = (ratio * (side + rng.range(-0.03, 0.03)), rng.range(0.42, 0.58), rng.range(0.44, 0.52), rng.range(1.0, 1.25));
+                    put(rng, x, y, big, long);
+                }
+            }
+        }
+        let weight = match op.shape {
+            // the more islands are asked for, the less there is of a continent
+            Shape::Continents => 0.62 * (1.0 - op.islands * 0.85),
+            Shape::Archipelago => 0.6,
+            Shape::InnerSea => 0.62,
+            _ => 0.9 - op.islands * 0.4,
+        };
+        Lands { blobs, weight, hollow: op.shape == Shape::InnerSea }
+    }
+
+    /// From -1, open sea, to 1, the heart of a land. In shares of the height of the map.
+    fn at(&self, x: f64, y: f64, ratio: f64) -> f64 {
+        if self.hollow {
+            let d = js::hypot((x - ratio * 0.5) / ratio * 2.0, (y - 0.5) * 2.0);
+            return 0.75 - ((d - 0.66) / 0.40).powi(2).min(2.0);
+        }
+        let mut best = -1f64;
+        for [cx, cy, a, b, sin, cos] in &self.blobs {
+            let (dx, dy) = (x - cx, y - cy);
+            let (u, v) = ((dx * cos + dy * sin) / a, (dy * cos - dx * sin) / b);
+            best = best.max(1.0 - js::hypot(u, v));
+        }
+        best
+    }
+}
+
+/// One value for each tile, worked out by a few threads. `f` only looks at the tile, so the order does not matter.
+fn by_rows<T: Send + Clone + Default>(width: usize, height: usize, f: impl Fn(usize, usize) -> T + Sync) -> Vec<T> {
+    let mut out = vec![T::default(); width * height];
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(1, 8);
+    let band = height.div_ceil(threads);
+    std::thread::scope(|s| {
+        for (n, rows) in out.chunks_mut(band * width).enumerate() {
+            let f = &f;
+            s.spawn(move || {
+                for (k, v) in rows.iter_mut().enumerate() {
+                    *v = f(k % width, n * band + k / width);
+                }
+            });
+        }
+    });
+    out
+}
+
 /// Terrain, climate and biomes. Puts no creatures.
 pub fn generate_terrain(w: &mut World, op: &Options) {
     let g = &mut w.grid;
@@ -168,29 +294,44 @@ pub fn generate_terrain(w: &mut World, op: &Options) {
     let ridge_noise = Noise::new(rng.u32());
     let humidity_noise = Noise::new(rng.u32());
     let temp_noise = Noise::new(rng.u32());
+    let warp_noise = Noise::new(rng.u32());
 
     let (fw, fh) = (width as f64, height as f64);
+    let ratio = fw / fh;
+    let islands = if op.shape == Shape::Archipelago { op.islands.max(0.7) } else { op.islands };
     // an archipelago is noise of higher frequency: many small pieces
-    let scale = (3.2 + op.islands * 5.5) / fw.max(fh);
+    let scale = (3.2 + islands * 5.5) / fw.max(fh);
+    // A planet is not a medium map seen through a magnifying glass: it gets bays and capes of its own size.
+    let extra = js::round((fw / 420.0).log2()).max(0.0) as u32;
+    let lands = Lands::draw(&mut rng, op, ratio);
+    // Each world has its own wind, and the ranges keep the rain on the side it comes from.
+    let angle = rng.f() * PI * 2.0;
+    let (wind_x, wind_y) = (js::cos(angle), js::sin(angle));
+    let equator = rng.range(-0.12, 0.12);
+
+    // how far a tile is from the end of the world, in heights of the map
+    let to_edge = |x: f64, y: f64| x.min(fw - 1.0 - x).min(y.min(fh - 1.0 - y)) / fh;
 
     // ---- 1. raw height
-    let mut raw: Vec<f32> = vec![0.0; g.total];
-    for y in 0..height {
-        for x in 0..width {
+    let raw = by_rows(width, height, |x, y| {
             let (fx, fy) = (x as f64, y as f64);
             let (nx, ny) = (fx * scale, fy * scale);
-            let detail = height_noise.fbm(nx * 2.2, ny * 2.2, 5, 0.5, 2.0);
-            let continent = continent_noise.fbm(nx * 0.6 + 50.0, ny * 0.6 + 50.0, 3, 0.55, 2.0);
-            let mut h = continent * (0.72 - op.islands * 0.34) + detail * (0.42 + op.islands * 0.3);
-            // The borders sink: the map is an island in an ocean, and nobody gets cornered against the wall
-            // of the world. The frame is thinner at the top and bottom, or the cold bands would drown.
-            let bx = fx.min(fw - 1.0 - fx) / (fw * 0.5);
-            let by = fy.min(fh - 1.0 - fy) / (fh * 0.5);
-            let border = 1f64.min((bx / 0.22).min(by / 0.13));
-            h -= (1.0 - border) * (1.0 - border) * 1.35;
-            raw[y * width + x] = h as f32;
-        }
-    }
+            // the coordinates themselves are bent, so coasts curl into gulfs and peninsulas
+            let bend_x = warp_noise.fbm(nx * 0.9 + 11.0, ny * 0.9 + 5.0, 3, 0.5, 2.0);
+            let bend_y = warp_noise.fbm(nx * 0.9 + 90.0, ny * 0.9 + 61.0, 3, 0.5, 2.0);
+            let (mx, my) = (nx + bend_x * 0.55, ny + bend_y * 0.55);
+            let detail = height_noise.fbm(mx * 2.2, my * 2.2, 5 + extra, 0.52, 2.0);
+            let continent = continent_noise.fbm(mx * 0.7 + 50.0, my * 0.7 + 50.0, 3, 0.55, 2.0);
+            let (px, py) = (fx / fh + bend_x * 0.13, fy / fh + bend_y * 0.13);
+            let mut h = lands.at(px, py, ratio).max(-0.55) * lands.weight;
+            h += continent * (0.62 - islands * 0.3) + detail * (0.40 + islands * 0.3);
+            // Only the last strip sinks, and by a line that wanders: the lands end in water without the sea drawing a
+            // rectangle around them.
+            let reach = 0.085 + (bend_x + bend_y) * 0.09;
+            let border = js::clamp(to_edge(fx, fy) / reach.max(0.03), 0.0, 1.0);
+            h -= (1.0 - border) * (1.0 - border) * 1.1;
+            h as f32
+    });
 
     // ---- 2. sea level from the share of land
     let mut samples: Vec<f32> = (0..4096).map(|_| raw[rng.int(g.total)]).collect();
@@ -198,56 +339,86 @@ pub fn generate_terrain(w: &mut World, op: &Options) {
     let threshold = samples[((1.0 - op.land) * 4095.0).floor() as usize] as f64;
 
     // ---- 3. normalize and raise the ranges
-    let (mut highest, mut lowest) = (0.0001, -0.0001);
-    for h in &raw {
-        let d = *h as f64 - threshold;
-        if d > highest {
-            highest = d;
-        }
-        if d < lowest {
-            lowest = d;
-        }
-    }
+    let highest = raw.iter().fold(0.0001f64, |m, h| m.max(*h as f64 - threshold));
+    // The floor of the sea is what most of the deep water has. Measured by the deepest point, one hole of the border
+    // left the whole ocean looking shallow.
+    let lowest = (threshold - samples[(0.16 * 4095.0) as usize] as f64).max(0.05);
     let sea = SEA_LEVEL as f64;
-    for y in 0..height {
-        for x in 0..width {
-            let i = y * width + x;
-            let d = raw[i] as f64 - threshold;
+    let heights = by_rows(width, height, |x, y| {
+            let d = raw[y * width + x] as f64 - threshold;
             let alt = if d >= 0.0 {
+                let (nx, ny) = (x as f64 * scale, y as f64 * scale);
                 let mut t = d / highest;
-                // ridges only where there is land already
-                let ridge = ridge_noise.ridges(x as f64 * scale * 2.6 + 20.0, y as f64 * scale * 2.6 + 20.0, 4);
-                t = t * (0.86 - op.mountains * 0.4) + ridge * t * (0.35 + op.mountains * 1.5);
+                // Ridges only where there is land already, and in chains: a mask leaves wide plains between them.
+                let ridge = ridge_noise.ridges(nx * 2.6 + 20.0, ny * 2.6 + 20.0, 4 + extra.min(2));
+                let chain = ridge_noise.ridges(nx * 0.85 + 140.0, ny * 0.85 + 80.0, 2);
+                let mask = js::clamp((chain - 0.62 + op.mountains * 0.25) / 0.22, 0.0, 1.0);
+                // the coast does not climb at once
+                let inland = js::clamp(t * 5.0, 0.0, 1.0);
+                t = t * (0.62 - op.mountains * 0.2) + ridge * mask * inland * (0.10 + op.mountains * 0.95) * (0.45 + t);
                 t = 1f64.min(t);
-                sea + t * (255.0 - sea)
+                // Small bumps, so the rivers wander instead of running straight down a perfect ramp.
+                let bumps = height_noise.fbm(x as f64 / 11.0, y as f64 / 11.0, 2, 0.5, 2.3);
+                sea + t * (255.0 - sea) + bumps * 5.0 * inland
             } else {
-                let t = d / lowest;
-                sea - 1.0 - t * (sea - 1.0)
+                // Towards the end of the world it gets shallow again: the deepest water is out in the open sea, and not
+                // in a dark frame around the map.
+                let (nx, ny) = (x as f64 * scale, y as f64 * scale);
+                let swell = continent_noise.fbm(nx * 2.4 + 210.0, ny * 2.4 + 170.0, 3 + extra, 0.55, 2.0);
+                let shelf = js::clamp((to_edge(x as f64, y as f64) + swell * 0.24) / 0.2, 0.0, 1.0);
+                let t = 1f64.min(d / -lowest) * (0.2 + 0.8 * shelf) * (0.86 + swell * 0.4);
+                sea - 1.0 - js::clamp(t, 0.0, 1.0) * (sea - 1.0)
             };
-            g.alt[i] = byte(alt);
-        }
-    }
+            byte(alt)
+    });
+    g.alt.copy_from_slice(&heights);
 
     // ---- 4 and 5. distance to water, temperature and humidity
     let water_distance = distance_to(g, |g, i| g.is_water(i));
-    for y in 0..height {
-        let latitude = (y as f64 / (fh - 1.0) - 0.5).abs() * 2.0;
-        for x in 0..width {
+    // The beach is a strip of the same width in every map size. By height alone, the gentle coasts of a planet were
+    // sand for a whole village inland.
+    for i in 0..g.total {
+        if g.is_land(i) {
+            let from_sea = (water_distance[i] - 3) as f64 + (warp_noise.at((i % width) as f64 / 7.0, (i / width) as f64 / 7.0)) * 3.0;
+            g.alt[i] = g.alt[i].max(byte(sea + js::clamp(from_sea * 2.2, 0.0, (BEACH_BAND + 3) as f64)));
+        }
+    }
+    // the breath of the sea reaches farther in a bigger world
+    let sea_breath = 26.0 * (fw / 384.0).max(1.0).sqrt();
+    let climate = by_rows(width, height, |x, y| {
             let i = y * width + x;
             let (nx, ny) = (x as f64 * scale, y as f64 * scale);
+            // the bands of climate wander too, and the equator is not always in the middle
+            let bend = temp_noise.fbm(nx * 0.8 + 300.0, ny * 0.8 + 300.0, 4 + extra, 0.5, 2.0);
+            let latitude = js::clamp(((y as f64 / (fh - 1.0) - 0.5) * 2.0 + equator).abs() + bend * 0.42, 0.0, 1.15);
             let mut t = 1.0 - latitude;
-            t = t * 0.86 + (temp_noise.fbm(nx * 1.4 + 300.0, ny * 1.4 + 300.0, 3, 0.5, 2.0) * 0.5 + 0.5) * 0.14;
+            t = t * 0.86 + (temp_noise.fbm(nx * 2.2 + 30.0, ny * 2.2 + 30.0, 3, 0.5, 2.0) * 0.5 + 0.5) * 0.14;
             let above = 0f64.max(g.alt[i] as f64 - sea) / (255.0 - sea);
             t -= above * above * 0.5;
             t += op.climate * 0.3;
-            g.temp[i] = byte(t * 255.0);
+            // the sea does not freeze along a line: it breaks into floes
+            if above == 0.0 {
+                t += temp_noise.fbm(x as f64 / 13.0, y as f64 / 9.0, 3, 0.55, 2.2) * 0.14;
+            }
 
-            let mut u = humidity_noise.fbm(nx * 1.7 + 700.0, ny * 1.7 + 700.0, 4, 0.5, 2.0) * 0.5 + 0.5;
-            u = u * 0.72 + 0f64.max(1.0 - water_distance[i] as f64 / 26.0) * 0.34;
+            let mut u = 0.47 + humidity_noise.fbm(nx * 1.9 + 700.0, ny * 1.9 + 700.0, 4 + extra, 0.55, 2.0) * 0.72;
+            u += 0f64.max(1.0 - water_distance[i] as f64 / sea_breath) * 0.17;
             u -= above * 0.18;
+            // a range between here and where the wind comes from holds the rain
+            if above > 0.0 {
+                let mut wall = 0f64;
+                for far in [5.0, 10.0, 17.0, 26.0] {
+                    let (sx, sy) = (x as f64 - wind_x * far, y as f64 - wind_y * far);
+                    let k = g.clamp_y(sy as i32) as usize * width + g.clamp_x(sx as i32) as usize;
+                    wall = wall.max((g.alt[k] as f64 - sea) / (255.0 - sea) - above - far * 0.004);
+                }
+                u -= js::clamp(wall, 0.0, 0.5) * 0.55;
+            }
             u += (op.humidity - 0.5) * 0.42;
-            g.humidity[i] = byte(u * 255.0);
-        }
+            (byte(t * 255.0), byte(u * 255.0))
+    });
+    for (i, (temp, humidity)) in climate.into_iter().enumerate() {
+        (g.temp[i], g.humidity[i]) = (temp, humidity);
     }
 
     // ---- 6 and 7. biomes and rivers
@@ -255,6 +426,12 @@ pub fn generate_terrain(w: &mut World, op: &Options) {
         g.biome[i] = biome_for(g.alt[i] as i32, g.temp[i] as i32, g.humidity[i] as i32) as u8;
     }
     rivers::carve(g, &mut rng, op.rivers);
+    // the banks were wet by the rivers, and grow what a wet ground grows
+    for i in 0..g.total {
+        if g.is_land(i) {
+            g.biome[i] = biome_for(g.alt[i] as i32, g.temp[i] as i32, g.humidity[i] as i32) as u8;
+        }
+    }
 
     // ---- 8. vegetation and variation
     for i in 0..g.total {
@@ -269,18 +446,18 @@ pub fn generate_terrain(w: &mut World, op: &Options) {
         g.resource_amount[i] = 0;
     }
 
-    // ---- 9. wind and volcanoes, after the clearing above, or they would be erased by it
-    // each world has its own wind: with a fixed one the clouds always came in by the same side
-    let angle = rng.f() * PI * 2.0;
-    w.wind_x = js::cos(angle) * bal::WIND_SPEED;
-    w.wind_y = js::sin(angle) * bal::WIND_SPEED;
+    // ---- 9. volcanoes, after the clearing above, or they would be erased by it
+    w.wind_x = wind_x * bal::WIND_SPEED;
+    w.wind_y = wind_y * bal::WIND_SPEED;
     w.clouds.clear();
     w.bombs.clear();
-    w.volcanoes = open_volcanoes(g, &mut rng, js::round(1.0 + op.mountains * 3.0) as usize);
+    let g_size = g.total as f64;
+    w.volcanoes = open_volcanoes(g, &mut rng, js::round((1.0 + op.mountains * 3.0) * (g_size / 83000.0).max(1.0).sqrt()) as usize);
 
     // ---- 10. resources
     spread_resources(g, &mut rng, op.richness);
     g.mark_all_dirty();
+    fill_sky(w);
 }
 
 /// The volcano is one object, like a tree: a tile of ground and a tall drawing, with a short ring of
@@ -292,26 +469,31 @@ fn open_volcanoes(g: &mut Grid, rng: &mut Rng, count: usize) -> Vec<usize> {
         let found = (0..600).map(|_| rng.int(g.total)).find(|i| g.alt[*i] > MOUNTAIN_LEVEL && g.alt[*i] < 214);
         let Some(center) = found else { continue };
         centers.push(center);
-        let (cx, cy) = g.xy(center);
         let radius = rng.int_range(1, 2);
-        for y in cy - radius..=cy + radius {
-            for x in cx - radius..=cx + radius {
-                if !g.inside(x, y) || js::hypot((x - cx) as f64, (y - cy) as f64) > radius as f64 {
-                    continue;
-                }
-                let i = g.idx(x, y);
-                g.alt[i] = g.alt[i].max(MOUNTAIN_LEVEL + 4);
-                g.biome[i] = biome::VOLCANO as u8;
-                g.vegetation[i] = 0;
-                g.resource[i] = 0;
-                g.building[i] = 0;
-                g.occupancy[i] = -1;
-            }
-        }
-        g.building[center] = building::VOLCANO as u8 + 1;
-        g.occupy(center, 1, 1);
+        raise_volcano(g, center, radius);
     }
     centers
+}
+
+pub fn raise_volcano(g: &mut Grid, center: usize, radius: i32) {
+    let (cx, cy) = g.xy(center);
+    for y in cy - radius..=cy + radius {
+        for x in cx - radius..=cx + radius {
+            if !g.inside(x, y) || js::hypot((x - cx) as f64, (y - cy) as f64) > radius as f64 {
+                continue;
+            }
+            let i = g.idx(x, y);
+            g.alt[i] = g.alt[i].max(MOUNTAIN_LEVEL + 4);
+            g.biome[i] = biome::VOLCANO as u8;
+            g.vegetation[i] = 0;
+            g.resource[i] = 0;
+            g.building[i] = 0;
+            g.occupancy[i] = -1;
+            g.mark_dirty_at(i);
+        }
+    }
+    g.building[center] = building::VOLCANO as u8 + 1;
+    g.occupy(center, 1, 1);
 }
 
 /// Trees, bushes, stone and ore. One pass over the map: the resources that accept a biome dispute each tile.
@@ -405,7 +587,7 @@ pub fn distance_to(g: &Grid, source: impl Fn(&Grid, usize) -> bool) -> Vec<i32> 
 /// Spreads animals and, if asked, founds the first realms.
 pub fn populate(w: &mut World, op: &Options) {
     w.set_fauna_caps(op.wildlife);
-    let target = (w.creatures.capacity as f64 * 0.12).min((w.grid.total as f64 / 950.0) * op.wildlife * 10.0);
+    let target = (w.creatures.capacity as f64 * 0.12).min((w.grid.total as f64 / 720.0) * op.wildlife * 10.0);
     let mut weight = 0.0;
     for s in WILD_SPECIES {
         weight += SPECIES[s].frequency;

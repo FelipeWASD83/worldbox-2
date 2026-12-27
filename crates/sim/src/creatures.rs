@@ -27,6 +27,7 @@ pub const PROFESSION_MASK: u8 = 7 << PROFESSION_SHIFT;
 
 macro_rules! creatures {
     ($($(#[$doc:meta])* $name:ident: $ty:ty = $init:expr;)*) => {
+        #[derive(Clone)]
         pub struct Creatures {
             pub capacity: usize,
             $($(#[$doc])* pub $name: Vec<$ty>,)*

@@ -3,6 +3,7 @@
 mod args;
 mod balance;
 mod diag;
+mod map;
 mod pulse;
 mod run;
 
@@ -15,7 +16,9 @@ const HELP: &str = "lab <command> [--name value] [--flag]
   balance  the share of each people over many seeds
            --size medio --ticks 30000 --seeds 8 --prefix eq --threads 4
   pulse    is the game alive: who starves and why, trade, forges, levels, wars that end in something
-           --size medio --ticks 20000 --seeds 8 --prefix eq --threads 4";
+           --size medio --ticks 20000 --seeds 8 --prefix eq --threads 4
+  map      draws a new world in a picture, one pixel for each tile, and says what it is made of
+           --size medio --seed teste --write map.ppm --options '{\"shape\":1}'";
 
 fn main() {
     let args = args::Args::from_env();
@@ -23,6 +26,7 @@ fn main() {
         "run" => run::run(&args),
         "diag" => diag::run(&args),
         "pulse" => pulse::run(&args),
+        "map" => map::run(&args),
         "balance" => balance::run(&args),
         _ => {
             eprintln!("{HELP}");

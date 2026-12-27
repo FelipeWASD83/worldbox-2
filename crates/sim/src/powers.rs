@@ -4,6 +4,7 @@
 //! a planting for each resource, a work for each building, a gift for each trait and a lesson for each
 //! technology. A new biome brings its own brush without a line here.
 
+use crate::balance as bal;
 use crate::creatures::{MARK_SICK, MARK_SOLDIER, MARK_TAMED, state};
 use crate::data::*;
 use crate::events::{Cause, Event, Motive, Origin};
@@ -11,6 +12,7 @@ use crate::generation::biome_for;
 use crate::grid::{MOUNTAIN_LEVEL, SEA_LEVEL};
 use crate::js;
 use crate::systems::culture::try_rebel;
+use crate::systems::disasters;
 use crate::systems::ecology::ignite;
 use crate::systems::genetics;
 use crate::systems::knowledge::{best_material, learn, next_discovery};
@@ -47,12 +49,26 @@ pub struct Power {
 
 /// Where and with what a power is being used.
 #[derive(Clone, Copy)]
-struct Shot {
-    x: f64,
-    y: f64,
-    radius: f64,
-    species: usize,
+pub(crate) struct Shot {
+    pub x: f64,
+    pub y: f64,
+    pub radius: f64,
+    pub species: usize,
+    pub tip: Tip,
 }
+
+/// The shape of what the brush touches.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum Tip {
+    #[default]
+    Round,
+    Square,
+    /// One tile here and another there.
+    Loose,
+}
+
+/// How much of the ground a loose brush touches each time.
+const LOOSE: f64 = 0.16;
 
 #[derive(Clone, Copy)]
 enum Effect {
@@ -62,6 +78,19 @@ enum Effect {
     Raise(usize),
     Gift(usize),
     Teach(usize),
+}
+
+impl Shot {
+    pub fn at(x: f64, y: f64, radius: f64) -> Self {
+        Shot { x, y, radius, species: 0, tip: Tip::Round }
+    }
+}
+
+impl Tip {
+    /// From the middle, in the measure that gives the shape its edge.
+    fn distance(self, dx: f64, dy: f64) -> f64 {
+        if self == Tip::Square { dx.abs().max(dy.abs()) } else { (dx * dx + dy * dy).sqrt() }
+    }
 }
 
 /// In button order.
@@ -74,13 +103,17 @@ pub fn by_id(id: &str) -> Option<usize> {
 /// Applies a power at a point, in tiles with fraction. `species` is the being the player chose, read only by
 /// `criar` and `aldeia`.
 pub fn use_power(w: &mut World, power: usize, x: f64, y: f64, radius: f64, species: usize) {
-    apply(w, power, x, y, radius, species);
+    use_tool(w, power, x, y, radius, species, Tip::Round);
+}
+
+/// The same with another shape of brush.
+pub fn use_tool(w: &mut World, power: usize, x: f64, y: f64, radius: f64, species: usize, tip: Tip) {
+    apply(w, power, Shot { x, y, radius, species, tip });
     w.emit(Event::PowerUsed { power, x, y });
 }
 
 /// The same without announcing it.
-pub(crate) fn apply(w: &mut World, power: usize, x: f64, y: f64, radius: f64, species: usize) {
-    let s = Shot { x, y, radius, species };
+pub(crate) fn apply(w: &mut World, power: usize, s: Shot) {
     match POWERS[power].effect {
         Effect::Hand(f) => f(w, s),
         Effect::Paint { biome, lowest, highest } => paint_biome(w, s, biome, lowest, highest),
@@ -125,18 +158,20 @@ fn registry() -> Vec<Power> {
         hand("mutar", "🜛", LIFE, 5.0, false, mutate),
         hand("domesticar", "☘", LIFE, 5.0, false, tame),
         hand("converter", "☉", LIFE, 5.0, false, convert),
-        hand("raio", "⚡", DESTRUCTION, 2.0, false, lightning),
+        hand("raio", "⚡", DESTRUCTION, 2.0, false, |w, s| {
+            lightning(w, s);
+        }),
         hand("fogo", "🔥", DESTRUCTION, 2.0, true, burn),
-        hand("meteoro", "☄", DESTRUCTION, 9.0, false, meteor),
+        hand("meteoro", "☄", DESTRUCTION, 9.0, false, |w, s| send(w, s, disasters::METEOR)),
         hand("bomba", "☠", DESTRUCTION, 8.0, true, |w, s| {
             each_creature(w, s, |w, i, _| w.kill(i, Cause::Player, None))
         }),
         hand("praga", "☣", DESTRUCTION, 4.0, false, |w, s| {
             each_creature(w, s, |w, i, _| w.creatures.marks[i] |= MARK_SICK)
         }),
-        hand("terremoto", "≋", DESTRUCTION, 14.0, false, earthquake),
-        hand("tsunami", "〰", DESTRUCTION, 16.0, false, tsunami),
-        hand("tornado", "↻", DESTRUCTION, 7.0, false, tornado),
+        hand("terremoto", "≋", DESTRUCTION, 14.0, false, |w, s| send(w, s, disasters::QUAKE)),
+        hand("tsunami", "〰", DESTRUCTION, 16.0, false, |w, s| send(w, s, disasters::TSUNAMI)),
+        hand("tornado", "↻", DESTRUCTION, 7.0, false, |w, s| send(w, s, disasters::TORNADO)),
         hand("iluminar", "☀", REALM, 12.0, false, enlighten),
         hand("revoltar", "⚔", REALM, 10.0, false, incite),
         hand("revelar", "👁", REALM, 12.0, false, reveal),
@@ -202,15 +237,15 @@ fn registry() -> Vec<Power> {
         }),
         hand("espantar", "⤢", LIFE, 10.0, false, scare),
         hand("demolir", "⌧", BUILD, 5.0, true, |w, s| {
-            each_tile(w, s, |w, t| demolish(w, t.i, false))
+            each_tile(w, s, |w, t| _ = demolish(w, t.i, false))
         }),
         hand("arruinar", "⚱", BUILD, 5.0, true, |w, s| {
-            each_tile(w, s, |w, t| demolish(w, t.i, true))
+            each_tile(w, s, |w, t| _ = demolish(w, t.i, true))
         }),
         hand("chuva_de_meteoros", "⁂", DESTRUCTION, 22.0, false, meteor_shower),
-        hand("abismo", "⧗", DESTRUCTION, 7.0, false, chasm),
-        hand("era_do_gelo", "❆", DESTRUCTION, 20.0, false, ice_age),
-        hand("desertificar", "⌛", DESTRUCTION, 16.0, false, desertify),
+        hand("abismo", "⧗", DESTRUCTION, 7.0, false, |w, s| send(w, s, disasters::CHASM)),
+        hand("era_do_gelo", "❆", DESTRUCTION, 20.0, false, |w, s| send(w, s, disasters::ICE_AGE)),
+        hand("desertificar", "⌛", DESTRUCTION, 16.0, false, |w, s| send(w, s, disasters::DROUGHT)),
         hand("queimada", "♨", DESTRUCTION, 14.0, false, burn),
         hand("pestilencia", "☣", DESTRUCTION, 14.0, false, |w, s| {
             each_creature(w, s, |w, i, _| {
@@ -285,6 +320,15 @@ fn registry() -> Vec<Power> {
             each_pair(w, s, |w, a, b| w.declare_war(a, b, Motive::WillOfAGod))
         }),
         hand("povoar_vila", "⚏", REALM, 8.0, false, settle_village),
+        hand("bomba_atomica", "☢", DESTRUCTION, 22.0, false, |w, s| send(w, s, disasters::NUKE)),
+        hand("buraco_negro", "●", DESTRUCTION, 12.0, false, |w, s| send(w, s, disasters::BLACK_HOLE)),
+        hand("raio_orbital", "⌖", DESTRUCTION, 6.0, false, |w, s| send(w, s, disasters::RAY)),
+        hand("vulcao_novo", "⛰", DESTRUCTION, 9.0, false, |w, s| send(w, s, disasters::NEW_VOLCANO)),
+        hand("chuva_acida", "☔", DESTRUCTION, 14.0, false, |w, s| send(w, s, disasters::ACID)),
+        hand("granizo", "❄", DESTRUCTION, 14.0, false, |w, s| send(w, s, disasters::HAIL)),
+        hand("tempestade", "⛈", DESTRUCTION, 16.0, false, |w, s| send(w, s, disasters::STORM)),
+        hand("gafanhotos", "⁂", DESTRUCTION, 7.0, false, |w, s| send(w, s, disasters::LOCUSTS)),
+        hand("horda", "☠", DESTRUCTION, 6.0, false, horde),
         hand("esquecer", "⊗", KNOWLEDGE, 12.0, false, forget),
         hand("sabedoria", "❃", KNOWLEDGE, 12.0, false, |w, s| {
             each_realm(w, s, |r| r.knowledge += 120.0)
@@ -371,15 +415,15 @@ fn altitude_band(def: &Biome) -> (u8, u8) {
 
 // -------------------------------------------------------------------------- who and what is in the circle
 
-struct Tile {
-    i: usize,
-    x: i32,
-    y: i32,
+pub(crate) struct Tile {
+    pub i: usize,
+    pub x: i32,
+    pub y: i32,
     /// 1 in the center, 0 at the edge.
-    force: f64,
+    pub force: f64,
 }
 
-fn each_tile(w: &mut World, s: Shot, mut f: impl FnMut(&mut World, Tile)) {
+pub(crate) fn each_tile(w: &mut World, s: Shot, mut f: impl FnMut(&mut World, Tile)) {
     let r = s.radius.max(0.0);
     let x0 = 0f64.max((s.x - r).floor()) as i32;
     let x1 = ((w.grid.width - 1) as f64).min((s.x + r).ceil()) as i32;
@@ -388,11 +432,11 @@ fn each_tile(w: &mut World, s: Shot, mut f: impl FnMut(&mut World, Tile)) {
     for y in y0..=y1 {
         for x in x0..=x1 {
             let (dx, dy) = (x as f64 - s.x, y as f64 - s.y);
-            let d2 = dx * dx + dy * dy;
-            if d2 > r * r {
+            let far = s.tip.distance(dx, dy);
+            if far > r || (s.tip == Tip::Loose && !w.rng.chance(LOOSE)) {
                 continue;
             }
-            let force = if r == 0.0 { 1.0 } else { 1.0 - d2.sqrt() / r };
+            let force = if r == 0.0 { 1.0 } else { 1.0 - far / r };
             let i = w.grid.idx(x, y);
             f(w, Tile { i, x, y, force });
         }
@@ -401,15 +445,15 @@ fn each_tile(w: &mut World, s: Shot, mut f: impl FnMut(&mut World, Tile)) {
 
 /// Everyone alive in the circle, with the force there. Sweeps the whole pool on purpose: whoever is indoors
 /// leaves the spatial index, and a bolt does not respect roofs.
-fn each_creature(w: &mut World, s: Shot, mut f: impl FnMut(&mut World, usize, f64)) {
+pub(crate) fn each_creature(w: &mut World, s: Shot, mut f: impl FnMut(&mut World, usize, f64)) {
     for i in 0..w.creatures.limit() {
         if w.creatures.alive[i] == 0 {
             continue;
         }
         let (dx, dy) = (w.creatures.x[i] as f64 - s.x, w.creatures.y[i] as f64 - s.y);
-        let d2 = dx * dx + dy * dy;
-        if d2 <= s.radius * s.radius {
-            f(w, i, if s.radius == 0.0 { 1.0 } else { 1.0 - d2.sqrt() / s.radius });
+        let far = s.tip.distance(dx, dy);
+        if far <= s.radius {
+            f(w, i, if s.radius == 0.0 { 1.0 } else { 1.0 - far / s.radius });
         }
     }
 }
@@ -459,7 +503,7 @@ fn each_village(w: &mut World, s: Shot, mut f: impl FnMut(&mut crate::world::Vil
 
 // -------------------------------------------------------------------------- small pieces
 
-fn redo_biome(w: &mut World, i: usize) {
+pub(crate) fn redo_biome(w: &mut World, i: usize) {
     let g = &mut w.grid;
     g.biome[i] = biome_for(g.alt[i] as i32, g.temp[i] as i32, g.humidity[i] as i32) as u8;
     g.mark_dirty_at(i);
@@ -472,15 +516,17 @@ fn paint(w: &mut World, i: usize, biome: usize, lowest: u8, highest: u8) {
     g.mark_dirty_at(i);
 }
 
-fn quench(w: &mut World, i: usize) {
+pub(crate) fn quench(w: &mut World, i: usize) {
     w.grid.fire[i] = 0;
     w.flames.remove(i);
 }
 
-fn demolish(w: &mut World, i: usize, leave_ruin: bool) {
-    if let Some(anchor) = building_anchor(&w.grid, i) {
-        knock_down(&mut w.grid, anchor, leave_ruin);
-    }
+/// Brings down what stands on the tile. Says whether there was a work there.
+pub(crate) fn demolish(w: &mut World, i: usize, leave_ruin: bool) -> bool {
+    let Some(anchor) = building_anchor(&w.grid, i) else { return false };
+    let kind = w.grid.building[anchor] as usize - 1;
+    knock_down(&mut w.grid, anchor, leave_ruin);
+    BD_NATURAL[kind] == 0 && kind != building::RUIN
 }
 
 fn hurt(w: &mut World, i: usize, much: f64, cause: Cause) {
@@ -657,11 +703,9 @@ fn unpave(w: &mut World, s: Shot) {
 /// A cloud put by the hand of the player is born at full strength: whoever asks for rain wants it now. The
 /// rest is equal to the others, so it behaves as weather.
 fn call_cloud(w: &mut World, s: Shot, kind: u8) {
-    let speed = 0.001f64.max(js::hypot(w.wind_x, w.wind_y));
-    let crossing = js::hypot(w.grid.width as f64, w.grid.height as f64) + 40.0;
-    let life = crossing / speed * w.rng.range(1.05, 1.5);
+    let life = w.rng.range(bal::CLOUD_LIFE[0], bal::CLOUD_LIFE[1]);
     let radius = s.radius.max(4.0);
-    w.clouds.push(Cloud { x: s.x, y: s.y, radius, vx: w.wind_x, vy: w.wind_y, kind, strength: 1.0, age: 0.0, life });
+    w.clouds.push(Cloud { x: s.x, y: s.y, radius, vx: w.wind_x, vy: w.wind_y, kind, strength: 1.0, age: bal::CLOUD_FADE, life });
 }
 
 fn turn_wind(w: &mut World, _: Shot) {
@@ -859,7 +903,7 @@ fn calm(w: &mut World, s: Shot) {
 }
 
 /// Unit vector from the point to a creature. On top of it there is no direction.
-fn away(w: &World, s: Shot, i: usize) -> (f64, f64) {
+pub(crate) fn away(w: &World, s: Shot, i: usize) -> (f64, f64) {
     let (dx, dy) = (w.creatures.x[i] as f64 - s.x, w.creatures.y[i] as f64 - s.y);
     let d = js::hypot(dx, dy);
     let d = if d == 0.0 { 1.0 } else { d };
@@ -883,130 +927,42 @@ fn burn(w: &mut World, s: Shot) {
     each_tile(w, s, |w, t| ignite(w, t.i));
 }
 
-fn lightning(w: &mut World, s: Shot) {
-    each_creature(w, s, |w, i, force| hurt(w, i, 120.0 * force, Cause::Player));
-    burn(w, s);
-}
-
-fn meteor(w: &mut World, s: Shot) {
+/// Kills on the spot, chars the middle and lights the rest. Says how many died.
+pub(crate) fn lightning(w: &mut World, s: Shot) -> i32 {
+    let mut dead = 0;
+    each_creature(w, s, |w, i, force| {
+        hurt(w, i, 160.0 * force, Cause::Player);
+        dead += (w.creatures.alive[i] == 0) as i32;
+    });
     each_tile(w, s, |w, t| {
-        w.grid.alt[t.i] = js::u8_of(0f64.max(w.grid.alt[t.i] as f64 - 45.0 * t.force));
-        w.grid.vegetation[t.i] = 0;
-        if t.force > 0.3 {
-            demolish(w, t.i, false);
-        }
-        redo_biome(w, t.i);
-        if t.force < 0.55 && t.force > 0.15 {
-            ignite(w, t.i);
+        ignite(w, t.i);
+        if t.force > 0.6 && !w.grid.is_water(t.i) {
+            w.grid.vegetation[t.i] = 0;
+            w.grid.mark_dirty_at(t.i);
         }
     });
-    each_creature(w, s, |w, i, force| hurt(w, i, 400.0 * force, Cause::Disaster));
+    dead
 }
 
+/// Puts one of the disasters that last on the world.
+fn send(w: &mut World, s: Shot, kind: u8) {
+    disasters::start(w, kind, s.x, s.y, s.radius, 0.0);
+}
+
+/// One after the other, all over the area.
 fn meteor_shower(w: &mut World, s: Shot) {
-    for _ in 0..7 {
+    for k in 0..12 {
         let angle = w.rng.f() * std::f64::consts::PI * 2.0;
-        let d = w.rng.f() * s.radius;
-        meteor(w, Shot { x: s.x + js::cos(angle) * d, y: s.y + js::sin(angle) * d, radius: 7.0, ..s });
+        let d = w.rng.f().sqrt() * s.radius;
+        let size = w.rng.range(2.5, 6.5);
+        let wait = k as f64 * 5.0 + w.rng.range(0.0, 6.0);
+        disasters::start(w, disasters::METEOR, s.x + js::cos(angle) * d, s.y + js::sin(angle) * d, size, js::round(wait));
     }
 }
 
-fn earthquake(w: &mut World, s: Shot) {
-    each_tile(w, s, |w, t| {
-        if w.rng.chance(t.force * 0.5) {
-            let shift = w.rng.int_range(-22, 12);
-            w.grid.alt[t.i] = (w.grid.alt[t.i] as i32 + shift).clamp(0, 255) as u8;
-            redo_biome(w, t.i);
-        }
-        if w.rng.chance(t.force * 0.7) {
-            demolish(w, t.i, false);
-        }
-    });
-    each_creature(w, s, |w, i, force| {
-        if w.rng.chance(force * 0.35) {
-            hurt(w, i, 60.0, Cause::Disaster);
-        }
-    });
-}
-
-fn tsunami(w: &mut World, s: Shot) {
-    each_tile(w, s, |w, t| {
-        w.grid.alt[t.i] = js::u8_of(0f64.max(w.grid.alt[t.i] as f64 - 60.0 * t.force));
-        quench(w, t.i);
-        if w.grid.alt[t.i] < SEA_LEVEL {
-            w.grid.clear_resource(t.i);
-            w.grid.road[t.i] = 0;
-            demolish(w, t.i, false);
-        }
-        redo_biome(w, t.i);
-    });
-    each_creature(w, s, |w, i, force| {
-        if SP_DOMAIN[w.creatures.species[i] as usize] != 1 && w.rng.chance(force) {
-            w.kill(i, Cause::Drowned, None);
-        }
-    });
-}
-
-fn tornado(w: &mut World, s: Shot) {
-    each_tile(w, s, |w, t| {
-        if w.rng.chance(t.force * 0.8) {
-            w.grid.clear_resource(t.i);
-        }
-        if w.rng.chance(t.force * 0.6) {
-            demolish(w, t.i, false);
-        }
-        let v = &mut w.grid.vegetation[t.i];
-        *v = js::u8_of(0f64.max(*v as f64 - 120.0 * t.force));
-    });
-    each_creature(w, s, |w, i, force| {
-        let (ux, uy) = away(w, s, i);
-        let (right, bottom) = (w.grid.width as f64 - 0.01, w.grid.height as f64 - 0.01);
-        let c = &mut w.creatures;
-        c.x[i] = 0f64.max(right.min(c.x[i] as f64 + ux * 9.0 * force)) as f32;
-        c.y[i] = 0f64.max(bottom.min(c.y[i] as f64 + uy * 9.0 * force)) as f32;
-        hurt(w, i, 45.0 * force, Cause::Disaster);
-    });
-}
-
-fn chasm(w: &mut World, s: Shot) {
-    each_creature(w, s, |w, i, _| w.kill(i, Cause::Disaster, None));
-    each_tile(w, s, |w, t| {
-        let deep = js::round(w.grid.alt[t.i] as f64 - 120.0 * t.force);
-        w.grid.alt[t.i] = js::u8_of(0f64.max(deep));
-        w.grid.clear_resource(t.i);
-        w.grid.road[t.i] = 0;
-        demolish(w, t.i, false);
-        redo_biome(w, t.i);
-    });
-}
-
-fn ice_age(w: &mut World, s: Shot) {
-    each_tile(w, s, |w, t| {
-        w.grid.temp[t.i] = w.grid.temp[t.i].saturating_sub(110);
-        w.grid.vegetation[t.i] = 0;
-        quench(w, t.i);
-        w.grid.clear_resource(t.i);
-        redo_biome(w, t.i);
-    });
-    each_creature(w, s, |w, i, force| {
-        // whoever was indoors escapes
-        if w.creatures.shelter[i] < 0 {
-            hurt(w, i, 70.0 * force, Cause::Disaster);
-        }
-    });
-}
-
-fn desertify(w: &mut World, s: Shot) {
-    each_tile(w, s, |w, t| {
-        if w.grid.is_water(t.i) {
-            return;
-        }
-        w.grid.humidity[t.i] = 12;
-        w.grid.temp[t.i] = w.grid.temp[t.i].saturating_add(40);
-        w.grid.vegetation[t.i] = 0;
-        w.grid.clear_resource(t.i);
-        redo_biome(w, t.i);
-    });
+/// The dead leave the ground, and they are hungry.
+fn horde(w: &mut World, s: Shot) {
+    release(w, s, "zumbi", 14);
 }
 
 // -------------------------------------------------------------------------- realms

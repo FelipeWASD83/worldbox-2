@@ -4,7 +4,8 @@ use std::collections::HashMap;
 
 use crate::art::nature::Dress;
 use crate::art::pen::{Pen, TILE_PX, WORLD_PX};
-use crate::art::{beings, buildings, icons, nature};
+use crate::art::{beings, buildings, icons, nature, small};
+use sim::data::building;
 
 pub const SIDE: u32 = 4096;
 const LEVELS: u32 = 5;
@@ -148,27 +149,37 @@ fn encode(v: f32) -> u8 {
 
 fn draw(pic: Pic) -> (Pen, f32) {
     if let Pic::Young(k, v, d) = pic {
-        return (nature::dressed(k as usize, v as usize, d, 10.0), WORLD_PX);
+        return (nature::dressed(k as usize, v as usize, d, 10.0).seated(), WORLD_PX);
     }
     let pen = match pic {
         Pic::Resource(k, v, d) => nature::dressed(k as usize, v as usize, d, TILE_PX),
         Pic::Young(..) => unreachable!("drawn above"),
-        Pic::Building { kind, material, people, variant } => buildings::building(kind as usize, material as usize, people as usize, variant as usize),
+        Pic::Building { kind, material, people, variant } => {
+            let mut p = buildings::building(kind as usize, material as usize, people as usize, variant as usize);
+            buildings::lamps(&mut p, false);
+            p
+        }
         Pic::Sails => buildings::sails(),
-        Pic::Being(s, f) => beings::being(s as usize, f as usize),
-        Pic::Person { people, face, frame, dress } => beings::someone(people as usize, face as usize, frame as usize, dress as usize),
-        Pic::Clothes { people, face, frame, dress } => beings::clothes(people as usize, face as usize, frame as usize, dress as usize),
-        Pic::Weapon(k, at) => beings::weapon(k as usize, beings::swing(k as usize, at as usize)),
-        Pic::Tool(k, at) => beings::tool(k as usize, beings::SWING[at as usize]),
-        Pic::Worn(k) => beings::worn(k as usize),
+        Pic::Being(s, f) => small::animal(s as usize, f as usize),
+        Pic::Person { people, face, frame, dress } => small::someone(people as usize, face as usize, frame as usize, dress as usize),
+        Pic::Clothes { people, face, frame, dress } => small::clothes(people as usize, face as usize, frame as usize, dress as usize),
+        Pic::Weapon(k, at) => small::weapon(k as usize, at as usize),
+        Pic::Tool(k, at) => small::tool(k as usize, at as usize),
+        Pic::Worn(k) => small::worn(k as usize),
         Pic::Boat(k, f) => beings::boat(k as usize, f as usize),
         Pic::Flame(f) => {
             let mut p = Pen::new(1.1, 1.5);
             buildings::burn(&mut p, 0.0, 0.0, 1.2, f as usize);
+            buildings::lamps(&mut p, true);
             p
         }
         Pic::Badge(k) => icons::badge(k as usize),
         Pic::Ripple(f) => icons::ripple(f as usize),
     };
-    (pen, WORLD_PX)
+    let stands = match pic {
+        Pic::Building { kind, .. } => kind as usize != building::FARM,
+        Pic::Resource(..) | Pic::Being(..) | Pic::Person { .. } => true,
+        _ => false,
+    };
+    (if stands { pen.seated() } else { pen }, WORLD_PX)
 }

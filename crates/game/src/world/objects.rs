@@ -8,15 +8,16 @@ use super::{Instance, Options};
 use crate::art::pen::{Rng, TILE_PX, WORLD_PX};
 use crate::art::beings::{self, dress, frame};
 use crate::art::nature::Dress;
-use crate::art::{buildings, nature};
+use crate::art::{buildings, nature, small};
 use crate::view::{Being, View, mark};
-use sim::data::{BUILDINGS, building as b, resource, species as sp};
+use sim::powers::Tip;
+use sim::data::{BUILDINGS, SP_DOMAIN, SP_MONSTER, building as b, resource, species as sp};
 
 const SPRITE: u32 = 0;
-const CLOUD: u32 = 1;
-const RAIN: u32 = 2;
-const SNOWFALL: u32 = 3;
-const GLOW: u32 = 4;
+pub(super) const CLOUD: u32 = 1;
+pub(super) const RAIN: u32 = 2;
+pub(super) const SNOWFALL: u32 = 3;
+pub(super) const GLOW: u32 = 4;
 const SMOKE: u32 = 5;
 const DOT: u32 = 6;
 const RING: u32 = 7;
@@ -49,19 +50,28 @@ pub enum EffectKind {
     Bless,
     Curse,
     Water,
-    /// A tornado.
-    Whirl,
     /// Earth in the air: a quake, something put up or pulled down.
     Dust,
-    /// The front of a tsunami.
-    Wave,
+    /// The atomic bomb: a flash, a shock and a mushroom of smoke.
+    Mushroom,
+    /// What a black hole gives back when it closes.
+    Release,
+}
+
+/// The mark of the tool on the ground.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Brush {
+    pub at: [f32; 2],
+    pub radius: f32,
+    /// It destroys.
+    pub harm: bool,
+    pub tip: Tip,
 }
 
 /// What the interface adds over the world.
 #[derive(Default, Clone)]
 pub struct Overlay {
-    /// Middle and radius of the brush, and whether it destroys.
-    pub brush: Option<([f32; 2], f32, bool)>,
+    pub brush: Option<Brush>,
     pub being: Option<u32>,
     /// Middle and radius of the chosen village, and its colour.
     pub village: Option<([f32; 2], f32, [u8; 3])>,
@@ -69,6 +79,8 @@ pub struct Overlay {
     pub realm: Option<usize>,
     pub effects: Vec<Effect>,
     pub shake: [f32; 2],
+    /// No flash that fills the screen.
+    pub calm: bool,
 }
 
 #[derive(Default)]
@@ -143,7 +155,10 @@ impl Builder {
                 let hue = w.extra[i][3];
                 let snow = snow_on(w, i, hue);
                 if t.building > 0 {
-                    self.building(atlas, queue, &mut late, &mut under, &row, [x as f32, y as f32], t.building as usize - 1, t.finish, hue, snow, time, s);
+                    // a wall knows by its neighbours which way it runs
+                    let wall = |x: usize, y: usize| w.things.get(y * w.width + x).is_some_and(|t| matches!(t.building as usize, k if k == b::WALL + 1 || k == b::TOWER + 1));
+                    let along = t.building as usize == b::WALL + 1 && x > 0 && y > 0 && (wall(x, y - 1) || wall(x, y + 1)) && !wall(x - 1, y) && !wall(x + 1, y);
+                    self.building(atlas, queue, &mut late, &mut under, &row, [x as f32, y as f32], t.building as usize - 1, t.finish, hue, snow, along, time, s, options.sun[3]);
                 } else if t.resource > 0 && trees {
                     let kind = t.resource as usize - 1;
                     let variant = (hue as usize / 7) % nature::VARIANTS;
@@ -200,12 +215,12 @@ impl Builder {
             let species = c.species as usize;
             if s < BODIES_FROM && species != sp::DRAGON {
                 // From afar an animal is only dust over the map.
-                if (4..20).contains(&species) {
+                if !beings::is_person(species) && SP_MONSTER[species] == 0 {
                     continue;
                 }
                 let [_, r, g, bl] = beings::COLOUR[species].to_be_bytes();
                 // on the little world of the menu the marks shrink with it
-                let d = (if species < 4 || species > 19 { 4.6 } else { 3.6 } + s * 0.5).min(s * 1.5) / s;
+                let d = (if beings::is_person(species) { 4.6 } else { 3.6 } + s * 0.5).min(s * 1.5) / s;
                 self.rows[row(y + 0.5)].push(flat(DOT, x, y, d, d, [r, g, bl, 255]));
                 continue;
             }
@@ -230,7 +245,7 @@ impl Builder {
         let picked = overlay.being.and_then(|id| w.beings.iter().find(|c| c.slot == id));
         if let Some(c) = picked {
             let (x, y) = (c.from[0] + (c.x - c.from[0]) * blend, c.from[1] + (c.y - c.from[1]) * blend);
-            let r = (beings::SIZE[c.species as usize].0 * 0.6).max(13.0 / s);
+            let r = (small::size(c.species as usize).0 * 0.75).max(13.0 / s);
             under.push(ring(x, y + 0.42, r, [255, 203, 46, 255], 0.0));
         }
 
@@ -251,6 +266,19 @@ impl Builder {
             late.push(puff(m.x, m.y - m.z, 1.05, [120, 72, 58], 0.55, 2.0));
             late.push(flat(GLOW, m.x, m.y - m.z, 6.0, 6.0, [255, 110, 30, 255]));
         }
+        let sky = 1.0 - ((s - 9.0) / 16.0).clamp(0.0, 0.86);
+        let mut low: Vec<Instance> = Vec::new();
+        for q in &w.disasters {
+            // it is drawn between the two last steps of the world, like whoever walks
+            let mut q = *q;
+            q.age += blend - 1.0;
+            q.x += q.vx * (blend - 1.0);
+            q.y += q.vy * (blend - 1.0);
+            if seen(q.x, q.y, super::disasters::reach(&q)) {
+                super::disasters::draw(&mut low, &mut late, &q, time, s, sky);
+            }
+        }
+        out.append(&mut low);
         for v in &w.volcanoes {
             if !seen(v[0], v[1], 12.0) {
                 continue;
@@ -265,7 +293,7 @@ impl Builder {
 
         if options.clouds {
             // from near, the clouds open up so they never hide what is below
-            let open = 1.0 - ((s - 9.0) / 16.0).clamp(0.0, 0.86);
+            let open = sky;
             for c in w.clouds.iter().filter(|c| seen(c.x, c.y, c.radius * 1.6 + 6.0)) {
                 let a = (c.strength * 255.0) as u8;
                 if c.kind == 1 {
@@ -282,28 +310,39 @@ impl Builder {
             }
         }
         for e in &overlay.effects {
-            effect(out, e, s);
+            effect(out, e, s, overlay.calm);
         }
-        if let Some((at, radius, harm)) = overlay.brush {
-            out.push(ring(at[0], at[1], radius.max(5.0 / s), if harm { [255, 74, 60, 255] } else { [255, 255, 255, 255] }, 0.0));
+        if let Some(b) = overlay.brush {
+            let r = b.radius.max(5.0 / s);
+            let dashes = match b.tip {
+                Tip::Round => 0.0,
+                Tip::Square => -1.0,
+                Tip::Loose => (r * s / 9.0).clamp(8.0, 60.0),
+            };
+            out.push(ring(b.at[0], b.at[1], r, if b.harm { [255, 74, 60, 255] } else { [255, 255, 255, 255] }, dashes));
         }
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn building(&mut self, atlas: &mut Atlas, queue: &wgpu::Queue, late: &mut Vec<Instance>, under: &mut Vec<Instance>, row: &dyn Fn(f32) -> usize, [x, y]: [f32; 2], kind: usize, finish: u8, hue: u8, snow: u8, time: f32, s: f32) {
+    fn building(&mut self, atlas: &mut Atlas, queue: &wgpu::Queue, late: &mut Vec<Instance>, under: &mut Vec<Instance>, row: &dyn Fn(f32) -> usize, [x, y]: [f32; 2], kind: usize, finish: u8, hue: u8, snow: u8, along: bool, time: f32, s: f32, night: f32) {
         let [w, h] = BUILDINGS[kind].footprint;
         let material = if matches!(kind, b::CAMPFIRE | b::FARM | b::MINE | b::WELL | b::VOLCANO | b::RUIN) { 1 } else { (finish & 7).min(3) };
         let people = finish >> 3;
         let variant = match kind {
             b::HOUSE | b::FARM | b::GRANARY => (hue / 5) % 4,
             b::MINE => hue % 4,
+            b::WALL => along as u8,
             _ => hue % 2,
         };
         let people = if matches!(kind, b::CAMPFIRE | b::FARM | b::MINE | b::VOLCANO | b::RUIN) { 0 } else { people };
         let spot = atlas.get(queue, Pic::Building { kind: kind as u8, material, people, variant });
         let foot = y + h as f32 - 0.02;
         let cx = x + w as f32 / 2.0;
-        let mut q = stand(spot, cx, foot, 1.0, false, [255, 255, 255, 255 - snow], [0.0, 0.0]);
+        let mut q = stand(spot, cx, foot, 1.0, false, [255, 255, 255, 255 - snow], [0.0, 1.0 + hue as f32]);
+        if night > 0.3 && s > 5.0 && matches!(kind, b::HOUSE | b::TAVERN | b::FORGE | b::CASTLE | b::TEMPLE | b::MARKET) {
+            // the light of the windows on the ground in front of the door
+            late.push(flat(GLOW, cx, foot - 0.2, w as f32 + 2.4, 3.0, [255, 150, 60, (night * 105.0) as u8]));
+        }
         if kind == b::FARM {
             // lies on the ground: people walk over it
             q.kind = SPIN;
@@ -358,8 +397,8 @@ impl Builder {
         let on = |bit: u8| c.marks & bit != 0;
         let own = c.slot as f32 * 0.618;
         let beat = pace + own * 7.0;
-        let flies = matches!(species, sp::BIRD | sp::DRAGON);
-        let swims = matches!(species, sp::FISH | sp::SHARK);
+        let flies = SP_DOMAIN[species] == 2;
+        let swims = SP_DOMAIN[species] == 1;
         let swings = on(mark::FIGHTING) || (person && on(mark::WORKING));
         let f = if flies || swims {
             let slow = if species == sp::BIRD { 0.9 } else { 0.42 };
@@ -407,18 +446,18 @@ impl Builder {
                 };
                 let end = match f { frame::WIND => 1, frame::STRIKE => 2, _ => 0 };
                 if c.armour > 0 && !on(mark::LEADER) {
-                    let (cx, top) = beings::chest(species, f);
-                    hang(atlas, Pic::Worn(c.armour - 1), (cx, top - 11));
+                    let (cx, top) = small::chest(species, f);
+                    hang(atlas, Pic::Worn(c.armour - 1), (cx, top - small::HUNG));
                 }
                 if c.shield > 0 && (on_duty || on(mark::FIGHTING)) {
-                    let (hx, up) = beings::off_hand(species, f);
-                    hang(atlas, Pic::Worn(c.shield - 1), (hx, up - 5));
+                    let (hx, up) = small::off_hand(species, f);
+                    hang(atlas, Pic::Worn(c.shield - 1), (hx, up - 3));
                 }
-                let (hx, up) = beings::hand(species, f);
+                let (hx, up) = small::hand(species, f);
                 if c.weapon > 0 && (on_duty || on(mark::FIGHTING)) {
-                    hang(atlas, Pic::Weapon(c.weapon - 1, end), (hx, up - 18));
+                    hang(atlas, Pic::Weapon(c.weapon - 1, end), (hx, up - small::HELD));
                 } else if on(mark::WORKING) && (dress::FARMER..=dress::SMITH).contains(&(c.trade as usize)) {
-                    hang(atlas, Pic::Tool(c.trade, end), (hx, up - 18));
+                    hang(atlas, Pic::Tool(c.trade, end), (hx, up - small::HELD));
                 }
             }
         }
@@ -426,7 +465,7 @@ impl Builder {
         // the coast is drawn round, so it only counts with water on every side
         let wet = |dx: f32, dy: f32| w.base[((y + dy).max(0.0) as usize).min(w.height - 1) * w.width + ((x + dx).max(0.0) as usize).min(w.width - 1)][1] < 5;
         if !flies && !swims && wet(-0.5, 0.0) && wet(0.5, 0.0) && wet(0.0, -0.4) && wet(0.0, 0.6) {
-            let sink = (beings::SIZE[species].1 * 0.27).min(0.6) * SMALL * k;
+            let sink = (small::size(species).1 * 0.27).min(0.5) * k;
             for q in &mut self.rows[at][start..] {
                 let (tall, low) = (q.size[1], (q.pos[1] + sink - foot).clamp(0.0, q.size[1]));
                 q.uv[3] -= (q.uv[3] - q.uv[1]) * low / tall;
@@ -434,10 +473,10 @@ impl Builder {
                 q.pos[1] += sink - low;
             }
             let ring = atlas.get(queue, Pic::Ripple(((time * 1.6 + own) as usize & 1) as u8));
-            self.rows[at].push(stand(ring, x, foot + 0.16, (beings::SIZE[species].0 * 0.9).max(0.7) * k, false, [255, 255, 255, 255], still));
+            self.rows[at].push(stand(ring, x, foot + 0.10, (small::size(species).0 * 0.9).max(0.5) * k, false, [255, 255, 255, 255], still));
         }
         if s > 9.0 {
-            let top = foot - lift - beings::SIZE[species].1 * SMALL * k - 0.2;
+            let top = foot - lift - small::size(species).1 * k - 0.2;
             let sign = [mark::FIGHTING, mark::FLEEING, mark::SICK, mark::SOLDIER].iter().position(|m| on(*m));
             if let Some(k) = sign {
                 let bob = if k < 2 { ((time * 3.0 + own).fract() < 0.5) as i32 as f32 / WORLD_PX } else { 0.0 };
@@ -482,12 +521,12 @@ fn stand(spot: super::atlas::Spot, x: f32, foot: f32, k: f32, flip: bool, colour
     Instance { pos: [x, foot + spot.pad * k], size: spot.size.map(|v| v * k), uv, colour, kind: SPRITE, param }
 }
 
-fn flat(kind: u32, x: f32, y: f32, w: f32, h: f32, colour: [u8; 4]) -> Instance {
+pub(super) fn flat(kind: u32, x: f32, y: f32, w: f32, h: f32, colour: [u8; 4]) -> Instance {
     Instance { pos: [x, y], size: [w, h], uv: [0.0; 4], colour, kind, param: [0.0; 2] }
 }
 
 /// A few whole pixels of one colour, with no line around.
-fn speck(x: f32, y: f32, px: f32, c: [u8; 3]) -> Instance {
+pub(super) fn speck(x: f32, y: f32, px: f32, c: [u8; 3]) -> Instance {
     let [r, g, b] = light(c);
     let mut q = flat(DOT, x, y, px / WORLD_PX, px / WORLD_PX, [r, g, b, 255]);
     q.param = [1.0, 0.0];
@@ -495,7 +534,7 @@ fn speck(x: f32, y: f32, px: f32, c: [u8; 3]) -> Instance {
 }
 
 /// A star of a few pixels that closes as `left` goes to zero.
-fn twinkle(out: &mut Vec<Instance>, x: f32, y: f32, left: f32, c: [u8; 3]) {
+pub(super) fn twinkle(out: &mut Vec<Instance>, x: f32, y: f32, left: f32, c: [u8; 3]) {
     let one = 1.0 / WORLD_PX;
     let (x, y) = ((x * WORLD_PX).floor() * one, (y * WORLD_PX).floor() * one);
     let arm = (left * 4.0).round() as i32;
@@ -506,7 +545,7 @@ fn twinkle(out: &mut Vec<Instance>, x: f32, y: f32, left: f32, c: [u8; 3]) {
     out.push(speck(x, y, 1.0, [255, 255, 255]));
 }
 
-fn puff(x: f32, y: f32, size: f32, c: [u8; 3], a: f32, seed: f32) -> Instance {
+pub(super) fn puff(x: f32, y: f32, size: f32, c: [u8; 3], a: f32, seed: f32) -> Instance {
     // the card takes these numbers as amounts of light, and these colours were chosen by eye
     let [r, g, b] = light(c);
     let mut q = flat(SMOKE, x, y, size, size, [r, g, b, (a * 255.0) as u8]);
@@ -514,14 +553,14 @@ fn puff(x: f32, y: f32, size: f32, c: [u8; 3], a: f32, seed: f32) -> Instance {
     q
 }
 
-fn ring(x: f32, y: f32, radius: f32, colour: [u8; 4], dashes: f32) -> Instance {
+pub(super) fn ring(x: f32, y: f32, radius: f32, colour: [u8; 4], dashes: f32) -> Instance {
     let mut q = flat(RING, x, y, radius * 2.0, radius * 2.0, colour);
     q.param = [radius, dashes.round()];
     q
 }
 
 /// A stretch of lightning with half its thickness in tiles.
-fn bolt(out: &mut Vec<Instance>, from: [f32; 2], to: [f32; 2], half: f32) {
+pub(super) fn bolt(out: &mut Vec<Instance>, from: [f32; 2], to: [f32; 2], half: f32) {
     let mid = [(from[0] + to[0]) * 0.5, (from[1] + to[1]) * 0.5];
     let room = |k: usize| (from[k] - to[k]).abs() + half * 2.0 + 1.0;
     let mut q = flat(BOLT, mid[0], mid[1], room(0), room(1), [120, 176, 255, 255]);
@@ -530,7 +569,7 @@ fn bolt(out: &mut Vec<Instance>, from: [f32; 2], to: [f32; 2], half: f32) {
     out.push(q);
 }
 
-fn effect(out: &mut Vec<Instance>, e: &Effect, s: f32) {
+fn effect(out: &mut Vec<Instance>, e: &Effect, s: f32, calm: bool) {
     let left = (1.0 - e.at).clamp(0.0, 1.0);
     let r = e.radius.max(2.0);
     let mut glow = |size: f32, c: [u8; 3], a: f32| out.push(flat(GLOW, e.x, e.y, size, size, [c[0], c[1], c[2], (a * 255.0) as u8]));
@@ -620,32 +659,6 @@ fn effect(out: &mut Vec<Instance>, e: &Effect, s: f32) {
                 twinkle(out, e.x + a.cos() * d, e.y + a.sin() * d * 0.8 - e.at * rng.range(1.5, 3.0), left, [255, 224, 120]);
             }
         }
-        EffectKind::Whirl => {
-            // it wanders a little, rises quickly and thins out at the end
-            let tall = r.clamp(5.0, 11.0) * (e.at * 6.0).min(1.0);
-            let (turn, thin) = (e.at * 34.0, (left * 3.0).min(1.0));
-            let mid = |up: f32| e.x + (e.at * 7.0).sin() * r * 0.25 + (e.at * 11.0 + up * 3.0).sin() * 0.7 * up;
-            let mut bits = vec![];
-            for k in 0..72 {
-                let up = k as f32 / 72.0;
-                let wide = 0.2 + up.powf(1.5) * tall * 0.27;
-                let (dy, dx) = (turn - up * 9.0 + (k % 3) as f32 * 2.094).sin_cos();
-                let shade = 118.0 + 40.0 * up + 34.0 * dy;
-                let c = [shade + 10.0, shade, shade - 12.0 + 18.0 * up].map(|v| v.clamp(0.0, 255.0) as u8);
-                bits.push((dy, puff(mid(up) + dx * wide, e.y - up * tall + dy * wide * 0.28, 0.75 + up * tall * 0.23, c, 0.55 * thin, k as f32 * 1.9)));
-            }
-            bits.sort_by(|a, b| a.0.total_cmp(&b.0));
-            out.extend(bits.into_iter().map(|b| b.1));
-            for k in 0..16 {
-                // what it tore off goes around it
-                let up = (k as f32 * 0.137 + e.at * 1.4).fract();
-                let (dy, dx) = (turn * 0.7 + k as f32 * 2.399).sin_cos();
-                let wide = 1.0 + up * tall * 0.42;
-                if thin > 0.4 {
-                    out.push(speck(mid(up) + dx * wide, e.y - up * tall * 0.8 + dy * wide * 0.3, 2.0 + (k % 3) as f32, [[104, 74, 48], [92, 150, 52], [150, 116, 72]][k % 3]));
-                }
-            }
-        }
         EffectKind::Dust => {
             let mut rng = Rng::new((e.x * 91.0 + e.y * 17.0) as u32 ^ e.seed | 1);
             let many = (r * 5.0).clamp(9.0, 60.0) as usize;
@@ -664,21 +677,19 @@ fn effect(out: &mut Vec<Instance>, e: &Effect, s: f32) {
                 }
             }
         }
-        EffectKind::Wave => {
-            glow(r * 2.4, [150, 220, 255], left * 0.4);
-            let far = r * (0.15 + 0.95 * e.at);
-            let many = (far * 11.0).clamp(24.0, 220.0) as usize;
-            let mut front: Vec<_> = (0..many).map(|k| (k as f32 / many as f32 * std::f32::consts::TAU).sin_cos()).enumerate().collect();
-            front.sort_by(|a, b| a.1.0.total_cmp(&b.1.0));
-            let swell = (e.at * std::f32::consts::PI).sin();
-            let thin = (left * 2.0).min(1.0) * 0.55;
-            // a wall of water: the deep part, the lit part and the foam that breaks over it
-            for (depth, lift, size, c) in [(0.0, 0.0, 1.9, [38, 128, 180]), (0.15, 0.75, 1.5, [84, 190, 214]), (0.3, 1.25, 0.95, [236, 250, 252])] {
-                for (k, (sin, cos)) in &front {
-                    let wild = (*k as f32 * 0.9).sin() * (*k as f32 * 0.37).cos();
-                    let (x, y) = (e.x + cos * (far + depth), e.y + sin * (far + depth) * 0.8);
-                    out.push(puff(x + wild * 0.2, y - lift * swell + wild * 0.18, size * (1.0 + wild * 0.22), c, thin, *k as f32 * 2.3 + lift));
-                }
+        EffectKind::Mushroom => mushroom(out, e, r, left, calm),
+        EffectKind::Release => {
+            glow(r * 9.0, [170, 130, 255], (left * 3.0 - 1.8).clamp(0.0, 1.0));
+            glow(r * 5.0, [255, 250, 255], (left * 4.0 - 2.8).clamp(0.0, 1.0));
+            let open = 1.0 - left * left * left;
+            for k in 0..3 {
+                out.push(ring(e.x, e.y, (r * 2.4 * open - k as f32 * 0.9).max(0.2), [214 - k * 40, 180 - k * 40, 255, (left * 255.0) as u8], 0.0));
+            }
+            let mut rng = Rng::new((e.x * 53.0 + e.y * 31.0) as u32 | 1);
+            for k in 0..70 {
+                let a = k as f32 * 2.399;
+                let d = r * open * rng.range(0.6, 2.2);
+                twinkle(out, e.x + a.cos() * d, e.y + a.sin() * d * 0.7, left, [[200, 170, 255], [255, 220, 160], [255, 255, 255]][k % 3]);
             }
         }
         EffectKind::Bless | EffectKind::Curse | EffectKind::Water => {
@@ -698,6 +709,57 @@ fn effect(out: &mut Vec<Instance>, e: &Effect, s: f32) {
             }
         }
     }
+}
+
+fn mushroom(out: &mut Vec<Instance>, e: &Effect, r: f32, left: f32, calm: bool) {
+    let glow = |size: f32, c: [u8; 3], a: f32| flat(GLOW, e.x, e.y, size, size, [c[0], c[1], c[2], (a.clamp(0.0, 1.0) * 255.0) as u8]);
+    if !calm {
+        out.push(glow(r * 14.0, [255, 246, 220], 1.4 - e.at * 9.0));
+    }
+    out.push(glow(r * 6.0, [255, 176, 80], left * 1.3 - 0.4));
+    if e.at < 0.3 {
+        for k in 0..3 {
+            out.push(ring(e.x, e.y, (r * e.at * 7.0 - k as f32 * 0.8).max(0.3), [255, 250, 226, ((1.0 - e.at / 0.3) * 255.0) as u8], 0.0));
+        }
+    }
+    let rise = 1.0 - (1.0 - (e.at * 1.5).min(1.0)).powi(3);
+    let tall = r * 1.55 * rise;
+    let cool = |heat: f32| match heat {
+        h if h > 0.8 => [255, 246, 200],
+        h if h > 0.6 => [255, 200, 84],
+        h if h > 0.42 => [244, 122, 44],
+        h if h > 0.26 => [178, 74, 50],
+        h if h > 0.12 => [124, 92, 92],
+        _ => [152, 142, 146],
+    };
+    let thin = (left * 2.6).min(1.0) * 0.62;
+    let mut bits = vec![];
+    let mut rng = Rng::new((e.x * 53.0 + e.y * 31.0) as u32 | 1);
+    // the skirt that runs over the ground
+    for k in 0..56 {
+        let a = k as f32 * 2.399;
+        let d = r * (0.25 + 0.95 * rise) * rng.range(0.75, 1.05);
+        let y = e.y + a.sin() * d * 0.5;
+        bits.push((y, puff(e.x + a.cos() * d, y, r * rng.range(0.16, 0.30) * (0.6 + rise * 0.6), cool(0.62 - e.at * 1.1 + rng.range(-0.1, 0.1)), thin, k as f32 * 2.3)));
+    }
+    // the stem
+    for k in 0..26 {
+        let up = k as f32 / 26.0;
+        let wide = r * (0.24 - 0.12 * (up * std::f32::consts::PI).sin());
+        let a = k as f32 * 2.399 + e.at * 7.0;
+        bits.push((e.y + 0.1 + up * 0.01, puff(e.x + a.cos() * wide * 0.5, e.y - up * tall, r * 0.26 + wide * 0.5, cool(1.05 - e.at * 1.5 - up * 0.1 + rng.range(-0.1, 0.1)), thin, k as f32 * 1.7)));
+    }
+    // the cap, rolling over itself
+    for k in 0..64 {
+        let a = k as f32 * 2.399;
+        let far = ((k as f32 + 0.5) / 64.0).sqrt();
+        let roll = (e.at * 9.0 + k as f32).sin() * 0.06;
+        let d = r * 0.78 * rise * far;
+        let y = e.y - tall + a.sin() * d * 0.42 - r * 0.18 * (1.0 - far) + roll * r;
+        bits.push((e.y + 1.0 + a.sin(), puff(e.x + a.cos() * d, y, r * rng.range(0.24, 0.38) * (0.5 + rise * 0.6), cool(1.15 - e.at * 1.35 - far * 0.35 + rng.range(-0.12, 0.12)), thin, k as f32 * 3.1)));
+    }
+    bits.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out.extend(bits.into_iter().map(|b| b.1));
 }
 
 const _: () = assert!(buildings::SIZE.len() == 22 && nature::SIZE.len() == 15);

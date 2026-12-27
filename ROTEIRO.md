@@ -46,6 +46,11 @@ soldado. As profissões também existem (ver v2.0 abaixo).
 
 ## Feito
 
+### v4.0: som, música, noite e desastres
+Pedido em 27/12/2026, doze coisas de uma vez: refazer os sons, músicas, bichos novos, destruição nova e melhor, reinos e vilas,
+passagem de tempo, chão, ferramentas, geração de mundo, nuvens no mapa inteiro, fim dos cantos escuros e seres menores. Tudo
+no changelog; o porquê das regras, na seção 6 do `docs/simulacao.md`.
+
 ### v3.2: o jogo em si
 Pedido em 26/12/2026: "melhora o jogo em si e não os gráficos". Fome com o celeiro cheio, cerco que conquista
 aldeia, comércio que acontece, desabrigado que acha casa, aliança contra inimigo comum e os seis defeitos antigos.

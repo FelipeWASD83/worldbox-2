@@ -4,6 +4,7 @@
 use crate::creatures::Creatures;
 use crate::js::int;
 
+#[derive(Clone)]
 pub struct SpatialIndex {
     side: f64,
     columns: usize,

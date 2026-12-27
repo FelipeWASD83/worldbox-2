@@ -51,23 +51,25 @@ pub fn dress_of(species: usize, leader: bool, soldier: bool, trade: u8) -> usize
 }
 
 /// Width and height in tiles on the map.
-pub const SIZE: [(f32, f32); 26] = [
+pub const SIZE: [(f32, f32); 38] = [
     PERSON, PERSON, (0.95, 1.1), (1.15, 1.4), (0.75, 0.75), (1.1, 0.95), (1.25, 1.45), (1.2, 0.9), (0.75, 0.95), (1.35, 1.0), (1.25, 0.85),
     (1.6, 1.25), (1.6, 1.05), (1.1, 0.6), (0.85, 0.55), (1.7, 0.95), (0.95, 0.75), (3.6, 2.8), (1.6, 1.1), PERSON,
     PERSON, (0.95, 1.15), (1.05, 1.3), (0.95, 1.2), (1.05, 1.35), (1.05, 1.25),
+    (0.9, 0.95), (1.7, 1.25), (1.75, 1.45), (2.1, 1.55), (1.7, 1.55), (1.8, 1.25), (1.15, 1.05), (2.2, 0.75), (1.1, 0.7), (2.4, 1.0), (1.15, 0.75), (1.6, 1.25),
 ];
 const PERSON: (f32, f32) = (0.95, 1.25);
 
 /// Main colour of each species: a dot when the map is far, and the counts of the interface.
-pub const COLOUR: [u32; 26] = [
+pub const COLOUR: [u32; 38] = [
     0x4a8be0, 0x45b568, 0xdb8a3a, 0x7fae4c, 0xe6d9c4, 0xfaf4e8, 0xb8763e, 0x6b4f3c, 0x2b3240, 0x7a828c, 0xe0752e, 0x6a4b38, 0xef9a35, 0x8bac47,
     0x9fd8ea, 0x6d8293, 0x4f8ddb, 0xc93b35, 0x6d4a7c, 0x7da05f, 0x48a0a4, 0x938b8d, 0x659c96, 0x90a051, 0x62b25a, 0xad9c43,
+    0xc8703a, 0xf0e7da, 0xb46e40, 0x929aa6, 0xd6a35e, 0xe8b056, 0x9e6c4a, 0x70904e, 0xa0a84a, 0x5478a4, 0xe6663c, 0xe6ecf2,
 ];
 
 const INK: C = hex(0x1d1626);
 
 pub fn is_person(species: usize) -> bool {
-    species < 4 || species >= sp::ZOMBIE
+    species < 4 || (sp::ZOMBIE..=sp::DWARF_ORC).contains(&species)
 }
 
 pub fn being(kind: usize, frame: usize) -> Pen {
@@ -108,21 +110,21 @@ fn letter(ramp: &Ramp, second: &Ramp, k: u8) -> Option<C> {
 }
 
 /// A canvas in pixels: x from the middle, y up from the ground.
-struct Board {
-    p: Pen,
+pub(super) struct Board {
+    pub(super) p: Pen,
     half: i32,
     tall: i32,
 }
 
 impl Board {
-    fn new(w: i32, h: i32) -> Self {
+    pub(super) fn new(w: i32, h: i32) -> Self {
         Self { p: Pen::new(w as f32 / TILE_PX, h as f32 / TILE_PX), half: w / 2, tall: h }
     }
     /// Rows with their lower left corner at a point.
-    fn put(&mut self, x: i32, up: i32, rows: &[&str], c: &impl Fn(u8) -> Option<C>) {
+    pub(super) fn put(&mut self, x: i32, up: i32, rows: &[&str], c: &impl Fn(u8) -> Option<C>) {
         self.p.stamp(self.half + x, self.tall - up - rows.len() as i32, rows, c);
     }
-    fn dot(&mut self, x: i32, up: i32, c: C) {
+    pub(super) fn dot(&mut self, x: i32, up: i32, c: C) {
         self.p.dot(self.half + x + 1, self.tall - up, c);
     }
 }
@@ -296,9 +298,10 @@ fn animal(species: usize, f: usize) -> Pen {
             );
             b.p
         }
-        sp::BEAR => {
-            let ramp = r([0x2a1a1e, 0x442c28, 0x614134, 0x7f5a43, 0x9d7655, 0xbf9a72]);
-            let pale = r([0x6b4a3a, 0x93694c, 0xb98f69, 0xd9b48b, 0xf0d6b0, 0xffffff]);
+        sp::BEAR | sp::POLAR_BEAR => {
+            let brown = species == sp::BEAR;
+            let ramp = if brown { r([0x2a1a1e, 0x442c28, 0x614134, 0x7f5a43, 0x9d7655, 0xbf9a72]) } else { r([0x66788f, 0x92a4ba, 0xb9c8d6, 0xdce5ec, 0xf1f5f7, 0xffffff]) };
+            let pale = if brown { r([0x6b4a3a, 0x93694c, 0xb98f69, 0xd9b48b, 0xf0d6b0, 0xffffff]) } else { r([0x8496aa, 0xacbccb, 0xcfdae3, 0xeaf0f3, 0xfbfcfc, 0xffffff]) };
             let c = |k| letter(&ramp, &pale, k);
             let mut b = Board::new(34, 25);
             let (dx, dy) = sway(f, 6);
@@ -414,6 +417,430 @@ fn animal(species: usize, f: usize) -> Pen {
             if matches!(f, frame::STAND | frame::BREATHE | frame::REST) {
                 b.put(0, 2, &["o.o", "o.o"], &c);
             }
+            b.p
+        }
+        sp::HEN => {
+            let ramp = r([0x5a2a20, 0x8a4426, 0xb8642e, 0xd98640, 0xeda95e, 0xfcd08e]);
+            let c = |k| letter(&ramp, &ramp, k);
+            let mut b = Board::new(18, 17);
+            let low = if resting { 0 } else { 3 };
+            if !resting {
+                for (x, half) in [(-2, true), (1, false)] {
+                    let (s, lift) = stride(f, half);
+                    b.put(x + s.signum(), lift, &["q..", "q..", "qqq"], &c);
+                }
+            }
+            b.put(
+                -7,
+                low,
+                &[
+                    "2.............",
+                    "332......3....",
+                    "4333....344...",
+                    "44333333444...",
+                    "34444444445...",
+                    ".3433445545...",
+                    ".33443344454..",
+                    "..3344333444..",
+                    "..223344333...",
+                    "....222222....",
+                ],
+                &c,
+            );
+            // it pecks the ground when it stops
+            let (hx, hy) = match f { frame::BREATHE => (3, low + 2), frame::STRIKE => (4, low + 3), _ => (2, low + 6) };
+            b.put(hx, hy, &["..r.r.", ".rrrr.", ".3445.", "344x5.", "3444oo", ".34rr.", ".344r."], &c);
+            b.p
+        }
+        sp::COW => {
+            let pale = r([0x8a7d88, 0xb3a6a4, 0xd6cabf, 0xf0e7da, 0xfcf7ec, 0xffffff]);
+            let dark = r([0x221a22, 0x35292f, 0x4b3a3d, 0x64504e, 0x80685f, 0x9c8475]);
+            let c = |k| letter(&pale, &dark, k);
+            let mut b = Board::new(36, 24);
+            let (dx, dy) = sway(f, 6);
+            legs(&mut b, f, &[(-11, false, false), (-7, true, true), (2, false, true), (6, true, false)], 7, 3, pale.0[3], pale.0[1], dark.0[1]);
+            let tail = match f { 3 | 5 | frame::BREATHE => -1, _ => 0 };
+            b.put(-14 + dx + tail, 7 + dy, &["..3", ".33", ".3.", ".3.", "3..", "BB.", "BB."], &c);
+            b.put(
+                -12 + dx,
+                6 + dy,
+                &[
+                    "..44444444444444....",
+                    ".445CCBB4445554444..",
+                    "44CCCBBBB445CC44444.",
+                    "44CBBBBBB45CBBB4444.",
+                    "444BBBBB455BBBBB444.",
+                    "4444BBB4445BBBBB4444",
+                    "3444444444444BB44444",
+                    "34BB444444444444444.",
+                    ".BBBB44444444444433.",
+                    ".3BB33333333333333..",
+                    "..2222222nn22222....",
+                ],
+                &c,
+            );
+            b.put(
+                4 + dx,
+                9 + dy - nod * 2,
+                &[
+                    ".y....y....",
+                    ".zy..yz....",
+                    "..3344.....",
+                    "BB3444BB...",
+                    ".B344BBBB..",
+                    ".3444BxB4..",
+                    ".344BBB444.",
+                    "..3444nnnn.",
+                    "..3334nknk.",
+                    "...333nnn..",
+                ],
+                &c,
+            );
+            b.p
+        }
+        sp::HORSE => {
+            let ramp = r([0x3f2220, 0x643728, 0x8e4f31, 0xb46e40, 0xd0905a, 0xeab888]);
+            let mane = r([0x1f1620, 0x33232a, 0x4a3336, 0x634744, 0x7d5d54, 0x9a7868]);
+            let c = |k| letter(&ramp, &mane, k);
+            let mut b = Board::new(36, 30);
+            let (dx, dy) = sway(f, 9);
+            legs(&mut b, f, &[(-11, false, false), (-7, true, true), (2, false, true), (5, true, false)], 10, 2, ramp.0[2], ramp.0[1], mane.0[1]);
+            let tail = match f { 3 | 5 => (-17, 8), 2 | 4 => (-16, 8), _ => (-15, 7) };
+            b.put(tail.0 + dx, tail.1 + dy, &["..BBB", ".BCBB", "BCB..", "BBB..", "BB...", "BB...", "B...."], &c);
+            b.put(
+                -12 + dx,
+                9 + dy,
+                &[
+                    "..34444444444443..",
+                    ".3445555544444444.",
+                    "334455555444444444",
+                    "334444444444444444",
+                    "333444444444444443",
+                    ".3344444444444433.",
+                    "..33333444433333..",
+                    "...2222222222.....",
+                ],
+                &c,
+            );
+            b.put(
+                1 + dx,
+                13 + dy - nod * 3,
+                &[
+                    "....B..4.4...",
+                    "...BBB344....",
+                    "..BBCB44444..",
+                    "..BCB444x444.",
+                    ".BBCB44444444",
+                    ".BCB4444444k4",
+                    ".BCB44443.444",
+                    "BBCB44443....",
+                    "BBB44444.....",
+                    "BB344444.....",
+                    ".3444444.....",
+                ],
+                &c,
+            );
+            b.p
+        }
+        sp::ELEPHANT => {
+            let ramp = r([0x3c4250, 0x565e6c, 0x747c8a, 0x929aa6, 0xaeb4bc, 0xccd0d4]);
+            let c = |k| letter(&ramp, &ramp, k);
+            let mut b = Board::new(44, 32);
+            let (dx, dy) = sway(f, 8);
+            legs(&mut b, f, &[(-14, false, false), (-8, true, true), (0, false, true), (5, true, false)], 9, 5, ramp.0[3], ramp.0[1], ramp.0[2]);
+            b.put(-18 + dx, 9 + dy + matches!(f, 3 | 5) as i32, &[".33", ".3.", "33.", "3..", "3..", "1.."], &c);
+            b.put(
+                -16 + dx,
+                8 + dy,
+                &[
+                    "......34444444.........",
+                    "....344555554444.......",
+                    "...344555555544444.....",
+                    "..344455555554444444...",
+                    ".3444455555444444444...",
+                    ".34444444444444444444..",
+                    "344444444444444444444..",
+                    "344444444444444444444..",
+                    "344444444444444444444..",
+                    "334444444444444444444..",
+                    "333444444444444444443..",
+                    ".33344444444444444433..",
+                    "..3333333333333333333..",
+                    "...22222222222222222...",
+                ],
+                &c,
+            );
+            b.put(
+                4 + dx,
+                4 + dy + match f { frame::STRIKE => 3, frame::BREATHE => -1, _ => 0 },
+                &[
+                    "....344444.....",
+                    "..3444555544...",
+                    ".22233324555...",
+                    "2334443324x54..",
+                    "23444433244554.",
+                    "23444433244444.",
+                    "23444333244444.",
+                    ".2344332ww444..",
+                    ".2233322.ww44..",
+                    "..22222...w44..",
+                    "...........43..",
+                    "...........44..",
+                    "...........43..",
+                    "...........44..",
+                    "..........443..",
+                    ".........443...",
+                ],
+                &c,
+            );
+            b.p
+        }
+        sp::CAMEL => {
+            let ramp = r([0x6b4428, 0x946338, 0xb98348, 0xd6a35e, 0xebc07c, 0xfadca4]);
+            let c = |k| letter(&ramp, &ramp, k);
+            let mut b = Board::new(36, 32);
+            let (dx, dy) = sway(f, 9);
+            legs(&mut b, f, &[(-11, false, false), (-7, true, true), (1, false, true), (4, true, false)], 11, 2, ramp.0[3], ramp.0[1], ramp.0[0]);
+            b.put(
+                -13 + dx,
+                10 + dy,
+                &[
+                    ".......344........",
+                    "......34554.......",
+                    ".....3445554......",
+                    "....334455544.....",
+                    "..3344444444444...",
+                    ".334444444444444..",
+                    "33444444444444444.",
+                    "3.444444444444444.",
+                    "3.33444444444443..",
+                    "3..333444433333...",
+                    "2....2222222......",
+                ],
+                &c,
+            );
+            b.put(
+                2 + dx,
+                12 + dy - nod * 2,
+                &[
+                    "......3.3....",
+                    ".....34444...",
+                    ".....344x444.",
+                    ".....3444444k",
+                    ".....344.333.",
+                    ".....344.....",
+                    ".....344.....",
+                    ".2...344.....",
+                    "333.3444.....",
+                    "33444444.....",
+                    ".3444444.....",
+                    "..34444......",
+                ],
+                &c,
+            );
+            b.p
+        }
+        sp::LION => {
+            let ramp = r([0x7a4a22, 0xa86a2c, 0xce8e3c, 0xe8b056, 0xf7cc7c, 0xffe6ac]);
+            let mane = r([0x4a2418, 0x6c3620, 0x904a28, 0xb46232, 0xd07e40, 0xe8a058]);
+            let c = |k| letter(&ramp, &mane, k);
+            let mut b = Board::new(38, 24);
+            let (dx, dy) = sway(f, 5);
+            legs(&mut b, f, &[(-11, false, false), (-7, true, true), (1, false, true), (5, true, false)], 7, 3, ramp.0[3], ramp.0[1], ramp.0[4]);
+            let tail: &[&str] = if matches!(f, 3 | 5 | frame::BREATHE) { &["CC....", "DDC...", ".34...", ".34...", "..34..", "..344.", "...334"] } else { &[".CC...", "CDD...", ".34...", "..34..", "..34..", "...34.", "...334"] };
+            b.put(-17 + dx, 9 + dy, tail, &c);
+            b.put(
+                -13 + dx,
+                6 + dy,
+                &[
+                    "..34444444444444...",
+                    ".3445555544444444..",
+                    "3444555554444444444",
+                    "3444444444444444444",
+                    "3344444444444444444",
+                    ".33444444444444443.",
+                    "..3333333333333333.",
+                ],
+                &c,
+            );
+            b.put(
+                1 + dx,
+                6 + dy - nod,
+                &[
+                    "....CDDDDC....",
+                    "..CDDEEEEDDC..",
+                    ".CDE3DDDD3DDC.",
+                    ".CDDE44444DDC.",
+                    "CDDE4444444DD.",
+                    "CDDD44x44x4DD.",
+                    "CDDD44444444D.",
+                    "CDDD4wwkkww4C.",
+                    ".CDDDwwkwwwDC.",
+                    ".CCDDDwwwwDC..",
+                    "..CCDDDDDDC...",
+                    "....CCCCC.....",
+                ],
+                &c,
+            );
+            b.p
+        }
+        sp::MONKEY => {
+            let ramp = r([0x35211e, 0x54342a, 0x7a4e38, 0x9e6c4a, 0xc08c62, 0xdcae84]);
+            let pale = r([0x9a6a52, 0xbd8a68, 0xdcae84, 0xf0ca9e, 0xfde2bc, 0xffffff]);
+            let c = |k| letter(&ramp, &pale, k);
+            let mut b = Board::new(24, 21);
+            let (dx, dy) = sway(f, 4);
+            legs(&mut b, f, &[(-5, false, false), (-3, true, true), (1, false, true), (3, true, false)], 5, 2, ramp.0[2], ramp.0[1], ramp.0[1]);
+            let tail: &[&str] = if matches!(f, 3 | 5 | frame::BREATHE) { &["33..", "..3.", "...3", "...3", "..3.", "..3.", "..33"] } else { &[".33.", "3..3", "3...", ".3..", ".33.", "..3.", "..33"] };
+            b.put(-10 + dx, 6 + dy, tail, &c);
+            b.put(
+                -7 + dx,
+                4 + dy,
+                &[
+                    "...3344.....",
+                    ".33444443...",
+                    "334444444433",
+                    "333444444433",
+                    ".33334444433",
+                    "...2222233..",
+                ],
+                &c,
+            );
+            b.put(
+                0 + dx,
+                8 + dy - nod,
+                &[
+                    "...344...",
+                    "..34444..",
+                    "D34444444",
+                    "DD4DDDDD4",
+                    ".D4DxDDx4",
+                    "..3DDDDD.",
+                    "...DDkDD.",
+                    "....DDD..",
+                ],
+                &c,
+            );
+            b.p
+        }
+        sp::CROCODILE => {
+            let ramp = r([0x24352a, 0x385232, 0x527040, 0x70904e, 0x94b062, 0xc0d28a]);
+            let pale = r([0x8d8a58, 0xaeac70, 0xccca8c, 0xe2e0aa, 0xf4f0c8, 0xffffff]);
+            let c = |k| letter(&ramp, &pale, k);
+            let mut b = Board::new(44, 16);
+            let (dx, dy) = sway(f, 2);
+            let dy = dy.max(-1);
+            legs(&mut b, f, &[(-9, false, false), (-6, true, true), (4, false, true), (7, true, false)], 3, 3, ramp.0[2], ramp.0[1], ramp.0[1]);
+            let swing = match f { 3 => 1, 5 => -1, _ => 0 };
+            b.put(-21 + dx, 2 + dy + swing, &["2.........", "32........", ".332.2.2.2", "..33333333", "....333333", ".......333"], &c);
+            b.put(
+                -12 + dx,
+                2 + dy,
+                &[
+                    ".2.2.2.2.2.2.2....",
+                    "2343434343434332..",
+                    "344444444444444433",
+                    "344444444444444444",
+                    "333333333333333333",
+                    ".DDDDDDDDDDDDDDDD.",
+                ],
+                &c,
+            );
+            let mouth: &[&str] = if f == frame::STRIKE {
+                &["......344..", "....3444...", "..33344w...", "..3444w....", ".y4x44.....", ".4444rr....", "3444rrr.w..", "33DDDDDDDDD"]
+            } else {
+                &[".343.......", "3yx433.....", "44444433344", "44444444444", "3w3w3w3w3w.", ".DDDDDDDDD."]
+            };
+            b.put(5 + dx, 2 + dy, mouth, &c);
+            b.p
+        }
+        sp::TURTLE => {
+            let shell = r([0x3a3a20, 0x56592a, 0x7a8036, 0xa0a84a, 0xc4c870, 0xe4e4a0]);
+            let skin = r([0x2e4a34, 0x44683f, 0x62894c, 0x86a95e, 0xaac87c, 0xd2e6a8]);
+            let c = |k| letter(&shell, &skin, k);
+            let mut b = Board::new(22, 13);
+            if !resting {
+                for (x, half) in [(-7, false), (2, true)] {
+                    let (s, lift) = stride(f, half);
+                    b.put(x + s.signum(), lift, &["CDD", "CDD", "BCC"], &c);
+                }
+            }
+            let low = if resting { 0 } else { 2 };
+            b.put(-10, low, &["D.", "DD"], &c);
+            let out = match f { frame::STRIKE => 1, frame::REST => -4, _ => 0 };
+            b.put(5 + out, low + 1 - nod, &["..DEE.", "..DxDE", "DDDDDE", "DDDDD."], &c);
+            b.put(
+                -8,
+                low,
+                &[
+                    "....34444.....",
+                    "..344554444...",
+                    ".34255425443..",
+                    ".42444244244..",
+                    "3424442444243.",
+                    "22222222222222",
+                ],
+                &c,
+            );
+            b.p
+        }
+        sp::WHALE => {
+            let ramp = r([0x1c2c4a, 0x2a4268, 0x3c5c88, 0x5478a4, 0x7498bc, 0xa0bcd4]);
+            let pale = r([0x8296ae, 0xa4b6c8, 0xc6d4de, 0xe2eaee, 0xf6faf8, 0xffffff]);
+            let c = |k| letter(&ramp, &pale, k);
+            let mut b = Board::new(50, 28);
+            let wave = match f { 3 => 1, 5 => -1, _ => 0 };
+            b.put(-24, 9 + wave * 2, &["33....33..", "333..333..", ".333333...", "..3333....", "...333....", "...3333...", "....33333.", ".....33333"], &c);
+            b.put(
+                -18,
+                2,
+                &[
+                    "..............3333333333..............",
+                    ".........3334444444444444433..........",
+                    "......3344444555555554444444433.......",
+                    "...33344445555555555544444444444433...",
+                    ".33344444444444444444444444444444444..",
+                    "333444444444444444444444444444x444444.",
+                    "3334444444444444444444444444444444444.",
+                    ".333333444444443333444444DDDDDDDDDDDD.",
+                    "..3333333333333333DDDDDDDCDDCDDCDDCDD.",
+                    ".....333333333DDDDDDDCDDCDDCDDCDDCDD..",
+                    ".........33DDDDDDDDDCDDCDDCDDCDDCDD...",
+                    "..............CCCDDDDDDDDDDDDDDD......",
+                ],
+                &c,
+            );
+            b.put(-1, wave, &["2333", "22333", ".2233", "..223"], &c);
+            // it blows as it comes up
+            if f == 3 || f == frame::BREATHE {
+                b.put(4, 14, &["vw.v.wv", "w.vwv.w", "..vwv..", "...w...", "...w..."], &c);
+            }
+            b.p
+        }
+        sp::CRAB => {
+            let ramp = r([0x5e1c1c, 0x8e2c24, 0xc2442e, 0xe6663c, 0xf8905a, 0xffc08c]);
+            let c = |k| letter(&ramp, &ramp, k);
+            let mut b = Board::new(24, 13);
+            let side = match f { 2 | 3 => 1, _ => 0 };
+            b.put(-8, 0, if side == 1 { &[".22....22.", "2.2...2.2.", "2..2.2..2."] } else { &["..22..22..", ".2.2..2.2.", ".2..22..2."] }, &c);
+            b.put(-1, 0, if side == 1 { &["..22..22.", ".2.2..2.2", "2..2..2.2"] } else { &[".22...22.", "2.2..2.2.", "2.2..2..2"] }, &c);
+            let snap = match f { frame::STRIKE => 2, frame::BREATHE | 4 => 1, _ => 0 };
+            b.put(-10, 3 + snap, &["44.4", "4.44", "4444", ".33.", "..33"], &c);
+            b.put(6, 3 + snap, &["4.44", "44.4", "4444", ".33.", "33.."], &c);
+            b.put(
+                -6,
+                2,
+                &[
+                    "...w....w...",
+                    "...x....x...",
+                    "..34444443..",
+                    ".3455444443.",
+                    "344444444443",
+                    "334444444433",
+                    ".3333333333.",
+                ],
+                &c,
+            );
             b.p
         }
         sp::DRAGON => dragon(f),
@@ -580,19 +1007,19 @@ struct Build {
     half: i32,
 }
 
-struct Look {
+pub(super) struct Look {
     skin: Ramp,
     hair: Ramp,
     cloth: Ramp,
 }
 
-fn is_elf(s: usize) -> bool {
+pub(super) fn is_elf(s: usize) -> bool {
     matches!(s, sp::ELF | 20 | 23 | 24)
 }
-fn is_dwarf(s: usize) -> bool {
+pub(super) fn is_dwarf(s: usize) -> bool {
     matches!(s, sp::DWARF | 21 | 23 | 25)
 }
-fn is_orc(s: usize) -> bool {
+pub(super) fn is_orc(s: usize) -> bool {
     matches!(s, sp::ORC | 22 | 24 | 25)
 }
 
@@ -607,7 +1034,7 @@ fn build(species: usize) -> Build {
     }
 }
 
-fn look(species: usize, face: usize) -> Look {
+pub(super) fn look(species: usize, face: usize) -> Look {
     const SKIN: [Ramp; 3] = [
         Ramp::new([0x6e3a38, 0xa35f4c, 0xcf8d69, 0xecb68c, 0xfbd3ab, 0xffeacb]),
         Ramp::new([0x43242a, 0x693e34, 0x8f5a42, 0xb47a56, 0xd29b72, 0xeabd93]),
@@ -680,51 +1107,54 @@ pub fn clothes(species: usize, face: usize, f: usize, dress: usize) -> Pen {
     assemble(species, face, f, dress, true)
 }
 
+/// The letters a person is drawn with. The clothes alone come in greys, and the rest of that picture is empty.
+pub(super) fn tone(l: &Look, only_cloth: bool, k: u8) -> Option<C> {
+    const GREY: [u32; 6] = [0x5c5c66, 0x84848e, 0xb4b4bc, 0xdcdce0, 0xf6f6f6, 0xffffff];
+    const NOTHING: C = C(0.0, 0.0, 0.0, 0.0);
+    // letters: C c K clothes, S s L skin, H h I hair, T t G belt, P p trousers, B b boots, Y y V straw or gold, M m N metal
+    let cloth = match k { b'c' => Some(1), b'C' => Some(3), b'D' => Some(2), b'K' => Some(4), _ => None };
+    if let Some(t) = cloth {
+        return Some(if only_cloth { hex(GREY[t]) } else { l.cloth.0[t] });
+    }
+    let own = match k {
+        b's' => l.skin.0[2],
+        b'S' => l.skin.0[3],
+        b'L' => l.skin.0[4],
+        b'e' => l.skin.0[1],
+        b'h' => l.hair.0[1],
+        b'H' => l.hair.0[2],
+        b'I' => l.hair.0[4],
+        b'x' => INK,
+        b'W' => hex(0xffffff),
+        b'T' => hex(0x6b432a),
+        b't' => hex(0x4a2e24),
+        b'G' => hex(0xf2c14a),
+        b'P' => hex(0x5b4a4c),
+        b'p' => hex(0x41343c),
+        b'B' => hex(0x6a4632),
+        b'b' => hex(0x452c28),
+        b'V' => hex(0xffe9a0),
+        b'Y' => hex(0xf0c450),
+        b'y' => hex(0xb98230),
+        b'M' => hex(0xb4bcc8),
+        b'm' => hex(0x78818f),
+        b'N' => hex(0xe9eef2),
+        b'A' => hex(0xa9764a),
+        b'a' => hex(0x7d5236),
+        b'r' => hex(0xd23c3c),
+        b'R' => hex(0x96283a),
+        b'u' => hex(0xf4ead2),
+        _ => return None,
+    };
+    Some(if only_cloth { NOTHING } else { own })
+}
+
 fn assemble(species: usize, face: usize, f: usize, dress: usize, only_cloth: bool) -> Pen {
     let l = look(species, face);
     let q = build(species);
     let zombie = species == sp::ZOMBIE;
     let mut b = Board::new(24, 26);
-    const GREY: [u32; 6] = [0x5c5c66, 0x84848e, 0xb4b4bc, 0xdcdce0, 0xf6f6f6, 0xffffff];
-    const NOTHING: C = C(0.0, 0.0, 0.0, 0.0);
-    // letters: C c K clothes, S s L skin, H h I hair, T t G belt, P p trousers, B b boots, Y y V straw or gold, M m N metal
-    let c = |k: u8| -> Option<C> {
-        let cloth = match k { b'c' => Some(1), b'C' => Some(3), b'D' => Some(2), b'K' => Some(4), _ => None };
-        if let Some(t) = cloth {
-            return Some(if only_cloth { hex(GREY[t]) } else { l.cloth.0[t] });
-        }
-        let own = match k {
-            b's' => l.skin.0[2],
-            b'S' => l.skin.0[3],
-            b'L' => l.skin.0[4],
-            b'e' => l.skin.0[1],
-            b'h' => l.hair.0[1],
-            b'H' => l.hair.0[2],
-            b'I' => l.hair.0[4],
-            b'x' => INK,
-            b'W' => hex(0xffffff),
-            b'T' => hex(0x6b432a),
-            b't' => hex(0x4a2e24),
-            b'G' => hex(0xf2c14a),
-            b'P' => hex(0x5b4a4c),
-            b'p' => hex(0x41343c),
-            b'B' => hex(0x6a4632),
-            b'b' => hex(0x452c28),
-            b'V' => hex(0xffe9a0),
-            b'Y' => hex(0xf0c450),
-            b'y' => hex(0xb98230),
-            b'M' => hex(0xb4bcc8),
-            b'm' => hex(0x78818f),
-            b'N' => hex(0xe9eef2),
-            b'A' => hex(0xa9764a),
-            b'a' => hex(0x7d5236),
-            b'r' => hex(0xd23c3c),
-            b'R' => hex(0x96283a),
-            b'u' => hex(0xf4ead2),
-            _ => return None,
-        };
-        Some(if only_cloth { NOTHING } else { own })
-    };
+    let c = |k: u8| tone(&l, only_cloth, k);
     let (up, dx) = (bob(f), ahead(f));
     let hips = q.legs + up;
     let top = hips + q.body;

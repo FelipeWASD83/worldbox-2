@@ -2,7 +2,7 @@
 
 Everything is plain data in `World`, with public fields. `World` is `Send`, there is no global state, and any
 number of worlds can run at once. Numbers are JavaScript's on purpose (see `js.rs`): the same seed gives
-always the same world, on ground that is still the one of version 2 of the game.
+always the same world.
 
 ## Module map
 
@@ -58,6 +58,8 @@ Tiles are `i = y * width + x`. On `w.grid`: `alt`, `biome`, `humidity`, `temp`, 
   tiles (f32), `dir` 0 left 1 right, `state`, `species`, `load` and `load_material`, `weapon`/`shield`/`armor` (0 or
   index + 1), `marks & MARK_SOLDIER`..., `profession(i)`. Positions change once per tick: keep the previous ones to
   interpolate, and drop the pair when `generation[i]` changed.
+- **Disasters**: `w.disasters`, with `kind` (constants of `systems::disasters`), place, radius, `age` and `life`. Each impact is an
+  `Event::Impact` and each end tells its toll.
 - **Others**: `w.clouds` (kind 0 shade, 1 rain, 2 snow), `w.bombs` (`z` is height), `w.boats` (`kind` 0 fishing,
   1 warship), `w.flames.iter()` (tiles on fire), `w.volcanoes`.
 
@@ -72,6 +74,7 @@ may be missing; `w.active_village(id)`, `w.active_realm(id)` and `w.clan(id)` an
 let k = sim::powers::by_id("meteoro").unwrap();
 let p = &sim::powers::POWERS[k];   // id, icon, category, radius, continuous
 sim::powers::use_power(&mut w, k, x, y, radius, species);   // x and y in tiles, with fraction
+sim::powers::use_tool(&mut w, k, x, y, radius, species, Tip::Square);   // the same with another shape of brush
 ```
 
 `POWERS` is in button order; group it by `category` (an index of `CATEGORIES`). The last argument is the species

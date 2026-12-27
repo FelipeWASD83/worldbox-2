@@ -14,6 +14,8 @@ struct Globals {
     quality: f32,
     wind: vec2f,
     shake: vec2f,
+    // the colour of the light, and how dark the night is
+    sun: vec4f,
 };
 @group(0) @binding(0) var<uniform> g: Globals;
 @group(0) @binding(1) var atlas: texture_2d<f32>;
@@ -42,6 +44,7 @@ struct Out {
 
 // pixels of a drawing in a tile, the same as WORLD_PX
 const PX = 20.0;
+const MARK = 0.9608;
 const SPRITE = 0u; const CLOUD = 1u; const RAIN = 2u; const SNOWFALL = 3u; const GLOW = 4u; const SMOKE = 5u; const DOT = 6u; const RING = 7u; const SPIN = 8u; const BOLT = 9u;
 
 fn corner(i: u32) -> vec2f { return vec2f(f32(i & 1u), f32(i >> 1u)); }
@@ -78,6 +81,9 @@ fn sway(param: vec2f, up: f32) -> f32 {
     let a = sin(g.time * 1.35 + param.y) + 0.45 * sin(g.time * 3.1 + param.y * 2.3);
     return round(a * up * up * param.x * 90.0);
 }
+
+// The light of the day, less over what burns.
+fn unless_hot(c: vec3f) -> vec3f { return mix(g.sun.rgb, vec3f(1.0), clamp((c.r - c.b * 1.6) * 2.0 - 0.3, 0.0, 1.0)); }
 
 fn project(p: vec2f) -> vec4f {
     let s = ((p - g.cam - g.shake) * g.scale) / (g.size * 0.5);
@@ -134,13 +140,19 @@ fn fs(o: Out) -> @location(0) vec4f {
             let c = picture(uv);
             if c.a < 0.02 { discard; }
             var rgb = c.rgb * o.colour.rgb;
+            // what has a light of its own is marked by an alpha a little short of whole
+            if abs(c.a - MARK) < 0.006 {
+                // each house lights up at its own time
+                let on = o.param.x != 0.0 || g.sun.w > 0.25 + 0.6 * fract(o.param.y * 0.618);
+                return vec4f(select(rgb * g.sun.rgb, rgb * (1.0 + 1.3 * g.sun.w), on), 1.0);
+            }
             // snow lies on what faces up: the first pixels under each dark line, more of them the more it snowed
             if o.kind == SPRITE && o.colour.a < 0.99 {
                 let deep = (1.0 - o.colour.a) * 6.0;
                 let lum = dot(c.rgb / max(c.a, 0.01), vec3f(0.3, 0.6, 0.1));
                 let at = vec2i(floor(uv * 4096.0));
                 // the line around the picture stays
-                if textureLoad(atlas, at - vec2i(0, 1), 0).a < 0.5 { return vec4f(rgb, c.a); }
+                if textureLoad(atlas, at - vec2i(0, 1), 0).a < 0.5 { return vec4f(rgb * g.sun.rgb, c.a); }
                 var up = 1;
                 for (; up < 7; up++) {
                     let b = textureLoad(atlas, at - vec2i(0, up), 0);
@@ -150,21 +162,21 @@ fn fs(o: Out) -> @location(0) vec4f {
                 rgb = mix(rgb, vec3f(dot(rgb, vec3f(0.3, 0.6, 0.1))) * vec3f(0.86, 1.02, 1.30), 0.35 * (1.0 - o.colour.a));
                 if lie > 0.0 && lum > 0.022 { rgb = select(vec3f(0.90, 0.95, 1.0), vec3f(0.56, 0.69, 0.90), lie < 1.0) * c.a; }
             }
-            return vec4f(rgb, c.a);
+            return vec4f(rgb * g.sun.rgb, c.a);
         }
         case 1u: {
             // a cloud: round heaps in three tones, lit from the upper left
-            let u = w * 0.024 + o.param;
+            let u = q * vec2f(0.17, 0.12) + o.param;
             let a = textureSampleLevel(noise, wrap, u, 1.0).r;
             let b = textureSampleLevel(noise, wrap, u * 2.7 + 0.3 + t * 0.0007, 1.0).r;
-            let d = (1.0 - r * r) * 1.2 + (a - 0.5) * 1.5 + (b - 0.5) * 0.6 - 0.36;
+            let d = (1.0 - r * r) * 1.2 + (a - 0.5) * 1.3 + (b - 0.5) * 0.45 - 0.36;
             if d < 0.0 || r > 1.0 { discard; }
-            let s = textureSampleLevel(noise, wrap, u - vec2f(0.022, 0.026), 1.0).r * 1.5 + textureSampleLevel(noise, wrap, u * 2.7 + 0.3 - vec2f(0.03, 0.036), 1.0).r * 0.6;
+            let s = textureSampleLevel(noise, wrap, u - vec2f(0.014, 0.016), 1.0).r * 1.5 + textureSampleLevel(noise, wrap, u * 2.7 + 0.3 - vec2f(0.02, 0.024), 1.0).r * 0.6;
             let lit = 0.60 + (a * 1.5 + b * 0.6 - s) * 1.6 - (q.x + q.y) * 0.18 + (k - 0.5) * 0.16;
             var c = o.colour.rgb;
             if lit < 0.34 { c *= vec3f(0.56, 0.64, 0.80); } else if lit < 0.62 { c *= vec3f(0.78, 0.84, 0.94); }
             let alpha = o.colour.a * select(0.72, 1.0, d > 0.13);
-            return vec4f(c * alpha, alpha);
+            return vec4f(c * alpha * g.sun.rgb, alpha);
         }
         case 2u: {
             // rain: streaks two pixels wide and six tall, falling a little to the side
@@ -173,7 +185,7 @@ fn fs(o: Out) -> @location(0) vec4f {
             let h = hash(cell);
             let m = fall - cell * vec2f(7.0, 22.0) - floor(h.yz * vec2f(6.0, 14.0));
             if h.x > 0.62 || m.x != 0.0 || m.y < 0.0 || m.y > 6.0 || r > 0.98 - h.y * 0.2 { discard; }
-            return vec4f(o.colour.rgb, 1.0) * o.colour.a;
+            return vec4f(o.colour.rgb * mix(vec3f(1.0), g.sun.rgb, 0.6), 1.0) * o.colour.a;
         }
         case 3u: {
             let fall = floor(vec2f(w.x * PX + sin(t * 0.9 + w.y * 0.5) * 5.0, w.y * PX - t * 26.0));
@@ -181,7 +193,7 @@ fn fs(o: Out) -> @location(0) vec4f {
             let h = hash(cell);
             let m = fall - cell * 9.0 - floor(h.yz * 7.0);
             if h.x > 0.55 || any(m < vec2f(0.0)) || any(m > vec2f(1.0)) || r > 0.96 { discard; }
-            return vec4f(vec3f(1.0), 1.0) * o.colour.a;
+            return vec4f(mix(vec3f(1.0), g.sun.rgb, 0.7), 1.0) * o.colour.a;
         }
         case 4u: {
             // light in rings of one tone each
@@ -202,18 +214,19 @@ fn fs(o: Out) -> @location(0) vec4f {
             let lit = dot(vec3f(q / edge, up), vec3f(-0.42, -0.66, 0.62)) + (lump - 0.5) * 0.9 + (k - 0.5) * 0.10;
             var tone = 1.0;
             if lit < 0.10 { tone = 0.55; } else if lit < 0.50 { tone = 0.78; } else if lit > 0.92 { tone = 1.28; }
-            return vec4f(o.colour.rgb * tone, 1.0);
+            return vec4f(o.colour.rgb * tone * unless_hot(o.colour.rgb), 1.0);
         }
         case 6u: {
             let e = max(abs(o.box.x * 2.0 - 1.0), abs(o.box.y * 2.0 - 1.0));
             let inside = e < 0.62 || o.param.x > 0.5;
-            return vec4f(select(o.colour.rgb * 0.18, o.colour.rgb, inside), 1.0);
+            return vec4f(select(o.colour.rgb * 0.18, o.colour.rgb, inside) * unless_hot(o.colour.rgb), 1.0);
         }
         case 7u: {
             // a ring two squares thick; param is the radius in tiles and the number of dashes
             let size = abs(o.param.x);
             let step_ = max(1.0 / g.grid, 1.0 / g.scale);
-            let radius = r * size;
+            // the number of dashes below zero makes it a square
+            let radius = select(r, max(abs(q.x), abs(q.y)), o.param.y < 0.0) * size;
             let from_edge = size - radius;
             if from_edge < 0.0 || from_edge > step_ * 3.0 { discard; }
             if o.param.y > 0.0 && fract((atan2(q.y, q.x) / 6.2831853 + 0.5) * o.param.y + t * 0.35) > 0.6 { discard; }
@@ -221,13 +234,14 @@ fn fs(o: Out) -> @location(0) vec4f {
         }
         case 9u: {
             // a stretch of lightning, from one end to the other of `frame`; param is half of its thickness
+            // and whether the inside has the colour too
             let line = o.frame.zw - o.frame.xy;
             let along = clamp(dot(w - o.frame.xy, line) / max(dot(line, line), 1e-6), 0.0, 1.0);
             let far = length(w - o.frame.xy - line * along);
             let step_ = max(1.0 / g.grid, 1.0 / g.scale);
             let half_ = max(o.param.x, step_ * 0.8);
             if far > half_ + step_ * 1.2 { discard; }
-            return vec4f(select(o.colour.rgb, vec3f(1.0), far <= half_), 1.0);
+            return vec4f(select(o.colour.rgb, mix(vec3f(1.0), o.colour.rgb, o.param.y), far <= half_), 1.0);
         }
         default: { discard; }
     }
@@ -274,9 +288,10 @@ fn shadow_vs(@builtin(vertex_index) i: u32, v: In) -> ShadowOut {
 fn shadow_fs(o: ShadowOut) -> @location(0) vec4f {
     if o.kind == CLOUD {
         let r = length(o.box * 2.0 - 1.0);
-        let a = textureSampleLevel(noise, wrap, o.ground * 0.024 + o.param, 1.0).r;
-        let b = textureSampleLevel(noise, wrap, (o.ground * 0.024 + o.param) * 2.7 + 0.3, 1.0).r;
-        let d = (1.0 - r * r) * 1.2 + (a - 0.5) * 1.5 + (b - 0.5) * 0.6 - 0.36;
+        let u = (o.box * 2.0 - 1.0) * vec2f(0.17, 0.12) + o.param;
+        let a = textureSampleLevel(noise, wrap, u, 1.0).r;
+        let b = textureSampleLevel(noise, wrap, u * 2.7 + 0.3, 1.0).r;
+        let d = (1.0 - r * r) * 1.2 + (a - 0.5) * 1.3 + (b - 0.5) * 0.45 - 0.36;
         return vec4f(select(0.0, o.strength, d > 0.0 && r < 1.0));
     }
     return vec4f(step(0.4, textureSample(atlas, soft, o.uv).a) * o.strength);

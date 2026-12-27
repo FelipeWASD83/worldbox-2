@@ -75,6 +75,20 @@ pub struct Bomb {
     pub z: f32,
 }
 
+/// A disaster that lasts, as `sim::systems::disasters` keeps it.
+#[derive(Clone, Copy, Default)]
+pub struct Disaster {
+    pub kind: u8,
+    pub x: f32,
+    pub y: f32,
+    pub vx: f32,
+    pub vy: f32,
+    pub radius: f32,
+    pub age: f32,
+    pub life: f32,
+    pub seed: f32,
+}
+
 pub const CHUNK: usize = 16;
 
 #[derive(Default)]
@@ -99,6 +113,7 @@ pub struct View {
     pub clouds: Vec<Cloud>,
     pub boats: Vec<Boat>,
     pub bombs: Vec<Bomb>,
+    pub disasters: Vec<Disaster>,
     pub volcanoes: Vec<[f32; 2]>,
     /// Colour of every realm, by its number.
     pub realms: Vec<[u8; 3]>,

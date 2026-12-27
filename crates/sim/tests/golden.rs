@@ -7,7 +7,7 @@
 //!     cargo test -p sim --profile quick --test golden -- --ignored rewrite
 //!
 //! They were first written by the TypeScript original, which proved the port (3.0 and 3.1). Since 3.2 the rules
-//! are others; the ground (`terrain`) is still the one of version 2.
+//! are others, and since 4.0 the ground is too: it has shapes to choose, rivers and other lakes.
 
 use sim::generation::{generate_terrain, size_by_id};
 use sim::{World, parity, save};
@@ -15,16 +15,16 @@ use sim::{World, parity, save};
 const FILE: &str = include_str!("golden/worlds.txt");
 
 /// Runs the world of these lines again. Hands back what the lines should be and the names of the fields.
-fn play<'a>(lines: &[&'a str]) -> (Vec<String>, Vec<&'a str>) {
+fn play(lines: &[&str]) -> (Vec<String>, Vec<&'static str>) {
     let head: Vec<&str> = lines[0].split(' ').collect();
     let options = parity::options(head[3]);
     let powers = head[4] == "powers";
-    let names: Vec<&str> = lines[1].split(' ').skip(1).collect();
 
     let mut w = World::new(size_by_id(head[1]), head[2]);
+    let names: Vec<&str> = parity::fields(&w).iter().map(|f| f.0).collect();
     let mut player = parity::Player::new();
     let mut saved = String::new();
-    let mut out = vec![lines[0].to_owned(), lines[1].to_owned()];
+    let mut out = vec![lines[0].to_owned(), format!("N {}", names.join(" "))];
     for line in &lines[2..] {
         let part: Vec<&str> = line.split(' ').collect();
         if part[0] == "S" {
@@ -75,6 +75,7 @@ fn check(seed: &str) {
             continue;
         }
         let (m, g): (Vec<&str>, Vec<&str>) = (mine.split(' ').collect(), golden.split(' ').collect());
+        assert_ne!(m[0], "N", "{seed}: a field was added or taken away, write the file again");
         assert_eq!(m[0], "C", "{seed}: the save file, {mine} and not {golden}");
         let wrong: Vec<&str> = (0..names.len()).filter(|k| m[3 + k] != g[3 + k]).map(|k| names[k]).collect();
         panic!("{seed}, tick {}, {}: {wrong:?}", g[1], g[2]);

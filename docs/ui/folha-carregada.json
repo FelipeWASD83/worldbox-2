@@ -10,14 +10,14 @@
    "id": "names.text0",
    "check": "tamanho",
    "status": "ok",
-   "value": 31.8,
+   "value": 29.2,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    2655,
-    183,
-    153,
-    33
+    1284,
+    399,
+    156,
+    39
    ],
    "optional": false
   },
@@ -27,14 +27,14 @@
    "id": "names.text0",
    "check": "contraste",
    "status": "ok",
-   "value": 5.33,
+   "value": 4.98,
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    2655,
-    183,
-    153,
-    33
+    1284,
+    399,
+    156,
+    39
    ],
    "optional": false
   },
@@ -48,8 +48,8 @@
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    1116,
-    411,
+    672,
+    144,
     162,
     33
    ],
@@ -59,168 +59,15 @@
    "photo": "busy.png",
    "scene": "",
    "id": "names.text1",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.15,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1116,
-    411,
-    162,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text2",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2178,
-    489,
-    216,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text2",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.33,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2178,
-    489,
-    216,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text3",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1365,
-    390,
-    174,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text3",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.15,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1365,
-    390,
-    174,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text4",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1050,
-    96,
-    174,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text4",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.15,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1050,
-    96,
-    174,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text5",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2472,
-    777,
-    201,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text5",
    "check": "contraste",
    "status": "ok",
    "value": 4.98,
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    2472,
-    777,
-    201,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text6",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2454,
-    498,
-    195,
+    672,
+    144,
+    162,
     33
    ],
    "optional": false
@@ -228,160 +75,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "names.text6",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.33,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2454,
-    498,
-    195,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text7",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1398,
-    783,
-    186,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text7",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.15,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1398,
-    783,
-    186,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text8",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 31.8,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1767,
-    330,
-    180,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text8",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.33,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1767,
-    330,
-    180,
-    33
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text9",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 29.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    1134,
-    744,
-    183,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text9",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.15,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    1134,
-    744,
-    183,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text10",
-   "check": "tamanho",
-   "status": "ok",
-   "value": 30.2,
-   "limit": ">= 18 (em 1080p)",
-   "why": "altura da linha",
-   "box": [
-    2157,
-    198,
-    204,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "names.text10",
-   "check": "contraste",
-   "status": "ok",
-   "value": 5.33,
-   "limit": ">= 4.5:1",
-   "why": "contra o pior pedaço do fundo",
-   "box": [
-    2157,
-    198,
-    204,
-    39
-   ],
-   "optional": false
-  },
-  {
-   "photo": "busy.png",
-   "scene": "",
-   "id": "brush.text13",
+   "id": "brush.text4",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -389,7 +83,7 @@
    "why": "altura da linha",
    "box": [
     2091,
-    933,
+    858,
     111,
     33
    ],
@@ -398,7 +92,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "brush.text13",
+   "id": "brush.text4",
    "check": "contraste",
    "status": "ok",
    "value": 11.53,
@@ -406,7 +100,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     2091,
-    933,
+    858,
     111,
     33
    ],
@@ -415,7 +109,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "brush.text14",
+   "id": "brush.text5",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -423,7 +117,7 @@
    "why": "altura da linha",
    "box": [
     2595,
-    933,
+    858,
     21,
     33
    ],
@@ -432,7 +126,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "brush.text14",
+   "id": "brush.text5",
    "check": "contraste",
    "status": "ok",
    "value": 11.53,
@@ -440,7 +134,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     2595,
-    933,
+    858,
     21,
     33
    ],
@@ -449,7 +143,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "chosen.text138",
+   "id": "chosen.text157",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -457,7 +151,7 @@
    "why": "altura da linha",
    "box": [
     792,
-    933,
+    858,
     345,
     33
    ],
@@ -466,7 +160,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "chosen.text138",
+   "id": "chosen.text157",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -474,7 +168,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     792,
-    933,
+    858,
     345,
     33
    ],
@@ -483,7 +177,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "chosen.text139",
+   "id": "chosen.text158",
    "check": "tamanho",
    "status": "ok",
    "value": 29.2,
@@ -491,7 +185,7 @@
    "why": "altura da linha",
    "box": [
     792,
-    984,
+    909,
     846,
     39
    ],
@@ -500,7 +194,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "chosen.text139",
+   "id": "chosen.text158",
    "check": "contraste",
    "status": "ok",
    "value": 6.46,
@@ -508,7 +202,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     792,
-    984,
+    909,
     846,
     39
    ],
@@ -517,7 +211,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_0.text141",
+   "id": "tab_0.text160",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -525,7 +219,7 @@
    "why": "altura da linha",
    "box": [
     858,
-    858,
+    783,
     153,
     33
    ],
@@ -534,7 +228,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_0.text141",
+   "id": "tab_0.text160",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -542,7 +236,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     858,
-    858,
+    783,
     153,
     33
    ],
@@ -551,7 +245,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_1.text144",
+   "id": "tab_1.text163",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -559,7 +253,7 @@
    "why": "altura da linha",
    "box": [
     1116,
-    858,
+    783,
     108,
     33
    ],
@@ -568,7 +262,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_1.text144",
+   "id": "tab_1.text163",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -576,7 +270,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     1116,
-    858,
+    783,
     108,
     33
    ],
@@ -585,7 +279,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_2.text147",
+   "id": "tab_2.text166",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -593,7 +287,7 @@
    "why": "altura da linha",
    "box": [
     1329,
-    858,
+    783,
     168,
     33
    ],
@@ -602,7 +296,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_2.text147",
+   "id": "tab_2.text166",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -610,7 +304,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     1329,
-    858,
+    783,
     168,
     33
    ],
@@ -619,7 +313,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_3.text150",
+   "id": "tab_3.text169",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -627,7 +321,7 @@
    "why": "altura da linha",
    "box": [
     1602,
-    855,
+    780,
     78,
     33
    ],
@@ -636,7 +330,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_3.text150",
+   "id": "tab_3.text169",
    "check": "contraste",
    "status": "ok",
    "value": 9.57,
@@ -644,7 +338,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     1602,
-    855,
+    780,
     78,
     33
    ],
@@ -653,7 +347,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_4.text153",
+   "id": "tab_4.text172",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -661,7 +355,7 @@
    "why": "altura da linha",
    "box": [
     1785,
-    858,
+    783,
     84,
     33
    ],
@@ -670,7 +364,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_4.text153",
+   "id": "tab_4.text172",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -678,7 +372,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     1785,
-    858,
+    783,
     84,
     33
    ],
@@ -687,7 +381,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_5.text156",
+   "id": "tab_5.text175",
    "check": "tamanho",
    "status": "ok",
    "value": 30.2,
@@ -695,7 +389,7 @@
    "why": "altura da linha",
    "box": [
     1974,
-    858,
+    783,
     201,
     39
    ],
@@ -704,7 +398,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_5.text156",
+   "id": "tab_5.text175",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -712,7 +406,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     1974,
-    858,
+    783,
     201,
     39
    ],
@@ -721,7 +415,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_6.text159",
+   "id": "tab_6.text178",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -729,7 +423,7 @@
    "why": "altura da linha",
    "box": [
     2280,
-    858,
+    783,
     102,
     33
    ],
@@ -738,7 +432,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_6.text159",
+   "id": "tab_6.text178",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -746,7 +440,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     2280,
-    858,
+    783,
     102,
     33
    ],
@@ -755,7 +449,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_7.text162",
+   "id": "tab_7.text181",
    "check": "tamanho",
    "status": "ok",
    "value": 31.8,
@@ -763,7 +457,7 @@
    "why": "altura da linha",
    "box": [
     2487,
-    858,
+    783,
     108,
     33
    ],
@@ -772,7 +466,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "tab_7.text162",
+   "id": "tab_7.text181",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
@@ -780,7 +474,7 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     2487,
-    858,
+    783,
     108,
     33
    ],
@@ -789,16 +483,16 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "speed_1.text168",
+   "id": "speed_1.text187",
    "check": "tamanho",
    "status": "ok",
-   "value": 33.1,
+   "value": 45.2,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    168,
-    1296,
-    39,
+    117,
+    1272,
+    33,
     33
    ],
    "optional": false
@@ -806,16 +500,50 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "speed_1.text168",
+   "id": "speed_1.text187",
+   "check": "contraste",
+   "status": "ok",
+   "value": 10.53,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    117,
+    1272,
+    33,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "",
+   "id": "speed_2.text189",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 33.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    189,
+    1269,
+    9,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "",
+   "id": "speed_2.text189",
    "check": "contraste",
    "status": "ok",
    "value": 9.57,
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    168,
-    1296,
-    39,
+    189,
+    1269,
+    9,
     33
    ],
    "optional": false
@@ -823,16 +551,16 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "speed_2.text170",
+   "id": "speed_3.text191",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    261,
-    1299,
-    48,
+    243,
+    1272,
+    21,
     33
    ],
    "optional": false
@@ -840,16 +568,16 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "speed_2.text170",
+   "id": "speed_3.text191",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    261,
-    1299,
-    48,
+    243,
+    1272,
+    21,
     33
    ],
    "optional": false
@@ -857,16 +585,16 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "speed_3.text172",
+   "id": "speed_4.text193",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    357,
-    1299,
-    48,
+    303,
+    1272,
+    21,
     33
    ],
    "optional": false
@@ -874,16 +602,16 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "speed_3.text172",
+   "id": "speed_4.text193",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    357,
-    1299,
-    48,
+    303,
+    1272,
+    21,
     33
    ],
    "optional": false
@@ -891,16 +619,16 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "speed_4.text174",
+   "id": "speed_5.text195",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    453,
-    1299,
-    48,
+    363,
+    1272,
+    21,
     33
    ],
    "optional": false
@@ -908,16 +636,16 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "speed_4.text174",
+   "id": "speed_5.text195",
    "check": "contraste",
    "status": "ok",
    "value": 10.53,
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    453,
-    1299,
-    48,
+    363,
+    1272,
+    21,
     33
    ],
    "optional": false
@@ -925,16 +653,50 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "date.text177",
+   "id": "speed_6.text197",
    "check": "tamanho",
    "status": "ok",
-   "value": 30.2,
+   "value": 33.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    417,
+    1272,
+    36,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "",
+   "id": "speed_6.text197",
+   "check": "contraste",
+   "status": "ok",
+   "value": 10.53,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    417,
+    1272,
+    36,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "",
+   "id": "date.text201",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 27.9,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
     114,
-    1359,
-    273,
+    1335,
+    297,
     39
    ],
    "optional": false
@@ -942,7 +704,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "date.text177",
+   "id": "date.text201",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -950,8 +712,8 @@
    "why": "contra o pior pedaço do fundo",
    "box": [
     114,
-    1359,
-    273,
+    1335,
+    297,
     39
    ],
    "optional": false
@@ -959,7 +721,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "stats.text180",
+   "id": "stats.text204",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
@@ -968,7 +730,7 @@
    "box": [
     120,
     51,
-    60,
+    69,
     33
    ],
    "optional": false
@@ -976,7 +738,7 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "stats.text180",
+   "id": "stats.text204",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
@@ -985,7 +747,7 @@
    "box": [
     120,
     51,
-    60,
+    69,
     33
    ],
    "optional": false
@@ -993,14 +755,14 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "stats.text182",
+   "id": "stats.text206",
    "check": "tamanho",
    "status": "ok",
    "value": 33.1,
    "limit": ">= 18 (em 1080p)",
    "why": "altura da linha",
    "box": [
-    291,
+    300,
     51,
     21,
     33
@@ -1010,16 +772,50 @@
   {
    "photo": "busy.png",
    "scene": "",
-   "id": "stats.text182",
+   "id": "stats.text206",
    "check": "contraste",
    "status": "ok",
    "value": 12.68,
    "limit": ">= 4.5:1",
    "why": "contra o pior pedaço do fundo",
    "box": [
-    291,
+    300,
     51,
     21,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "",
+   "id": "stats.text208",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 33.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    432,
+    51,
+    9,
+    33
+   ],
+   "optional": false
+  },
+  {
+   "photo": "busy.png",
+   "scene": "",
+   "id": "stats.text208",
+   "check": "contraste",
+   "status": "ok",
+   "value": 12.68,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    432,
+    51,
+    9,
     33
    ],
    "optional": false

@@ -38,8 +38,11 @@ powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Remove
 **A tela inteira é o mundo.** Em volta dele ficam poucas peças:
 
 - **Embaixo, no centro, as oito gavetas de poderes** (terreno, biomas, natureza, vida, obras, destruição, reinos, saber),
-  com 188 poderes. Abra uma, escolha um poder e use no mapa. Sem poder na mão, o clique serve para olhar.
-- **Embaixo, à esquerda**, o minimapa (clique nele para ir até lá), o ano, a estação e a velocidade.
+  com 197 poderes. Abra uma, escolha um poder e use no mapa. Sem poder na mão, o clique serve para olhar.
+- **Embaixo, à esquerda**, o minimapa (clique nele para ir até lá), o ano com as quatro estações, a velocidade (de meia a 16
+  vezes) e o botão que **adianta 1, 10 ou 50 anos** de uma vez.
+- **Com um poder na mão**, ao lado dele ficam o tamanho e o formato do pincel (redondo, quadrado ou solto) e o **desfazer**,
+  que devolve o mundo inteiro para antes do último toque.
 - **No alto, à esquerda**, quanta gente há, quantos reinos e quantas guerras.
 - **No alto, no centro**, os avisos: guerra, revolta, feito raro. Clique num deles para ir até o lugar.
 - **À direita, a ficha** do que você clicou: uma pessoa, um bicho, uma aldeia, um pedaço de chão. Na aldeia aparecem as
@@ -59,8 +62,10 @@ De perto, os reinos dão lugar aos nomes das aldeias, e dá para ver as ruas, o 
 | Abrir os poderes | `Tab` | X |
 | Números e crônica | `I` | Y |
 | Parar o tempo | **espaço** | apertar a alavanca esquerda |
-| Velocidade | `1` a `4`, `,` e `.` | direcional para os lados |
-| Pincel menor e maior | `[` e `]` | direcional para cima e para baixo |
+| Velocidade | `1` a `5`, `,` e `.` | direcional para os lados |
+| Pincel menor e maior | `[` e `]`, ou `Shift` com a roda | direcional para cima e para baixo |
+| Desfazer o último toque | `Z` | no botão da tela |
+| Ferramenta anterior | `Q` | no botão da tela |
 | Ir até o aviso | `F` | apertar a alavanca direita |
 | Mostrar ou esconder os painéis | `F1` | Select |
 | Largar o poder, voltar, pausar | `Esc` | B, Start |
@@ -75,9 +80,12 @@ Todas as teclas e botões mudam em **Opções**, junto do idioma, do tamanho da 
 
 O mundo tem duas classes de ser vivo, e elas vivem de formas diferentes:
 
-**Os irracionais**, coelho, ovelha, veado, javali, pinguim, lobo, raposa, urso,
-tigre, cobra, peixe, tubarão e pássaro. Têm um objetivo só: continuar vivos e
-deixar filhotes. Comem fruta dos arbustos ou caçam, fogem de quem os come e
+**Os irracionais**, vinte e cinco espécies, cada uma na terra dela: coelho, galinha,
+ovelha, vaca, cavalo, veado, javali, raposa, lobo e urso nos campos e nas matas;
+macaco, tigre, cobra e jacaré onde é quente e úmido; leão, elefante e camelo no
+seco; pinguim e urso-polar no gelo; peixe, tubarão, baleia, tartaruga e
+caranguejo no mar e na praia; e pássaro no céu. Têm um objetivo só: continuar
+vivos e deixar filhotes. Comem fruta dos arbustos ou caçam, fogem de quem os come e
 procuram par da própria espécie. Não constroem nada e não têm bandeira.
 
 **Os inteligentes**, humanos, elfos, anões e orcs. Fazem tudo o que os bichos
@@ -157,8 +165,11 @@ ruína, que desmorona sozinha com o tempo.
   batem mais forte quando a guerra chega.
 
 As aldeias não espalham as obras ao acaso: cada construção vai para um lote de
-uma malha ancorada na praça central, e uma **estrada** liga o lote ao centro. É
-o que faz a vila ter quarteirões e ruas em vez de telhados soltos no mato. Toda
+uma malha ancorada na praça central, e a porta dela se liga à **rua** mais perto. É
+o que faz a vila ter quarteirões e ruas em vez de telhados soltos no mato. A
+vila rica se fecha numa **muralha** com portões e torres, e as vilas do mesmo
+reino se ligam por estradas. A que perde gente encolhe, e os últimos moradores
+mudam para a vizinha. Toda
 obra precisa de uma faixa livre em volta, e nenhuma sobe na montanha, só a
 mina, que existe justamente para isso.
 
@@ -213,14 +224,24 @@ qual o mundo está.
 
 A neve vem e vai com o ano: o chão não muda de tipo, só fica branco por cima.
 
-### O som
+### O dia e a noite
 
-O mundo tem som, todo gerado na hora, sem arquivo: o vento quando a câmera está
-longe, o mar sobre o oceano, a chuva debaixo das nuvens, o fogo crepitando, e
-passarinho na primavera quando você chega perto. Os acontecimentos também
-soam: o trovão do raio, o estrondo do meteoro e do vulcão, o sino de vila
-fundada, a trompa da guerra, o acorde da paz. O que acontece num lugar só se
-ouve se ele estiver na tela, do lado em que está. O volume fica em Opções.
+A luz acompanha as horas: dourada no fim da tarde, azul à noite, com as janelas
+das casas acesas. O dia é só luz, não muda a regra de nada, e dá para desligar
+em Opções.
+
+### O som e a música
+
+Tudo o que se ouve é feito por código, sem arquivo de áudio nenhum. São oito
+músicas: a do menu, uma para cada estação, a da noite e duas de guerra, que
+entram quando uma guerra é declarada.
+
+O mundo soa conforme o que está na tela: vento de longe, mar, chuva, fogo,
+grilos à noite, martelos na vila. Perto o bastante, cada bicho tem a voz dele e
+cada povo o seu jeito de falar. Os acontecimentos também soam, do lado em que
+estão: o trovão, o assobio do meteoro antes do estrondo, o ronco do tornado, o
+sino de vila fundada, a trompa da guerra. Geral, música, efeitos e ambiente têm
+volumes separados em Opções.
 
 ### Os bichos andam de verdade
 
@@ -381,7 +402,7 @@ tempo.
 
 ### As oito gavetas de poderes
 
-São 188 poderes. Passe por cima de qualquer botão para ver o que ele faz.
+São 197 poderes. Passe por cima de qualquer botão para ver o que ele faz.
 
 - **terreno**, levantar, afundar, nivelar, erodir, criar ilha ou abismo, mexer
   em umidade e temperatura, abrir e fechar estrada.
@@ -397,8 +418,10 @@ São 188 poderes. Passe por cima de qualquer botão para ver o que ele faz.
   aquilo onde você clicar, de graça, sem esperar a fila dela. Mais demolir e
   arruinar.
 - **destruição**, raio, fogo, meteoro, chuva de meteoros, terremoto, maremoto,
-  tornado, abismo, era do gelo, desertificação, queimada, praga, pestilência,
-  dizimar, esvaziar celeiros, arrasar uma vila e apagar um reino inteiro.
+  tornado, vulcão, abismo, era do gelo, desertificação, tempestade, granizo,
+  chuva ácida, gafanhotos, bomba atômica, buraco negro, raio orbital, praga,
+  pestilência, horda de zumbis, dizimar, esvaziar celeiros, arrasar uma vila e
+  apagar um reino inteiro. Os desastres levam tempo: dá para ver chegando.
 - **reinos**, fartura, inspirar, encher o cofre, confiscar, coroar, desanimar,
   revelar, semear ódio, trégua, incitar revolta, expandir e retrair fronteira,
   fundar clã, unir, romper alianças, guerra de todos e povoar.
@@ -408,10 +431,10 @@ São 188 poderes. Passe por cima de qualquer botão para ver o que ele faz.
 
 ## Criando um mundo
 
-Em **Criar mundo** você regula semente, tamanho do mapa, quanto do mapa é terra,
-montanhas, formato (de um continente só a um mar de ilhotas), clima (de glacial
-a escaldante), chuva, riqueza mineral, quantidade de bichos, quantos reinos
-começam no mapa, e se espécies raras recebem reforço de fora, desligue para ver
+Em **Criar mundo** você regula semente, tamanho do mapa, formato (continentes,
+uma terra só, arquipélago, mar no meio ou duas terras), quanto do mapa é terra,
+relevo, ilhas, rios, clima (de glacial a escaldante), umidade, riqueza mineral,
+quantidade de bichos, quantos reinos começam no mapa, e se espécies raras recebem reforço de fora, desligue para ver
 extinções definitivas.
 
 São oito tamanhos, de **pequeno** (256×144) a **planeta** (2800×1600, quatro
@@ -419,9 +442,9 @@ milhões e meio de tiles). Cada um tem o seu **teto de criaturas vivas**, de 9
 mil a 130 mil, e é ele que segura o jogo fluido num mapa gigante: quando o
 mundo enche, param os nascimentos, não a taxa de quadros.
 
-O controle de **riqueza mineral** regula quanto metal o chão tem, e o de **água**
-regula a chuva que alimenta os rios, mais chuva não põe mais riscos azuis no
-mapa, engrossa os que já existem e faz nascer afluente onde antes era encosta.
+O controle de **minérios** regula quanto metal o chão tem, e o de **rios**, quanta
+água desce das montanhas: com mais água, os rios engrossam e nascem afluentes
+onde antes era encosta.
 
 Por mais tempo que o mundo rode, ele **não lota**: cada família do que nasce do
 chão (mata, fruta, pedra e metal) tem um teto de quanto pode ocupar, e perto de
@@ -435,13 +458,13 @@ dois terços do terreno continuam livres.
 ele. Para ter um mundo com nome, que não se perde ao criar outro, use **Salvar** na pausa. Se você criar outro mundo sem ter
 dado nome ao anterior, ele vai para os mundos salvos com o nome e o ano dele.
 
-Os arquivos ficam em `%APPDATA%\worldbox-2\mundos`. Mundo salvo nas versões 2.x e nas anteriores da 3 abre nesta.
+Os arquivos ficam em `%APPDATA%\worldbox-2\mundos`. Mundo salvo nas versões 2.x e 3.x abre nesta.
 
 ---
 
 ## Para quem mexe no código
 
-Rust, com egui e wgpu (Vulkan ou Direct3D 12). Nenhuma imagem no projeto: todo o pixel art e todo o som são feitos por
+Rust, com egui e wgpu (Vulkan ou Direct3D 12). Nenhuma imagem no projeto: todo o pixel art, o som e a música são feitos por
 código. A simulação mora em `crates/sim` e faz, a partir da mesma semente, sempre o mesmo mundo, tick a tick.
 
 ```powershell

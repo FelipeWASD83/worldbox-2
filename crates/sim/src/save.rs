@@ -5,10 +5,12 @@
 //! content does not turn every wolf into a shark.
 
 use crate::data::*;
+use crate::balance;
 use crate::generation;
 use crate::grid::Grid;
 use crate::ordered::{OrdMap, OrdSet};
 use crate::rng::Rng;
+use crate::systems::disasters::{self, Disaster};
 use crate::world::{Boat, Clan, Course, MAP_SIZES, MapSize, Realm, Village, World};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
@@ -197,6 +199,13 @@ fn pack_boat(b: &Boat) -> Value {
     })
 }
 
+fn pack_disaster(d: &Disaster) -> Value {
+    json!({
+        "tipo": disasters::KINDS[d.kind as usize], "x": num(d.x), "y": num(d.y), "vx": num(d.vx), "vy": num(d.vy), "raio": num(d.radius),
+        "idade": num(d.age), "vida": num(d.life), "semente": num(d.seed), "mortos": d.dead, "derrubados": d.wrecked,
+    })
+}
+
 /// The world as text, ready for a file.
 pub fn pack(w: &World) -> String {
     let mut layers = Map::new();
@@ -215,6 +224,8 @@ pub fn pack(w: &World) -> String {
     creature_fields!(w.creatures, field!);
     json!({
         "versao": SAVE_VERSION,
+        // the streets were drawn from the plaza out, and not one line for each building
+        "ruas": 1,
         "semente": w.seed,
         "tick": w.tick,
         "proximaFamilia": w.next_family,
@@ -226,6 +237,7 @@ pub fn pack(w: &World) -> String {
         "capacidade": w.creatures.capacity,
         "rng": w.rng.state(),
         "vulcoes": w.volcanoes,
+        "desastres": w.disasters.iter().map(pack_disaster).collect::<Value>(),
         "vento": [num(w.wind_x), num(w.wind_y)],
         "precos": w.prices.map(|p| num(p as f64)),
         "barcos": w.boats.iter().map(pack_boat).collect::<Value>(),
@@ -359,6 +371,24 @@ fn read_realm(r: &Value, id: usize) -> Realm {
     }
 }
 
+/// None for a kind this version does not know.
+fn read_disaster(d: &Value) -> Option<Disaster> {
+    let kind = disasters::KINDS.iter().position(|k| d["tipo"] == *k)? as u8;
+    Some(Disaster {
+        kind,
+        x: real(d, "x", 0.0),
+        y: real(d, "y", 0.0),
+        vx: real(d, "vx", 0.0),
+        vy: real(d, "vy", 0.0),
+        radius: real(d, "raio", 4.0).clamp(1.0, 60.0),
+        age: real(d, "idade", 0.0),
+        life: real(d, "vida", 0.0),
+        seed: real(d, "semente", 0.0),
+        dead: whole(d, "mortos", 0) as i32,
+        wrecked: whole(d, "derrubados", 0) as i32,
+    })
+}
+
 fn read_boat(b: &Value) -> Boat {
     Boat {
         kind: whole(b, "tipo", 0) as u8,
@@ -422,7 +452,8 @@ pub fn unpack(file: &str) -> Result<World, LoadError> {
     w.migration = d["migracao"].as_bool().unwrap_or(true);
     w.fauna_density = real(&d, "densidadeFauna", 1.0);
     w.volcanoes = integers(&d["vulcoes"]).filter(|v| (0..w.grid.total as i64).contains(v)).map(|v| v as usize).collect();
-    // Clouds are not in the file: they are passing state. The wind is, because it says from where the weather
+    w.disasters = list(&d["desastres"]).iter().filter_map(read_disaster).take(balance::MAX_DISASTERS).collect();
+    // Clouds are not in the file: they are passing state, and the sky is filled again. The wind is, because it says from where the weather
     // comes. Boats are too: a fleet that vanishes is wood the village lost.
     w.boats = list(&d["barcos"]).iter().map(read_boat).collect();
     if let [x, y, ..] = list(&d["vento"]) {
@@ -540,11 +571,15 @@ pub fn unpack(file: &str) -> Result<World, LoadError> {
     for id in 0..w.villages.len() {
         if w.villages[id].active {
             w.recompute_capacity(id);
+            if d["ruas"].is_null() {
+                crate::systems::urbanism::replan_streets(&mut w, id);
+            }
         }
     }
     w.grid.mark_all_dirty();
     w.spatial.rebuild(&w.creatures);
     w.recompute_stats();
+    crate::systems::weather::fill_sky(&mut w);
     Ok(w)
 }
 

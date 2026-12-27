@@ -4,6 +4,7 @@
 use crate::balance as bal;
 use crate::data::*;
 use crate::js;
+use crate::rng::Rng;
 use crate::systems::seasons::by_season;
 use crate::world::{Cloud, World};
 
@@ -15,61 +16,90 @@ pub fn run(w: &mut World) {
     }
 }
 
+/// How much bigger than on a medium map the clouds are: a planet gets fronts, not the same crumbs spread thin.
+fn cloud_scale(w: &World) -> f64 {
+    js::clamp((w.grid.total as f64 / 83000.0).sqrt().sqrt(), 1.0, 2.4)
+}
+
+/// How many clouds the sky of this world holds. The share of the ground they cover is the same in every size.
+pub fn sky_cap(w: &World) -> usize {
+    let k = cloud_scale(w);
+    4f64.max(js::round(w.grid.total as f64 / 90000.0 * bal::CLOUDS_PER_90K_TILES / (k * k))) as usize
+}
+
+/// A front: a few clouds of one kind, close to each other. `aged` starts them anywhere in their life.
+fn new_front(rng: &mut Rng, clouds: &mut Vec<Cloud>, k: f64, (width, height): (f64, f64), wind: (f64, f64), wet: f64, room: usize, aged: bool) {
+    // They are born over the whole map and open little by little. When they entered by the edge the wind blows from,
+    // a big world had all of its clouds on two borders and none in the middle.
+    let (cx, cy) = (rng.range(0.0, width), rng.range(0.0, height));
+    let rains = rng.f() < wet;
+    let [min, max] = bal::CLOUD_RADIUS.map(|r| r as f64 * k);
+    for n in 0..(rng.int_range(1, 5) as usize).min(room) {
+        let radius = rng.range(min, max);
+        let (angle, far) = (rng.f() * std::f64::consts::PI * 2.0, if n == 0 { 0.0 } else { rng.range(0.7, 1.9) * max });
+        let life = rng.range(bal::CLOUD_LIFE[0], bal::CLOUD_LIFE[1]);
+        clouds.push(Cloud {
+            x: js::clamp(cx + js::cos(angle) * far, 0.0, width),
+            y: js::clamp(cy + js::sin(angle) * far * 0.6, 0.0, height),
+            radius,
+            vx: wind.0,
+            vy: wind.1,
+            kind: rains as u8,
+            strength: 0.0,
+            age: if aged { rng.range(0.0, life * 0.8) } else { 0.0 },
+            life,
+        });
+    }
+}
+
+/// The sky of a world that was just made or opened: already full, with every cloud at its own age. It draws from numbers
+/// of its own, so the clouds never change what comes out of a seed.
+pub fn fill_sky(w: &mut World) {
+    let mut rng = Rng::from_text(&format!("{}:nuvens:{}", w.seed, w.tick));
+    let (cap, k) = (sky_cap(w), cloud_scale(w));
+    let size = (w.grid.width as f64, w.grid.height as f64);
+    let wet = bal::RAIN_CLOUD_CHANCE * by_season(w.tick, &bal::SEASON_RAIN);
+    w.clouds.clear();
+    while w.clouds.len() < cap {
+        let room = cap - w.clouds.len();
+        new_front(&mut rng, &mut w.clouds, k, size, (w.wind_x, w.wind_y), wet, room, true);
+    }
+}
+
 fn sow_clouds(w: &mut World) {
-    let (width, height) = (w.grid.width as f64, w.grid.height as f64);
-    let cap = 3f64.max(js::round((w.grid.total as f64 / 90000.0) * bal::CLOUDS_PER_90K_TILES));
-    if w.clouds.len() as f64 >= cap || !w.rng.chance(bal::NEW_CLOUD_CHANCE) {
+    let cap = sky_cap(w);
+    if w.clouds.len() >= cap || !w.rng.chance(bal::NEW_CLOUD_CHANCE) {
         return;
     }
-    // It enters by the edge the wind blows from. Born in the middle it would pop up in front of the player.
-    let (x, y);
-    if w.wind_x.abs() > w.wind_y.abs() {
-        x = if w.wind_x > 0.0 { -8.0 } else { width + 8.0 };
-        y = w.rng.range(0.0, height);
-    } else {
-        x = w.rng.range(0.0, width);
-        y = if w.wind_y > 0.0 { -8.0 } else { height + 8.0 };
-    }
-    let rains = w.rng.f() < bal::RAIN_CLOUD_CHANCE * by_season(w.tick, &bal::SEASON_RAIN);
-
-    // The life is computed from the crossing, not drawn: with a fixed number the cloud died of old age near
-    // the edge it came from.
-    let speed = 0.001f64.max(js::hypot(w.wind_x, w.wind_y));
-    let crossing = js::hypot(width, height) + 40.0;
-    let life = (crossing / speed) * w.rng.range(1.05, 1.5);
-    let [min, max] = bal::CLOUD_RADIUS;
-    w.clouds.push(Cloud {
-        x,
-        y,
-        radius: w.rng.range(min as f64, max as f64),
-        vx: w.wind_x,
-        vy: w.wind_y,
-        kind: rains as u8,
-        strength: 0.0,
-        age: 0.0,
-        life,
-    });
+    let (k, size) = (cloud_scale(w), (w.grid.width as f64, w.grid.height as f64));
+    let wet = bal::RAIN_CLOUD_CHANCE * by_season(w.tick, &bal::SEASON_RAIN);
+    let room = cap - w.clouds.len();
+    new_front(&mut w.rng, &mut w.clouds, k, size, (w.wind_x, w.wind_y), wet, room, false);
 }
 
 fn move_clouds(w: &mut World) {
     if w.tick % bal::WIND_INTERVAL == 0 {
-        // The wind turns. Adding noise to each axis and normalizing kept it stuck near where it was, and the
-        // clouds always came in by the same edge.
+        // The wind turns. Adding noise to each axis and normalizing kept it stuck near where it was.
         let angle = js::atan2(w.wind_y, w.wind_x) + w.rng.range(-bal::WIND_TURN, bal::WIND_TURN);
         w.wind_x = js::cos(angle) * bal::WIND_SPEED;
         w.wind_y = js::sin(angle) * bal::WIND_SPEED;
     }
     let (width, height) = (w.grid.width as f64, w.grid.height as f64);
+    let wind = (w.wind_x, w.wind_y);
     w.clouds.retain_mut(|n| {
+        // it takes a while to follow a new wind
+        n.vx += (wind.0 - n.vx) * 0.01;
+        n.vy += (wind.1 - n.vy) * 0.01;
         n.x += n.vx * 2.0;
         n.y += n.vy * 2.0;
         n.age += 2.0;
-        // comes and goes softly, in proportion to its life
-        let window = 160f64.max(n.life * 0.08);
+        // comes and goes softly
+        let window = bal::CLOUD_FADE;
         let coming = (n.age / window).min(1.0);
         let going = 0f64.max((n.life - n.age) / window).min(1.0);
         n.strength = coming.min(going);
-        let away = n.x < -20.0 || n.y < -20.0 || n.x > width + 20.0 || n.y > height + 20.0;
+        let far = n.radius + 4.0;
+        let away = n.x < -far || n.y < -far || n.x > width + far || n.y > height + far;
         !(n.age >= n.life || away)
     });
 }

@@ -23,8 +23,8 @@ const GRASS: [f32; 4] = [1.0, 0.0, 0.0, 0.0];
 
 /// Green, dry and what it is made of, in the order of the registry of the simulation.
 const TABLE: [(u32, u32, [f32; 4]); 25] = [
-    (0x15508f, 0x15508f, WATER),
-    (0x1d6fa8, 0x1d6fa8, WATER),
+    (0x1f6ca8, 0x1f6ca8, WATER),
+    (0x2580b4, 0x2580b4, WATER),
     (0x3fb8bd, 0x3fb8bd, WATER),
     (0x3aa6b8, 0x3aa6b8, WATER),
     (0x3093ae, 0x3093ae, WATER),

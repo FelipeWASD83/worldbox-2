@@ -24,9 +24,13 @@ fn erupt(w: &mut World) {
         return;
     }
     let center = w.volcanoes[w.rng.int(w.volcanoes.len())];
-    let (x, y) = w.grid.xy(center);
     let [min, max] = bal::BOMBS_PER_ERUPTION;
     let count = w.rng.int_range(min, max);
+    erupt_at(w, center, count);
+}
+
+pub fn erupt_at(w: &mut World, center: usize, count: i32) {
+    let (x, y) = w.grid.xy(center);
     for _ in 0..count {
         let angle = w.rng.f() * std::f64::consts::PI * 2.0;
         let force = w.rng.range(0.06, 0.2);

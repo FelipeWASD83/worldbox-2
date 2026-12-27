@@ -19,6 +19,7 @@ const MAX_SIDE: usize = 2 * MAX_RADIUS as usize + 1;
 const NODES: usize = MAX_SIDE * MAX_SIDE;
 
 /// The routes of every creature, in arrays parallel to the pool. Passing state: not in the save.
+#[derive(Clone)]
 pub struct Routes {
     /// Waypoints in tiles: `POINTS` per creature.
     pub x: Vec<i16>,
@@ -285,6 +286,7 @@ pub fn can_step(g: &Grid, domain: u8, i: usize) -> bool {
     g.alt[i] >= SEA_LEVEL && g.alt[i] < MOUNTAIN_LEVEL + 40
 }
 
+#[derive(Clone)]
 struct Search {
     cost: Vec<f32>,
     from: Vec<i32>,

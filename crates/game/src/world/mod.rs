@@ -2,6 +2,7 @@
 
 pub mod atlas;
 pub mod camera;
+mod disasters;
 pub mod looks;
 mod objects;
 
@@ -11,7 +12,7 @@ use wgpu::util::DeviceExt;
 use crate::view::{CHUNK, View};
 use atlas::Atlas;
 pub use camera::Camera;
-pub use objects::{Effect, EffectKind, Overlay};
+pub use objects::{Brush, Effect, EffectKind, Overlay};
 
 const SCENE: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 const OUT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
@@ -47,6 +48,7 @@ struct Globals {
     quality: f32,
     wind: [f32; 2],
     shake: [f32; 2],
+    sun: [f32; 4],
 }
 
 /// The size of the window: everything that is remade when it changes.
@@ -88,11 +90,13 @@ pub struct Options {
     pub shadows: bool,
     pub bloom: bool,
     pub clouds: bool,
+    /// Colour of the light over everything, and how dark the night is, 0 to 1.
+    pub sun: [f32; 4],
 }
 
 impl Default for Options {
     fn default() -> Self {
-        Self { realms: true, shadows: true, bloom: true, clouds: true }
+        Self { realms: true, shadows: true, bloom: true, clouds: true, sun: [1.0, 1.0, 1.0, 0.0] }
     }
 }
 
@@ -112,6 +116,8 @@ pub struct Painter {
     list: Vec<Instance>,
     builder: objects::Builder,
     time: f32,
+    /// The snow line on the screen: it follows the one of the world without its steps.
+    snow: f32,
     /// How many things were drawn in the last frame.
     pub drawn: usize,
 }
@@ -183,7 +189,7 @@ impl Painter {
         };
         let (sprite_group, shadow_group) = (group(&pipes.sprites), group(&pipes.shadows));
         let instances = instance_buffer(device, 4096);
-        Self { pipes, atlas, globals, looks, noise, wrap, edge, instances, sprite_group, shadow_group, screen: None, land: None, list: Vec::new(), builder: Default::default(), time: 0.0, drawn: 0 }
+        Self { pipes, atlas, globals, looks, noise, wrap, edge, instances, sprite_group, shadow_group, screen: None, land: None, list: Vec::new(), builder: Default::default(), time: 0.0, snow: -1.0, drawn: 0 }
     }
 
     /// The picture of the last frame, for the interface to show.
@@ -206,6 +212,7 @@ impl Painter {
             self.land = Some(make_land(device, world));
             world.dirty.fill(true);
         }
+        self.snow = if new_land || self.snow < 0.0 { world.snow_line } else { self.snow + (world.snow_line - self.snow) * (1.0 - (-dt * 1.6).exp()) };
         self.upload(queue, world);
         if fresh || new_land {
             self.bind_ground(device);
@@ -228,12 +235,13 @@ impl Painter {
                 scale: cam.scale,
                 time: self.time,
                 season: world.season(),
-                snow: world.snow_line,
+                snow: self.snow,
                 realms: if options.realms { 1.0 } else { 0.0 },
                 grid: grid(cam.scale),
                 quality: if options.shadows { 1.0 } else { 0.0 },
                 wind: world.wind,
                 shake: overlay.shake,
+                sun: options.sun,
             }),
         );
 

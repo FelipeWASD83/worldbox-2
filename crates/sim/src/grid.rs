@@ -9,6 +9,7 @@ pub const MOUNTAIN_LEVEL: u8 = 202;
 /// Side of the chunk used to mark dirty regions for redrawing.
 pub const CHUNK: usize = 16;
 
+#[derive(Clone)]
 pub struct Grid {
     pub width: usize,
     pub height: usize,

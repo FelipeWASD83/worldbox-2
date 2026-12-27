@@ -62,8 +62,8 @@ fn usual(app: &mut App) {
     let c = &mut app.choices;
     match app.option_tab {
         0 => (c.hud, c.scale, c.names, c.borders, c.notices, c.shake, c.calm, c.numbers) = (d.hud, d.scale, d.names, d.borders, d.notices, d.shake, d.calm, d.numbers),
-        1 => (c.fullscreen, c.limit, c.shadows, c.bloom, c.clouds) = (d.fullscreen, d.limit, d.shadows, d.bloom, d.clouds),
-        2 => (c.master, c.effects, c.ambient) = (d.master, d.effects, d.ambient),
+        1 => (c.fullscreen, c.limit, c.shadows, c.bloom, c.clouds, c.day) = (d.fullscreen, d.limit, d.shadows, d.bloom, d.clouds, d.day),
+        2 => (c.master, c.effects, c.ambient, c.music) = (d.master, d.effects, d.ambient, d.music),
         _ => {
             app.keys = usual_bindings();
             c.keep_bindings(&app.keys);
@@ -114,6 +114,7 @@ fn video(p: &mut Page, c: &mut Choices) {
     switch(p, "shadows", &mut c.shadows);
     switch(p, "bloom", &mut c.bloom);
     switch(p, "clouds", &mut c.clouds);
+    switch(p, "day", &mut c.day);
     let [w, h] = p.kit.size;
     let text = p.kit.texts.fill("video.about", &[&w.to_string(), &h.to_string()]);
     let r = room(p, a(44.0));
@@ -123,7 +124,7 @@ fn video(p: &mut Page, c: &mut Choices) {
 }
 
 fn sound(p: &mut Page, c: &mut Choices) {
-    for (id, v) in [("master", &mut c.master), ("effects", &mut c.effects), ("ambient", &mut c.ambient)] {
+    for (id, v) in [("master", &mut c.master), ("music", &mut c.music), ("effects", &mut c.effects), ("ambient", &mut c.ambient)] {
         let (label, tip) = (p.t(&format!("opt.{id}")), p.t(&format!("opt.{id}.tip")));
         let mut whole = (*v * 100.0).round();
         if p.tip(tip).slider(id, &label, &mut whole, 0.0..=100.0, 5.0, percent) {

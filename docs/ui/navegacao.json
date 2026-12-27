@@ -1,7 +1,7 @@
 {
   "mouse": {
     "telas": 20,
-    "usados": 2660,
+    "usados": 2915,
     "problemas": [],
     "lugares": [
       "create",
@@ -28,7 +28,7 @@
   },
   "teclado": {
     "telas": 20,
-    "usados": 2303,
+    "usados": 2510,
     "problemas": [],
     "lugares": [
       "create",
@@ -55,7 +55,7 @@
   },
   "controle": {
     "telas": 20,
-    "usados": 2231,
+    "usados": 2411,
     "problemas": [],
     "lugares": [
       "create",

@@ -133,7 +133,7 @@ fn sheet(p: &mut Page, app: &mut App, r: Rect) -> f32 {
         let x = r.left() + a(60.0);
         let big = look::width(pen.painter, &title, Size::Head) <= a(148.0);
         let title = look::clip(pen.painter, &title, if big { Size::Head } else { Size::Text }, a(148.0));
-        look::say(pen, x, r.top() + a(17.0), 0.0, &title, if big { Size::Head } else { Size::Text }, look::INK);
+        look::say(pen, x, r.top() + a(16.0), 0.0, &title, if big { Size::Head } else { Size::Text }, look::INK);
         for (k, line) in under.iter().enumerate() {
             let line = look::clip(pen.painter, line, Size::Text, a(WIDE - 68.0));
             look::say(pen, x, r.top() + a(36.0 + 14.0 * k as f32), 0.0, &line, Size::Text, look::SOFT);

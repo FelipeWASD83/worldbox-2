@@ -10,6 +10,8 @@ Todo o desenho do jogo é pixel art feito por código, em `crates/game/src/art/`
 - **Construção tem profundidade só para trás, nunca para o lado** (decisão do Felipe): vê-se a frente e o telhado. A inclinação é
   `RISE`, em `solid.rs`, escolhida comparando 0,4, 0,6, 0,8 e 1,0 dentro do jogo.
 - **Âncora na base, no meio.** A coisa fica de pé no tile dela e o resto sobe por cima dos vizinhos.
+- **Ser vivo é pequeno** (`art/small.rs`), desenhado para o tamanho em que aparece, e não encolhido.
+- **A figura assenta no chão** (`seated`, em `pen.rs`): a base perde o contorno preto, ganha a cor da terra e uma sombra rente.
 - **Contorno escuro de um pixel**, tons chapados, luz vinda do alto à esquerda, sombra em pontilhado.
 - **Tudo olha para a direita.** Para a esquerda é o espelho, feito na hora.
 - **Animação em passos**, nunca deslizando: parado, passos, preparar o golpe, bater e descansar.
@@ -23,12 +25,14 @@ Todo o desenho do jogo é pixel art feito por código, em `crates/game/src/art/`
 |---|---|
 | Pincel de pixel (formas, contorno, luz, pontilhado) | `art/pen.rs` |
 | Árvores, arbustos, pedras, minérios | `art/nature.rs` |
-| Povos, bichos, monstros, roupa, armas, barcos e passos | `art/beings.rs` |
+| Povos, bichos, monstros, roupa, armas, barcos e passos | `art/beings.rs`, com os bichos pequenos em `art/small.rs` |
 | Construções, por material e por povo | `art/buildings.rs`, montadas com os sólidos de `art/solid.rs` |
 | Ícones da interface | `art/icons.rs` |
 | Brinquedos do menu | `art/molds.rs` |
 | Chão, água, neve, estrada, lavoura, fronteira | `world/terrain.wgsl` e `world/looks.rs` |
 | Fogo, fumaça, raio, explosão, nuvem | `world/objects.rs` e `world/sprites.wgsl` |
+| Desastres (meteoro, tornado, onda, buraco negro...) | `world/disasters.rs` |
+| Luz do dia e da noite | `sun`, em `app.rs`; as janelas acesas são os pixels marcados por `lamps`, em `art/buildings.rs` |
 
 ## Para ver tudo de uma vez
 

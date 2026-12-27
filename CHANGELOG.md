@@ -2,6 +2,37 @@
 
 A versão mais nova fica em cima. Ela mora aqui e no `Cargo.toml` (até a 2.1.1, no `package.json`), sempre com o mesmo número.
 
+## 4.0.0 (27/12/2026)
+
+O mundo ganhou som de verdade, música, noite, desastres que se veem chegar e um chão novo.
+
+**Os mundos salvos continuam abrindo.** Ao abrir um deles, as ruas das aldeias são traçadas de novo. Já uma **semente** agora dá outro mundo: o terreno mudou desde a primeira linha.
+
+**Novo**
+
+- **Oito músicas**, compostas para o jogo e tocadas por instrumentos feitos em código: uma para o menu, uma para cada estação, uma para a noite e duas para a guerra, que entram quando uma guerra é declarada. Entre uma e outra o mundo respira. O volume da música é separado, em Opções.
+- **Doze bichos:** galinha, vaca, cavalo, elefante, camelo, leão, macaco, jacaré, tartaruga, baleia, caranguejo e urso-polar. Cada um vive na terra dele, come o que é dele e foge de quem deve.
+- **Nove poderes de destruição:** bomba atômica, buraco negro, raio orbital, vulcão novo, chuva ácida, granizo, tempestade, gafanhotos e horda de zumbis.
+- **Dia e noite.** A luz fica dourada no fim da tarde e azul à noite, e as janelas acendem. Dá para desligar em Opções.
+- **Adiantar o tempo:** 1, 10 ou 50 anos de uma vez, com o progresso na tela e um botão de parar. No fim o jogo conta o que mudou.
+- **Desfazer.** O botão ao lado do pincel (ou `Z`) devolve o mundo inteiro para antes do último toque, várias vezes.
+- **Pincel redondo, quadrado e solto**, com o contorno do tamanho certo no mapa. `Shift` ou `Ctrl` com a roda do mouse muda o tamanho, e `Q` volta à ferramenta anterior.
+- **Cinco formatos de mundo:** continentes, uma terra só, arquipélago, mar no meio e duas terras. E um controle só para os rios.
+- **Aldeia encolhe, se junta e some.** Quem perde gente devolve terra, os últimos moradores mudam para a vizinha, e um reino de uma aldeia só pode entrar em paz para um maior. Aldeias do mesmo reino se ligam por estradas.
+
+**Mudou**
+
+- **Todos os sons foram refeitos**, em estéreo e com eco. Cada bicho tem a voz dele quando você chega perto, cada povo tem o seu jeito de falar, cada desastre tem o seu ronco, e há grilos à noite e martelos na vila.
+- **Os desastres levam tempo.** O meteoro cai do céu, o tornado anda, a onda corre terra adentro, o terremoto se espalha, a era do gelo e a seca avançam. No fim a crônica conta mortos e obras no chão.
+- **A geração de mundo foi refeita:** golfos, penínsulas, serras em cadeia, chuva que para na serra, rios que dão volta, gelo quebrado no mar. As bordas do mapa não são mais um quadro escuro: o mar fica raso na borda.
+- **As nuvens cobrem o mapa inteiro**, em frentes que nascem, andam e se desfazem. Antes ficavam só nas bordas.
+- **Bichos, gente e monstros são menores** no mapa, e tudo assenta no chão: a base das figuras tem terra e sombra, e o chão em volta das construções é batido.
+- **Aldeia com cara de aldeia:** praça no meio, ruas que se aproveitam em vez de uma por casa, lavoura junta em volta do moinho e muralha fechada, com portões e torres.
+- **O fogo da praça afasta fera.** Só um bicho faminto entra na aldeia atrás de gente. Antes os primeiros moradores de um povo podiam acabar na barriga de dois ursos, e um povo inteiro sumia em três de cada oito mundos.
+- Velocidades: meia, 1, 2, 4, 8 e 16. O relógio mostra o ano inteiro numa faixa com as quatro estações.
+- O chão queimado se recupera quando o mato volta. Antes um mundo velho acabava marrom.
+- Bicho procura a terra dele: pasta lá, tem cria lá, e quando uma caçada o leva para longe ele volta. Antes havia pinguim passeando no deserto.
+
 ## 3.2.1 (27/12/2026)
 
 **Corrigido**

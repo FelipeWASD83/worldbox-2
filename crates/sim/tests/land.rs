@@ -269,3 +269,20 @@ fn rivers_reach_the_sea() {
     });
     assert_eq!(alone, 0);
 }
+
+/// Penguins used to stroll across the desert and crocodiles over the snow. Most of each wild species is in its own land.
+#[test]
+fn animals_keep_to_their_land() {
+    let mut w = world("medio", "chk-casa", 4);
+    run(&mut w, 8000);
+    let c = &w.creatures;
+    let (mut all, mut home) = (0, 0);
+    for s in WILD_SPECIES {
+        let mine: Vec<usize> = (0..c.limit()).filter(|i| c.is_alive(*i) && c.species[*i] as usize == s).collect();
+        let at_home = mine.iter().filter(|i| SPECIES[s].biomes.contains(&(w.grid.biome[w.grid.idx(c.x[**i] as i32, c.y[**i] as i32)] as usize))).count();
+        println!("{} {at_home}/{}", SPECIES[s].id, mine.len());
+        all += mine.len();
+        home += at_home;
+    }
+    assert!(home * 100 >= all * 70, "{home} of {all}");
+}

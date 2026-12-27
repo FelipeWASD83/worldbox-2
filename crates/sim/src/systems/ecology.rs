@@ -7,6 +7,7 @@ use crate::creatures::state;
 use crate::data::*;
 use crate::events::Event;
 use crate::generation::water_factor;
+use crate::generation::biome_for;
 use crate::grid::Grid;
 use crate::js;
 use crate::systems::seasons::{self, by_season, season_of, under_snow};
@@ -114,6 +115,13 @@ fn grow(w: &mut World) {
             }
             let cap = fertility * 255.0;
             let before = g.vegetation[i];
+            // Burnt ground heals once the grass is back, each tile at its own time. It used to stay ashes for
+            // good, and an old world ended up dark brown.
+            if g.biome[i] as usize == biome::ASHES && before as f64 >= cap * (0.4 + g.hue[i] as f64 / 430.0) {
+                g.biome[i] = biome_for(g.alt[i] as i32, g.temp[i] as i32, g.humidity[i] as i32) as u8;
+                g.mark_dirty(x as i32, y as i32);
+                continue;
+            }
             if before as f64 >= cap {
                 continue;
             }

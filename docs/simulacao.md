@@ -540,11 +540,12 @@ tesouro do reino e barateia a compra de quem o tem.
 
 ### Som e animação
 
-O som (`src/ui/som.ts`) é todo sintetizado pelo Web Audio, sem arquivo:
-ambiente de vento, chuva, mar e fogo tirado do que **está na tela**, e um som
-curto por acontecimento do barramento. Só toca depois do primeiro clique ou
-tecla (regra do navegador). Volume e mudo ficam no `localStorage`, que é
-preferência da janela e não do mundo.
+O som mora em `crates/game/src/sound/` e é todo sintetizado, sem arquivo: `synth.rs` tem os instrumentos (ruído filtrado,
+corda dedilhada, arco, flauta, trompa, sino, garganta e eco), `effects.rs` os acontecimentos, os botões e os lugares,
+`voices.rs` a voz de cada espécie e `music.rs` as músicas, escritas em graus da escala. O teste confere que todo compasso
+fecha, que nota longa pertence ao acorde e que os instrumentos estão afinados. Tudo é feito numa thread à parte, os botões
+primeiro, para a janela não esperar; a música é tocada na hora em que é pedida. Para virar arquivo e medir:
+`KEEP=<pasta> cargo test -p worldbox2 --lib keep -- --ignored`.
 
 A animação (`quadrosDe`, em `render/moldes.ts`) gera dois quadros de passo de
 cada molde parado, sem desenho à mão: pernas, asa, rabo ou onda, conforme a
@@ -957,3 +958,69 @@ Depois da tabela, `COMMON_ENEMY` desceu de 7 para 5. Com o valor final, `lab bal
 deu 39% de fatia do maior povo, nenhum povo sumido, 26 negócios e 16 guerras por mundo. Em quarenta mil ticks (três
 sementes, ainda com 7) um povo sumiu em um dos mundos e outro teve mais de cem guerras: a partida muito longa é o que falta
 acalmar.
+
+---
+
+## 6. O que mudou na 4.0
+
+### O terreno
+
+`generation.rs`. As terras nascem de formas (`Shape`: centro, eixos e inclinação de cada uma) misturadas ao ruído, e não só do
+ruído com uma queda na borda. O que precisou de cuidado:
+
+- **A borda.** A queda antiga descia até o mar mais fundo e virava um quadro escuro em volta do mapa. Agora só a última faixa
+  afunda, por uma linha que ondula, e o fundo volta a ficar **raso** perto do fim do mundo.
+- **A régua do fundo** é o que a maior parte do mar tem, e não o ponto mais fundo: um buraco na borda deixava o oceano todo claro.
+- **Serra só onde já há terra**, em cadeias. O vento de cada mundo segura a chuva de um lado delas.
+- **Praia com largura fixa em tiles**, e não por altura: num planeta, a costa mansa virava areia por uma aldeia inteira.
+- **Os rios** corriam em linhas paralelas em degraus largos do relevo; uma irregularidade que não se vê faz a água dar volta.
+
+### As nuvens
+
+Nasciam na borda de onde o vento vem, e num mundo grande morriam antes de chegar ao meio. Agora nascem em qualquer lugar, em
+frentes, abrem e fecham aos poucos, e a fatia do chão que elas cobrem é a mesma em todo tamanho de mapa. Usam uma sequência de
+números própria e não estão no save.
+
+### Os desastres
+
+`disasters.rs`. O poder só põe o desastre na lista (`w.disasters`, no save); o estrago acontece a cada tick, até o fim da vida
+dele. Assim o meteoro cai, o tornado anda e a onda corre. São no máximo `MAX_DISASTERS` ao mesmo tempo. Os eventos de
+impacto e de fim nunca são cortados pelo limite de eventos que a janela ouve: sem isso o cogumelo da bomba sumia.
+
+### As aldeias
+
+- **Ruas** (`urbanism.rs`): cada porta se liga à rua mais perto, por um caminho que desvia de casa, mata e água. Antes cada obra
+  abria a sua até a praça, e um terço da aldeia era estrada. Save antigo tem as ruas retraçadas uma vez (`"ruas": 1`).
+- **Muralha** (`walls.rs`): uma linha só, entre dois anéis de lotes, com portão de cada lado.
+- **Laços** (`bonds.rs`): estrada entre vilas, terra devolvida por quem encolhe, sobreviventes que se mudam e reino pequeno que
+  entra num maior. Antes as aldeias mortas ficavam de pé com um morador.
+- **Chão queimado** sara quando o mato volta (`ecology.rs`).
+
+### Fera e aldeia
+
+Com o urso-polar e o leão no mundo, os doze fundadores de um povo viravam comida antes da primeira casa: em 8 sementes de
+20 mil ticks, sumia pelo menos um dos quatro povos em 3 delas. Duas regras resolveram: a fera ignora quem está a menos de
+`FIRE_KEEPS_OFF` da praça enquanto a fome dela não passa de `FIRE_FEARED_BELOW`, e urso-polar não come gente. Depois disso,
+em 16 sementes sumiu 1 povo (`lab balance`, prefixos `fim` e `nov`), e a parte média de cada um ficou entre 21% e 29%.
+
+Quem come quem está escrito duas vezes em `tables.rs`: na lista `prey` de cada espécie e na tabela `SP_HUNTS`, que é a que
+o jogo lê. Mudar só a primeira não muda nada. O teste `who_hunts_whom_is_said_once` acusa.
+
+### Bicho na terra dele
+
+Só preferir a própria terra ao passear não segurava ninguém: a caça e a fome levavam para longe, e lá o bicho ficava e tinha cria (depois
+de seis mil ticks, 38% dos camelos e nenhum jacaré estavam em casa). Três regras juntas resolveram: quem está fora procura o caminho de volta em
+pontos cada vez mais longe (`WAY_HOME_LOOKS`), o pasto da própria terra vale mais (`HOME_GRASS`) e longe dela quase não há cria (`MATING_AWAY`).
+Em oito mil ticks, 79% dos bichos ficam em casa; o teste `animals_keep_to_their_land` pede 70%. A posição de quem voa pode sair do mapa: prender
+com `clamp_x` e `clamp_y` antes de `idx`.
+
+### Medidas (27/12/2026, `lab pulse`, as mesmas 8 sementes da tabela da 3.2)
+
+578 pessoas no fim, 2,1 aldeias conquistadas, 17,5 negócios, 1,0 aliança assinada, 13,8 guerras, 2,9 aldeias de nível 4 ou mais, 43% de fatia
+do maior povo, 28 mortos de fome dentro da aldeia. O terreno das sementes é outro, então a comparação com a 3.2 é só de ordem de grandeza: há
+menos gente e menos comércio, e a guerra e a conquista seguem iguais.
+
+### Desfazer e adiantar
+
+As duas coisas são da janela (`worker.rs`), não da simulação. Desfazer guarda cópias do `World` inteiro, até 700 MB (de 1 a 24
+passos, conforme o tamanho do mapa), uma por toque. Adiantar roda os ticks no ritmo que a máquina aguenta e fica calado até o fim.

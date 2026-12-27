@@ -11,12 +11,14 @@ use crate::js;
 use crate::ordered::{OrdMap, OrdSet, TileSet};
 use crate::rng::Rng;
 use crate::spatial::SpatialIndex;
-use crate::systems::{self, genetics, housing::Homes, paths::Routes, urbanism};
+use crate::systems::{self, disasters::Disaster, genetics, housing::Homes, paths::Routes, urbanism};
 
 /// Logic ticks per second at speed 1.
 pub const TICKS_PER_SECOND: f64 = 20.0;
 /// Speeds the interface offers.
-pub const SPEEDS: [u32; 5] = [0, 1, 2, 4, 8];
+pub const SPEEDS: [f64; 7] = [0.0, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0];
+/// Where 1 is in the list.
+pub const USUAL_SPEED: usize = 2;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct MapSize {
@@ -96,6 +98,11 @@ pub struct Village {
     pub stone_bonus: f64,
 }
 
+/// The village where the crown goes when the capital is lost, or -1.
+pub fn largest(villages: &[Village], of: &[usize]) -> i32 {
+    of.iter().max_by_key(|v| villages[**v].population).map_or(-1, |v| *v as i32)
+}
+
 /// Most tiles a village of that level may hold.
 pub fn territory_limit(level: i32) -> i32 {
     let r = bal::LEVEL_RADIUS[(level as usize).min(bal::LEVEL_RADIUS.len() - 1)] as f64;
@@ -164,7 +171,7 @@ pub const GRUDGE_PER_BETRAYAL: f64 = 18.0;
 /// Ceiling, so a long war does not lock two peoples in eternal hatred.
 pub const GRUDGE_MAX: f64 = 100.0;
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Stats {
     pub population: i32,
     pub by_species: [i32; SPECIES_COUNT],
@@ -174,6 +181,13 @@ pub struct Stats {
     pub water_tiles: i32,
     pub land_tiles: i32,
     pub fires: i32,
+}
+
+impl Default for Stats {
+    fn default() -> Self {
+        // an array this long has no default of its own
+        Stats { population: 0, by_species: [0; SPECIES_COUNT], villages: 0, realms: 0, wars: 0, water_tiles: 0, land_tiles: 0, fires: 0 }
+    }
 }
 
 /// A bomb of lava in the air.
@@ -242,6 +256,7 @@ pub const FAMILY_WOOD: usize = 0;
 pub const FAMILY_FOOD: usize = 1;
 pub const FAMILY_STONE: usize = 2;
 
+#[derive(Clone)]
 pub struct World {
     pub grid: Grid,
     pub creatures: Creatures,
@@ -276,6 +291,8 @@ pub struct World {
     /// Center tile of each crater.
     pub volcanoes: Vec<usize>,
     pub bombs: Vec<Bomb>,
+    /// Those that last: a tornado, a wave, a meteor still falling.
+    pub disasters: Vec<Disaster>,
     pub next_family: i32,
     pub clouds: Vec<Cloud>,
     pub boats: Vec<Boat>,
@@ -326,6 +343,7 @@ impl World {
             ground_full: [false; 3],
             volcanoes: Vec::new(),
             bombs: Vec::new(),
+            disasters: Vec::new(),
             next_family: 0,
             clouds: Vec::new(),
             boats: Vec::new(),
@@ -561,7 +579,7 @@ impl World {
         {
             r.villages.retain(|k| *k != id);
             if r.capital == id as i32 {
-                r.capital = r.villages.first().map_or(-1, |k| *k as i32);
+                r.capital = largest(&self.villages, &r.villages);
             }
             if r.villages.is_empty() {
                 self.extinguish_realm(realm as usize);
@@ -896,7 +914,7 @@ impl World {
         for s in WILD_SPECIES {
             weight += SPECIES[s].frequency;
         }
-        let total = (self.creatures.capacity as f64 * 0.2).min((self.grid.total as f64 / 950.0) * density * 16.0);
+        let total = (self.creatures.capacity as f64 * 0.24).min((self.grid.total as f64 / 720.0) * density * 16.0);
         for s in WILD_SPECIES {
             let share = SPECIES[s].frequency / weight;
             self.species_cap[s] = 12f64.max(js::round(total * share)) as i32;

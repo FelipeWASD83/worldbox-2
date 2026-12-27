@@ -307,6 +307,8 @@ impl Pen {
     pub fn shrunk(&self, px: f32) -> Self {
         let mut out = Self::with_scale(self.size.0, self.size.1, px, PAD);
         let k = self.px / px;
+        // an eye is the one thing that may never go
+        let eye = hex(0x1d1626).sk().premultiply().to_color_u8();
         let (w, h) = (out.map.width() as i32, out.map.height() as i32);
         let (sw, sh) = (self.map.width() as i32, self.map.height() as i32);
         for y in 0..h {
@@ -325,7 +327,7 @@ impl Pen {
                     }
                 }
                 // rare dark pixels are eyes: they win a tie
-                if let Some(s) = seen.iter().max_by_key(|s| (s.1, 765 - s.0.red() as i32 - s.0.green() as i32 - s.0.blue() as i32)) {
+                if let Some(s) = seen.iter().max_by_key(|s| (s.0 == eye, s.1, 765 - s.0.red() as i32 - s.0.green() as i32 - s.0.blue() as i32)) {
                     out.map.pixels_mut()[(y * w + x) as usize] = s.0;
                 }
             }
@@ -375,6 +377,25 @@ impl Pen {
                 d[k] = (d[k] as f32 * (1.0 - a) + s[k] as f32 * cover).round().min(d[3] as f32) as u8;
             }
         }
+    }
+
+    /// The line under the foot becomes shade on the ground: with ink all around, a thing looked like a sticker laid over
+    /// the map. Only the lowest rows change, so the belly of an animal keeps its line.
+    pub fn seated(mut self) -> Self {
+        let (w, h) = (self.map.width() as i32, self.map.height() as i32);
+        let old = self.map.pixels().to_vec();
+        let solid = |x: i32, y: i32| x >= 0 && x < w && y >= 0 && y < h && old[(y * w + x) as usize].alpha() > 200;
+        let shade = C(0.05, 0.04, 0.10, 0.50).sk().premultiply().to_color_u8();
+        for y in h - 3..h {
+            for x in 0..w {
+                // ink with nothing below it, and what is right beside it on the last row
+                let foot = solid(x, y) && !solid(x, y + 1) && (y == h - 1 || !(1..3).any(|d| solid(x, y + d)));
+                if foot && solid(x, y - 1) {
+                    self.map.pixels_mut()[(y * w + x) as usize] = shade;
+                }
+            }
+        }
+        self
     }
 
     /// One dark pixel around the silhouette, in the colour of the picture itself.

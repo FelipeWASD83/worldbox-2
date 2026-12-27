@@ -8,9 +8,10 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use sim::commands::{self, Reply};
-use sim::data::TECHS;
+use sim::data::{TECHS, TICKS_PER_YEAR};
 use sim::events::Event;
 use sim::generation;
+use sim::powers::Tip;
 use sim::world::{SPEEDS, TICKS_PER_SECOND, World};
 
 use crate::chronicle::{Line, Writer};
@@ -35,7 +36,13 @@ pub enum Order {
     Load(PathBuf),
     Save(PathBuf),
     Speed(usize),
-    Power { power: usize, x: f64, y: f64, radius: f64, species: usize },
+    /// The next orders are one stroke: the world is kept as it is now, to be taken back.
+    Mark,
+    /// The world goes back to where the last mark was.
+    Undo,
+    /// So many steps as fast as the machine can. None stops it.
+    Skip(i64),
+    Power { power: usize, x: f64, y: f64, radius: f64, species: usize, tip: Tip },
     PickAt { x: f64, y: f64, reach: f64 },
     Pick(Pick),
     Focus { village: usize, focus: usize },
@@ -61,6 +68,8 @@ pub enum News {
     /// The selected being died, or the village fell.
     Gone(Word),
     Tale(Line),
+    /// The world went back, and with it this many lines of the chronicle.
+    Undone(usize),
 }
 
 #[derive(Default)]
@@ -80,6 +89,10 @@ pub struct Shared {
     /// Steps of the simulation in the last second, and what each one costs.
     pub ticks: f32,
     pub cost_ms: f32,
+    /// Strokes that can be taken back.
+    pub undo: usize,
+    /// Steps done and steps asked, while time runs ahead.
+    pub skipping: Option<(i64, i64)>,
 }
 
 pub struct Worker {
@@ -166,7 +179,22 @@ struct Life {
     tales: VecDeque<Line>,
     last_facts: Instant,
     counted: (Instant, u32, Duration),
+    /// The world before each of the last strokes, and how many lines had been written.
+    past: VecDeque<(Box<World>, usize)>,
+    written: usize,
+    skip: Option<Skip>,
+    shown: Instant,
 }
+
+struct Skip {
+    done: i64,
+    total: i64,
+    people: i32,
+    realms: i32,
+}
+
+/// Memory for the worlds kept to undo: the bigger the world, the fewer of them.
+const PAST_BYTES: usize = 700_000_000;
 
 /// Longest stretch of steps without looking at the orders.
 const STRETCH: Duration = Duration::from_millis(14);
@@ -187,6 +215,10 @@ impl Life {
             tales: VecDeque::new(),
             last_facts: now,
             counted: (now, 0, Duration::ZERO),
+            past: VecDeque::new(),
+            written: 0,
+            skip: None,
+            shown: now,
         }
     }
 
@@ -194,9 +226,15 @@ impl Life {
         let mut last = Instant::now();
         loop {
             // The screen is fed at most sixty times each second, and at least once for each step.
-            let period = (1.0 / (TICKS_PER_SECOND * f64::from(SPEEDS[self.speed]).max(1.0))).max(1.0 / 60.0);
-            let running = self.speed > 0 && self.world.is_some();
-            let rest = if running { Duration::from_secs_f64(period).saturating_sub(last.elapsed()) } else { Duration::from_millis(400) };
+            let period = (1.0 / (TICKS_PER_SECOND * SPEEDS[self.speed].max(0.5))).max(1.0 / 60.0);
+            let ahead = self.skip.is_some() && self.world.is_some();
+            let running = self.speed > 0 && self.world.is_some() && !ahead;
+            let rest = if ahead {
+                Duration::ZERO
+            } else if running { Duration::from_secs_f64(period).saturating_sub(last.elapsed())
+            } else {
+                Duration::from_millis(400)
+            };
             let mut obeyed = 0;
             let mut next = match orders.recv_timeout(rest) {
                 Ok(o) => Some(o),
@@ -211,9 +249,19 @@ impl Life {
                 obeyed += 1;
                 next = orders.try_recv().ok();
             }
+            if self.skip.is_some() && self.world.is_some() {
+                self.hurry();
+                (last, self.debt) = (Instant::now(), 0.0);
+                // twenty pictures a second are enough while it runs ahead
+                if obeyed > 0 || self.skip.is_none() || self.shown.elapsed() > Duration::from_millis(50) {
+                    self.shown = Instant::now();
+                    self.publish(true, 0.05, obeyed);
+                }
+                continue;
+            }
             let mut stepped = 0;
             if running && last.elapsed().as_secs_f64() >= period * 0.95 {
-                self.debt = (self.debt + last.elapsed().as_secs_f64() * TICKS_PER_SECOND * f64::from(SPEEDS[self.speed])).min(16.0);
+                self.debt = (self.debt + last.elapsed().as_secs_f64() * TICKS_PER_SECOND * SPEEDS[self.speed]).min(16.0);
                 last = Instant::now();
                 while self.debt >= 1.0 {
                     self.debt -= 1.0;
@@ -242,14 +290,64 @@ impl Life {
         self.listen();
     }
 
+    /// A stretch of the steps asked to run ahead.
+    fn hurry(&mut self) {
+        let start = Instant::now();
+        while start.elapsed() < STRETCH {
+            let Some(s) = &mut self.skip else { return };
+            if s.done >= s.total {
+                return self.end_skip();
+            }
+            s.done += 1;
+            self.step();
+        }
+    }
+
+    fn end_skip(&mut self) {
+        let (Some(s), Some(w)) = (self.skip.take(), &mut self.world) else { return };
+        w.recompute_stats();
+        let years = (s.done as f64 / TICKS_PER_YEAR as f64).round();
+        let holes = vec![("years", num(years)), ("before", num(s.people)), ("after", num(w.stats.population)), ("realms_before", num(s.realms)), ("realms_after", num(w.stats.realms))];
+        self.news.push(News::Said(fill(if years == 1.0 { "skip.done.one" } else { "skip.done" }, holes)));
+    }
+
+    /// Keeps the world of now, and forgets the oldest ones when they no longer fit.
+    fn mark(&mut self) {
+        let Some(w) = &self.world else { return };
+        let bytes = w.grid.total * 28 + w.creatures.capacity * 220;
+        let most = (PAST_BYTES / bytes.max(1)).clamp(1, 24);
+        while self.past.len() >= most {
+            self.past.pop_front();
+        }
+        self.past.push_back((w.clone(), self.written));
+    }
+
+    fn undo(&mut self) {
+        let Some((mut w, written)) = self.past.pop_back() else { return };
+        w.grid.mark_all_dirty();
+        self.world = Some(w);
+        self.skip = None;
+        self.debt = 0.0;
+        self.tales.clear();
+        self.heard.clear();
+        self.news.push(News::Undone(self.written - written));
+        self.written = written;
+    }
+
     fn listen(&mut self) {
         let Some(w) = &mut self.world else { return };
         for e in w.take_events() {
             if let Some(line) = self.writer.write(w, &e) {
                 self.tales.push_back(line);
+                self.written += 1;
             }
             let quiet = matches!(e, Event::Born { .. } | Event::Trade { .. } | Event::NewRuler { .. } | Event::BoatDocked { .. });
-            if !quiet && self.heard.len() < 96 {
+            // a bomb lights so many fires that it would not be heard itself
+            let always = matches!(e, Event::Impact { .. } | Event::Eruption { .. } | Event::DryLightning { .. } | Event::PowerUsed { .. });
+            if self.skip.is_some() {
+                continue;
+            }
+            if always || (!quiet && self.heard.len() < 96) {
                 self.heard.push(e);
             }
         }
@@ -259,6 +357,8 @@ impl Life {
         self.world = Some(Box::new(w));
         self.id += 1;
         (self.pick, self.writer, self.debt) = (Pick::None, Writer::default(), 0.0);
+        self.past.clear();
+        (self.skip, self.written) = (None, 0);
         self.tales.clear();
         self.heard.clear();
         self.news.push(News::Arrived);
@@ -275,6 +375,16 @@ impl Life {
             },
             Order::Speed(s) => self.speed = s.min(SPEEDS.len() - 1),
             Order::Quit => {}
+            Order::Mark => self.mark(),
+            Order::Undo => self.undo(),
+            Order::Skip(0) => self.end_skip(),
+            Order::Skip(total) => {
+                self.mark();
+                if let Some(w) = &mut self.world {
+                    w.recompute_stats();
+                    self.skip = Some(Skip { done: 0, total, people: w.stats.population, realms: w.stats.realms });
+                }
+            }
             _ => self.touch(o),
         }
     }
@@ -288,7 +398,7 @@ impl Life {
                 Ok(()) => self.news.push(News::Saved(path)),
                 Err(e) => self.news.push(News::Failed(fill("fail.save", vec![("why", raw(e.to_string()))]))),
             },
-            Order::Power { power, x, y, radius, species } => sim::powers::use_power(w, power, x, y, radius, species),
+            Order::Power { power, x, y, radius, species, tip } => sim::powers::use_tool(w, power, x, y, radius, species, tip),
             Order::PickAt { x, y, reach } => self.pick = pick_at(w, x, y, reach),
             Order::Pick(p) => self.pick = p,
             Order::Focus { village, focus } if w.active_village(village as i32).is_some() => {
@@ -355,6 +465,8 @@ impl Life {
             self.counted = (Instant::now(), 0, Duration::ZERO);
         }
         out.world_id = self.id;
+        out.undo = self.past.len();
+        out.skipping = self.skip.as_ref().map(|s| (s.done, s.total));
         out.news.append(&mut self.news);
         out.news.extend(self.tales.drain(..).map(News::Tale));
         out.heard.append(&mut self.heard);
@@ -386,4 +498,53 @@ pub fn write_whole(path: &std::path::Path, text: &str) -> std::io::Result<()> {
     let beside = path.with_extension("new");
     std::fs::write(&beside, text)?;
     std::fs::rename(&beside, path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn life() -> Life {
+        let mut life = Life::new(Arc::new(Mutex::new(Shared::default())));
+        life.obey(Order::New { size: "pequeno", seed: "aurora".into(), options: Default::default() });
+        (0..300).for_each(|_| life.step());
+        life
+    }
+
+    fn state(l: &Life) -> (i64, String) {
+        let w = l.world.as_ref().expect("a world");
+        (w.tick, sim::save::pack(w))
+    }
+
+    #[test]
+    fn a_stroke_is_taken_back_whole() {
+        let mut l = life();
+        let before = state(&l);
+        l.obey(Order::Mark);
+        let meteor = sim::powers::by_id("meteoro").expect("it exists");
+        let [w, h] = [l.world.as_ref().unwrap().grid.width, l.world.as_ref().unwrap().grid.height];
+        for k in 1..4 {
+            l.obey(Order::Power { power: meteor, x: (w / 4 * k) as f64, y: (h / 2) as f64, radius: 9.0, species: 0, tip: Tip::Round });
+        }
+        (0..120).for_each(|_| l.step());
+        assert!(state(&l) != before);
+        l.obey(Order::Undo);
+        assert!(state(&l) == before, "the world is not the one of before");
+        l.obey(Order::Undo);
+        assert!(state(&l) == before, "with nothing to take back, nothing happens");
+    }
+
+    #[test]
+    fn time_runs_ahead_and_stops_where_asked() {
+        let mut l = life();
+        let from = l.world.as_ref().unwrap().tick;
+        l.obey(Order::Skip(TICKS_PER_YEAR));
+        while l.skip.is_some() {
+            l.hurry();
+        }
+        assert_eq!(l.world.as_ref().unwrap().tick, from + TICKS_PER_YEAR);
+        assert!(l.news.iter().any(|n| matches!(n, News::Said(_))));
+        l.obey(Order::Undo);
+        assert_eq!(l.world.as_ref().unwrap().tick, from);
+    }
 }

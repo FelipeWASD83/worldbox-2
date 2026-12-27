@@ -7,10 +7,14 @@ use sim::data::building as b;
 use sim::data::species as sp;
 
 pub const VARIANTS: usize = 4;
+/// The variant of a wall that runs up the screen.
+pub const WALL_ALONG: usize = 1;
+/// Depth of that piece: enough for each one to reach the foot of the next.
+const WALL_DEPTH: f32 = 34.0;
 
 /// Width and height of the picture in tiles.
 pub const SIZE: [(f32, f32); 22] = [
-    (1.9, 1.4), (2.8, 3.4), (3.3, 3.7), (2.1, 2.1), (1.5, 1.6), (1.4, 4.0), (5.3, 6.0), (3.7, 2.4), (3.0, 2.6), (2.7, 3.4), (3.6, 2.6),
+    (1.9, 1.4), (2.8, 3.4), (3.3, 3.7), (2.1, 2.1), (1.9, 2.9), (1.4, 4.0), (5.3, 6.0), (3.7, 2.4), (3.0, 2.6), (2.7, 3.4), (3.6, 2.6),
     (3.5, 4.5), (3.6, 4.3), (3.1, 3.0), (3.6, 4.2), (3.8, 3.5), (3.5, 3.2), (1.2, 2.0), (2.0, 4.3), (5.2, 3.1), (4.9, 4.1), (1.2, 1.5),
 ];
 
@@ -284,6 +288,17 @@ pub fn building(kind: usize, material: usize, species: usize, variant: usize) ->
     building_at(kind, material, species, variant, TILE_PX)
 }
 
+/// Marks what has a light of its own with an alpha a little short of whole, which the shader looks for: the
+/// panes of the windows and the mouths of the forges, or the whole picture.
+pub fn lamps(p: &mut Pen, all: bool) {
+    let warm = [b'Y', b'y', b'o'].map(|k| letter(k, hex(0)).map_or([0; 3], |c| [c.0, c.1, c.2].map(|v| (v * 255.0).round() as u8)));
+    for q in p.map.data_mut().chunks_exact_mut(4).filter(|q| q[3] == 255) {
+        if all || warm.iter().any(|w| (0..3).all(|k| q[k].abs_diff(w[k]) < 3)) {
+            q[3] = 245;
+        }
+    }
+}
+
 /// Where the smoke comes out, in tiles from the foot of the picture.
 pub fn smoke(kind: usize, species: usize, variant: usize) -> Option<(f32, f32)> {
     let mut site = Site { s: Solid::default(), flags: Vec::new(), st: style(1, species) };
@@ -319,7 +334,28 @@ pub fn building_at(kind: usize, material: usize, species: usize, variant: usize,
     if kind != b::FARM {
         p.outline();
     }
+    if kind == b::WALL && px >= TILE_PX {
+        open_ends(&mut p, variant == WALL_ALONG);
+    }
     p
+}
+
+/// Takes the line off the two ends of a piece of wall, so the next one goes on from it.
+fn open_ends(p: &mut Pen, along: bool) {
+    let (w, h) = (p.map.width() as usize, p.map.height() as usize);
+    let full = |px: &[u8], x: usize, y: usize| px[(y * w + x) * 4 + 3] > 0;
+    let px = p.map.data_mut();
+    if along {
+        for x in 0..w {
+            let ends = [(0..h).find(|y| full(px, x, *y)), (0..h).rev().find(|y| full(px, x, *y))];
+            ends.into_iter().flatten().for_each(|y| px[(y * w + x) * 4..][..4].fill(0));
+        }
+    } else {
+        for y in 0..h {
+            let ends = [(0..w).find(|x| full(px, *x, y)), (0..w).rev().find(|x| full(px, *x, y))];
+            ends.into_iter().flatten().for_each(|x| px[(y * w + x) * 4..][..4].fill(0));
+        }
+    }
 }
 
 /// Puts up one building and says where its smoke comes out, if it has any.
@@ -368,11 +404,22 @@ fn raise(t: &mut Site, kind: usize, material: usize, variant: usize) -> Option<[
         }
         b::WALL => {
             let c = Skin { ramp: st.wall.ramp.mix(STONE, 0.6), cloth: Cloth::Blocks, lift: 0.0 };
-            t.s.block([0.0; 3], [20.0, 15.0, 8.0], c, c, &[]);
             let plain = Skin { cloth: Cloth::Flat, ..c };
-            t.s.block([-0.5, 15.0, -1.0], [21.0, 2.0, 10.0], plain, plain.lift(-0.05), &[]);
-            for x in [0.0, 8.0, 16.0] {
-                t.s.block([x, 17.0, -1.0], [4.0, 4.0, 3.0], plain, plain, &[]);
+            // one tile of wall from edge to edge: across the screen, or along it
+            if variant == WALL_ALONG {
+                t.s.block([8.0, 0.0, 0.0], [9.0, 15.0, WALL_DEPTH], c, c, &[]);
+                t.s.block([7.0, 15.0, 0.0], [11.0, 2.0, WALL_DEPTH], plain, plain.lift(-0.05), &[]);
+                for z in [2.0, 14.0, 26.0] {
+                    for x in [7.0, 15.0] {
+                        t.s.block([x, 17.0, z], [3.0, 4.0, 5.0], plain, plain, &[]);
+                    }
+                }
+            } else {
+                t.s.block([0.0; 3], [25.0, 15.0, 8.0], c, c, &[]);
+                t.s.block([0.0, 15.0, -1.0], [25.0, 2.0, 10.0], plain, plain.lift(-0.05), &[]);
+                for x in [0.0, 8.0, 16.0] {
+                    t.s.block([x + 2.0, 17.0, -1.0], [5.0, 4.0, 3.0], plain, plain, &[]);
+                }
             }
             None
         }

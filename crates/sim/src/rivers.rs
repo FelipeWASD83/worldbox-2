@@ -7,14 +7,17 @@
 use crate::data::biome;
 use crate::grid::{Grid, SEA_LEVEL};
 use crate::js;
+use crate::noise::Noise;
 use crate::rng::Rng;
 
 const BASE_RAIN: f64 = 1.0;
 /// Weight of the local humidity: puts the great rivers where they make sense.
 const RAIN_PER_HUMIDITY: f64 = 2.2;
-/// Flow from which the course becomes a river, per thousand land tiles, so every map size has the same
-/// density of rivers.
+/// Flow from which the course becomes a river, per thousand land tiles, so a small world
+/// has rivers too.
 const MIN_FLOW_PER_THOUSAND: f64 = 3.2;
+/// Land tiles of the medium map, the one the numbers here were tuned on.
+const MEDIUM_LAND: f64 = 33000.0;
 /// Flow that widens the river. The smaller, the wider.
 const FLOW_TO_WIDEN: f64 = 900.0;
 const MAX_RADIUS: f64 = 3.4;
@@ -27,7 +30,17 @@ const LAKE_FLOW_SHARE: f64 = 0.35;
 /// wets the banks.
 pub fn carve(g: &mut Grid, rng: &mut Rng, strength: f64) {
     let total = g.total;
-    let (level, order) = fill_depressions(g);
+    // The heights come in whole steps, and on a wide step the water ran straight to the sea, one river beside the
+    // other. A slight unevenness that the eye does not see gives it a way to wander.
+    let uneven = Noise::new(rng.u32());
+    let ground: Vec<f32> = (0..total)
+        .map(|i| {
+            let (x, y) = ((i % g.width) as f64, (i / g.width) as f64);
+            let bump = uneven.fbm(x / 9.0, y / 9.0, 3, 0.6, 2.0) + 0.5;
+            (g.alt[i] as f64 + if g.is_water(i) { 0.0 } else { bump * 2.6 }) as f32
+        })
+        .collect();
+    let (level, order) = fill_depressions(g, &ground);
 
     // The water follows the surface of the water and not the ground: it crosses a full hole instead of
     // dying in it.
@@ -62,12 +75,15 @@ pub fn carve(g: &mut Grid, rng: &mut Rng, strength: f64) {
     }
 
     // lakes: where the water had to rise above the ground to find a way out
-    let limit = (MIN_FLOW_PER_THOUSAND * land) / 1000.0;
+    // A bigger world has longer rivers and also more of them: by share alone a planet had a dozen.
+    let bigger = (land / MEDIUM_LAND).max(1.0);
+    let limit = (MIN_FLOW_PER_THOUSAND * land) / 1000.0 / bigger.powf(0.5);
+    let widest = MAX_RADIUS * bigger.powf(0.12);
     for i in 0..total {
         if g.is_water(i) {
             continue;
         }
-        let depth = level[i] as f64 - g.alt[i] as f64;
+        let depth = level[i] as f64 - ground[i] as f64;
         if depth < LAKE_MIN_DEPTH || (flow[i] as f64) < limit * LAKE_FLOW_SHARE {
             continue;
         }
@@ -85,7 +101,7 @@ pub fn carve(g: &mut Grid, rng: &mut Rng, strength: f64) {
             continue;
         }
         // the width comes from the root of the flow: with direct proportion every basin ended in an inner sea
-        let radius = MAX_RADIUS.min((flow[i] as f64 / FLOW_TO_WIDEN).sqrt());
+        let radius = widest.min((flow[i] as f64 / FLOW_TO_WIDEN / bigger.powf(0.3)).sqrt());
         dig(g, i, radius);
     }
 }
@@ -135,7 +151,7 @@ const EPSILON: f64 = 1e-4;
 /// Priority flood: starts at the sea and walks inland always by the lowest point not yet visited, raising
 /// whoever is below the level the water had to pass. Returns the height of the surface of the water and the
 /// tiles in exact rising order of it.
-fn fill_depressions(g: &Grid) -> (Vec<f32>, Vec<u32>) {
+fn fill_depressions(g: &Grid, ground: &[f32]) -> (Vec<f32>, Vec<u32>) {
     let mut level: Vec<f32> = vec![0.0; g.total];
     let mut visited = vec![false; g.total];
     let mut order = Vec::with_capacity(g.total);
@@ -164,7 +180,7 @@ fn fill_depressions(g: &Grid) -> (Vec<f32>, Vec<u32>) {
                 continue;
             }
             visited[j] = true;
-            level[j] = (g.alt[j] as f64).max(level[i as usize] as f64 + EPSILON) as f32;
+            level[j] = (ground[j] as f64).max(level[i as usize] as f64 + EPSILON) as f32;
             heap.push(j as u32, level[j]);
         }
     }

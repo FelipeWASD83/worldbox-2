@@ -5,12 +5,14 @@
 
 pub mod ai;
 pub mod boats;
+pub mod bonds;
 pub mod breeding;
 pub mod civilization;
 pub mod combat;
 pub mod contact;
 pub mod culture;
 pub mod diplomacy;
+pub mod disasters;
 pub mod ecology;
 pub mod economy;
 pub mod equip;
@@ -27,6 +29,7 @@ pub mod professions;
 pub mod seasons;
 pub mod urbanism;
 pub mod volcanoes;
+pub mod walls;
 pub mod weather;
 
 use crate::balance as bal;
@@ -65,6 +68,7 @@ pub fn pipeline() -> Vec<Entry> {
         entry("seasons", 5, seasons::run),
         entry("ecology", 1, ecology::run),
         entry("volcanoes", 1, volcanoes::run),
+        entry("disasters", 1, disasters::run),
         entry("weather", 2, weather::run),
         entry("boats", 2, boats::run),
         entry("gathering", 1, gathering::run),

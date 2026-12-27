@@ -5,7 +5,7 @@
 //! optimization that changes one of them changed the game.
 
 use crate::data::{SPECIES_COUNT, TECH_COUNT};
-use crate::generation::{Options, populate};
+use crate::generation::{Options, SHAPES, populate};
 use crate::powers;
 use crate::world::World;
 
@@ -190,6 +190,7 @@ pub fn fields(w: &World) -> Vec<(&'static str, Values<'_>)> {
     out.push(("ground_full", F64(w.ground_full.iter().map(|b| *b as u8 as f64).collect())));
     out.push(("volcanoes", F64(w.volcanoes.iter().map(|t| *t as f64).collect())));
     out.push(("bombs", F64(w.bombs.iter().flat_map(|b| [b.x, b.y, b.vx, b.vy, b.z, b.vz]).collect())));
+    out.push(("disasters", F64(w.disasters.iter().flat_map(|d| [d.kind as f64, d.x, d.y, d.vx, d.vy, d.radius, d.age, d.life, d.seed]).collect())));
     let cloud = |n: &crate::world::Cloud| {
         [n.x, n.y, n.radius, n.vx, n.vy, n.kind as f64, n.strength, n.age, n.life]
     };
@@ -336,7 +337,7 @@ impl Player {
             x = w.villages[village].x as f64;
             y = w.villages[village].y as f64;
         }
-        powers::apply(w, k, x, y, powers::POWERS[k].radius, species);
+        powers::apply(w, k, powers::Shot { species, ..powers::Shot::at(x, y, powers::POWERS[k].radius) });
     }
 }
 
@@ -366,6 +367,7 @@ pub fn options(json: &str) -> Options {
         let v = value.as_f64().expect("a number");
         match name.as_str() {
             "taught" => {} // see `start`
+            "shape" => op.shape = SHAPES[v as usize],
             "land" => op.land = v,
             "rivers" => op.rivers = v,
             "wildlife" => op.wildlife = v,

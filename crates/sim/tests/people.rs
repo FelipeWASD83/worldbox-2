@@ -57,6 +57,7 @@ fn loaded_world_keeps_running() {
 #[test]
 fn houses_are_the_main_way_to_grow() {
     let (mut inside, mut outside) = (0, 0);
+    let (mut mines, mut in_rock) = (0, 0);
     for seed in ["chk-v4", "chk-v4b", "chk-v4c"] {
         let mut w = civilized(seed);
         watch(&mut w, 20000, |e| {
@@ -67,12 +68,16 @@ fn houses_are_the_main_way_to_grow() {
                 outside += (*origin == Origin::Immigration) as i32;
             }
         });
+        let g = &w.grid;
+        for i in buildings(g, building::MINE) {
+            let (x, y) = g.xy(i);
+            let [wide, deep] = BUILDINGS[building::MINE].footprint.map(|v| v as i32);
+            mines += 1;
+            in_rock += (0..deep).any(|dy| (0..wide).any(|dx| g.is_mountain(g.idx(x + dx, y + dy)))) as i32;
+        }
         if seed != "chk-v4" {
             continue;
         }
-        let g = &w.grid;
-        let mines = buildings(g, building::MINE);
-        assert!(mines.is_empty() || mines.iter().any(|i| g.is_mountain(*i)), "mines go into the rock");
         for v in active(&w) {
             let real = tiles(g, |i| g.village[i] as usize == v.id) as f64;
             let off = (real - v.territory as f64).abs() / real;
@@ -84,6 +89,7 @@ fn houses_are_the_main_way_to_grow() {
         assert!(sheltered.iter().all(|i| c.shelter_time[*i] > 0.0), "someone is stuck indoors");
     }
     assert!(inside > 450 && inside > outside, "{inside} at home, {outside} from outside");
+    assert!(mines == 0 || in_rock > 0, "none of the {mines} mines goes into the rock");
 }
 
 #[test]
@@ -305,6 +311,54 @@ fn traits_and_mixed_peoples() {
     assert_eq!(genetics::child_species(&mut w.rng, HUMAN, ELF), HUMAN_ELF);
     assert!([HUMAN, HUMAN_ELF].contains(&genetics::child_species(&mut w.rng, HUMAN_ELF, HUMAN)));
     assert_eq!(reload(&w).creatures.traits, w.creatures.traits);
+}
+
+/// The square brush reaches its corners, and the loose one leaves ground untouched.
+#[test]
+fn brushes_have_their_shapes() {
+    use sim::powers::Tip;
+    let paint = powers::by_id("bioma_deserto").unwrap();
+    let count = |tip| {
+        let mut w = world("pequeno", "chk-pincel", 0);
+        w.grid.alt.fill(150);
+        w.grid.biome.fill(biome::PLAINS as u8);
+        sim::powers::use_tool(&mut w, paint, 60.0, 60.0, 10.0, 0, tip);
+        (tiles(&w.grid, |i| w.grid.biome[i] as usize == biome::DESERT), w.grid.biome[w.grid.idx(69, 69)] as usize == biome::DESERT)
+    };
+    let (round, square, loose) = (count(Tip::Round), count(Tip::Square), count(Tip::Loose));
+    assert!(!round.1 && square.1 && square.0 > round.0, "{round:?} {square:?}");
+    assert!(loose.0 > 0 && loose.0 < round.0 / 2, "{loose:?} of {round:?}");
+}
+
+/// Each one ends by itself, costs lives in the middle of a town and survives a save halfway.
+#[test]
+fn disasters_live_and_end() {
+    use sim::systems::disasters as d;
+    let start = {
+        let mut w = civilized("chk-desastres");
+        run(&mut w, 6000);
+        sim::save::pack(&w)
+    };
+    for kind in 0..d::KINDS.len() as u8 {
+        let mut w = save::unpack(&start).unwrap();
+        let (x, y) = active(&w).max_by_key(|v| v.population).map(|v| (v.x as f64, v.y as f64)).unwrap();
+        let radius = if kind == d::RAY { 6.0 } else { 14.0 };
+        d::start(&mut w, kind, x, y, radius, 0.0);
+        run(&mut w, 12);
+        let mut w = reload(&w);
+        assert_eq!(w.disasters.len(), 1, "{} was lost in the save", d::KINDS[kind as usize]);
+        let (mut dead, mut wrecked) = (0, 0);
+        watch(&mut w, 1000, |e| {
+            if let Event::DisasterOver { dead: a, wrecked: b, .. } = e {
+                dead += a;
+                wrecked += b;
+            }
+        });
+        assert!(w.disasters.is_empty(), "{} never ends", d::KINDS[kind as usize]);
+        let mild = matches!(kind, d::DROUGHT | d::LOCUSTS | d::FALLOUT | d::STORM | d::ICE_AGE | d::HAIL | d::ACID);
+        println!("{}: {dead} dead, {wrecked} down", d::KINDS[kind as usize]);
+        assert!(mild || dead + wrecked > 0, "{} did nothing", d::KINDS[kind as usize]);
+    }
 }
 
 /// Every power on the center, on a village and in a corner of the sea.

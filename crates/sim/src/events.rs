@@ -174,6 +174,12 @@ events! {
     BoatColonized { village: usize, realm: i32, x: i32, y: i32 }
     /// `power` is an index of `powers::POWERS`.
     PowerUsed { power: usize, x: f64, y: f64 }
+    /// A tiny realm joined a larger one in peace.
+    VillageJoined { village: usize, from: i32, to: i32 }
+    /// Something that was falling hit the ground, or a black hole let go. `kind` is an index of `disasters::KINDS`.
+    Impact { kind: u8, x: f64, y: f64, radius: f64 }
+    /// A disaster ended, and this is what it cost.
+    DisasterOver { kind: u8, x: i32, y: i32, dead: i32, wrecked: i32 }
 }
 
 pub const EVENT_KINDS: usize = EventKind::ALL.len();
