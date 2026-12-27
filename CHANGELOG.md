@@ -2,6 +2,13 @@
 
 A versão mais nova fica em cima. Ela mora aqui e no `Cargo.toml` (até a 2.1.1, no `package.json`), sempre com o mesmo número.
 
+## 3.2.1 (27/12/2026)
+
+**Corrigido**
+
+- O botão debaixo do mouse acende mesmo com a mão devagar. Em monitor de muitos quadros por segundo ele podia ficar apagado.
+- Com o mouse, só acende o que está debaixo dele. Antes o último botão continuava aceso depois que o cursor saía, e a área de clique parecia errada.
+
 ## 3.2.0 (26/12/2026)
 
 O mundo passou a funcionar como prometia: os povos param de morrer à toa, crescem, fazem comércio e tomam terra uns dos outros. Os desenhos não mudaram.

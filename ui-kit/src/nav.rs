@@ -17,6 +17,8 @@ pub struct Item {
     pub is_back: bool,
     /// Reached by its own button, such as tabs and prompts, never by the arrows.
     pub shortcut: Option<Action>,
+    /// Drawn as the focused one in this frame.
+    pub lit: bool,
 }
 
 fn gap(a0: f32, a1: f32, b0: f32, b1: f32) -> f32 {

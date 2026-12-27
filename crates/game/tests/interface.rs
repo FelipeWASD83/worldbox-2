@@ -299,3 +299,29 @@ fn every_power_has_its_drawing() {
         assert!(seen.insert((p.category, id.to_owned())), "{} repeats {id}", p.id);
     }
 }
+
+/// A slow mouse walks less than a point in each frame: the item lights up from its first line to the last, not beside it.
+#[test]
+fn slow_mouse_lights_what_is_under_it() {
+    let mut d = Driver::new(left(), WIDE);
+    d.wait(3);
+    let focus = d.game.kit.focus().unwrap().to_owned();
+    assert!(d.item(&focus).unwrap().lit, "the focus shows before anyone touches the mouse");
+    let rect = d.item("options").unwrap().rect;
+    d.act(Hand::Keyboard, Action::Up, 0);
+    d.point(rect.right_top() + egui::vec2(60.0, -3.0));
+    let mut y = rect.top() - 3.0;
+    while y < rect.bottom() + 3.0 {
+        d.point(egui::pos2(rect.left() + 20.0, y));
+        // egui gives the edge itself to the item: only what is clearly in or out counts.
+        if (y - rect.top()).abs() > 0.5 && (y - rect.bottom()).abs() > 0.5 {
+            assert_eq!(d.item("options").unwrap().lit, rect.y_range().contains(y), "{} below the top of the item", y - rect.top());
+        }
+        y += 0.4;
+    }
+    d.act(Hand::Keyboard, Action::Down, 0);
+    let focus = d.game.kit.focus().unwrap().to_owned();
+    assert!(d.item(&focus).unwrap().lit, "the keys came back and the focus is dark");
+    d.point(egui::pos2(rect.left() + 20.3, y - 0.4));
+    assert_eq!(d.game.kit.input.device, game_ui_kit::Device::Keyboard, "a tremor of the mouse took the turn of the keys");
+}

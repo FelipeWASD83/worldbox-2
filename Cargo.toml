@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/sim", "crates/lab", "crates/game", "ui-kit"]
 
 [workspace.package]
-version = "3.2.0"
+version = "3.2.1"
 edition = "2024"
 license = "MIT"
 publish = false

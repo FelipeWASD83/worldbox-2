@@ -199,6 +199,10 @@ impl<'a> Page<'a> {
             }
             kit.scroll_to_focus = false;
         }
+        // With the mouse, only what is under it lights up. The focus stays where it was for when the keys come back.
+        let clip = self.ui.clip_rect();
+        let under = self.ui.input(|i| i.pointer.latest_pos()).is_some_and(|p| rect.intersect(clip).contains(p));
+        let lit = focused && (kit.device() != Device::Mouse || !kit.input.pointed || under || response.is_pointer_button_down_on());
         kit.items.push(Item {
             id: id.to_owned(),
             rect,
@@ -208,6 +212,7 @@ impl<'a> Page<'a> {
             tip: next.tip.clone(),
             is_back: next.is_back,
             shortcut,
+            lit,
         });
         let pressed = focused && !loose && kit.input.pressed(Action::Confirm) && kit.listening.is_none();
         // egui stops calling it a click after 0.8 s; whoever presses slowly has the right to the button too.
@@ -223,9 +228,9 @@ impl<'a> Page<'a> {
         let held = response.is_pointer_button_down_on() || focused && !loose && kit.input.down(Action::Confirm);
         let ctx = self.ui.ctx();
         let state = State {
-            focus: ctx.animate_bool_with_time(response.id.with("focus"), focused, 0.12),
+            focus: ctx.animate_bool_with_time(response.id.with("focus"), lit, 0.12),
             press: ctx.animate_bool_with_time(response.id.with("press"), held && usable, 0.06),
-            focused,
+            focused: lit,
             disabled: !usable,
             loading: next.loading,
             error: next.error,

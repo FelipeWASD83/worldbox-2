@@ -147,6 +147,10 @@ pub struct Input {
     /// Left and right sticks, up is positive, with the dead zone taken out.
     pub sticks: [[f32; 2]; 2],
     pointer: Option<egui::Pos2>,
+    /// Where the mouse was when the keys or the controller took over.
+    rest: Option<egui::Pos2>,
+    /// The mouse has already been used.
+    pub(crate) pointed: bool,
     #[cfg(feature = "gamepad")]
     gilrs: Option<gilrs::Gilrs>,
 }
@@ -200,15 +204,24 @@ impl Input {
             });
             (i.time, i.keys_down.clone(), key, i.pointer.any_pressed(), i.pointer.latest_pos(), i.focused)
         });
-        let moved = clicked || pointer.is_some_and(|p| self.pointer.is_none_or(|old| old.distance(p) > 0.5));
+        // A slow hand walks less than a unit in each frame: whoever holds the mouse is always heard. Only to take the turn from the
+        // keys it has to walk a little, counted from where it rested, and not from the last frame.
+        let moved = clicked
+            || pointer.is_some_and(|p| match self.device {
+                Device::Mouse => self.pointer != Some(p),
+                _ => self.rest.is_none_or(|rest| rest.distance(p) > 0.5),
+            });
         self.pointer = pointer.or(self.pointer);
         self.pointer_moved = moved;
         if moved {
             self.device = Device::Mouse;
+            self.pointed = true;
         }
+        let mut by_hand = false;
         if let Some(key) = key {
             self.raw_key = Some(key);
             self.device = Device::Keyboard;
+            by_hand = true;
         }
         for event in std::mem::take(&mut self.pending) {
             match event {
@@ -225,6 +238,7 @@ impl Input {
                     self.pad_down.insert(b);
                     self.raw_button = Some(b);
                     self.device = Device::Gamepad(self.family);
+                    by_hand = true;
                 }
                 PadEvent::Button(b, false) => {
                     self.pad_down.remove(&b);
@@ -233,6 +247,7 @@ impl Input {
                     self.sticks[1] = round_dead_zone(x, y);
                     if self.sticks[1] != [0.0; 2] {
                         self.device = Device::Gamepad(self.family);
+                        by_hand = true;
                     }
                 }
                 PadEvent::Stick(x, y) => {
@@ -243,9 +258,13 @@ impl Input {
                     }
                     if self.stick != before && self.stick.contains(&true) {
                         self.device = Device::Gamepad(self.family);
+                        by_hand = true;
                     }
                 }
             }
+        }
+        if by_hand {
+            self.rest = self.pointer;
         }
         if !focused {
             self.pad_down.clear();
