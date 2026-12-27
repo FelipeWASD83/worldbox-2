@@ -7,15 +7,17 @@ use crate::data::*;
 use crate::events::{Event, Origin};
 use crate::grid::Grid;
 use crate::js;
+use crate::systems::culture::change_flag;
 use crate::systems::genetics::{can_cross, factor};
 use crate::systems::knowledge::best_material;
+use crate::systems::paths::can_step;
 use crate::systems::politics::seat_chiefs;
 use crate::systems::professions::{BUILDER, is_material_of};
 use crate::systems::seasons::{SUMMER, WINTER, by_season, season_of, snowed};
 use crate::systems::urbanism::{
     building_anchor, find_lot, knock_down, link_to_center, pave, raise, sow_around, village_reach,
 };
-use crate::world::{GRUDGE_PER_TERRITORY, Village, World, territory_limit};
+use crate::world::{GRUDGE_MAX, GRUDGE_PER_TERRITORY, Village, World, territory_limit};
 
 /// Every how many ticks a village is managed.
 pub const MANAGEMENT_INTERVAL: i64 = 10;
@@ -87,7 +89,41 @@ pub fn villages(w: &mut World) {
         }
         id += 1;
     }
+    if w.tick % bal::HOMELESS_INTERVAL == 0 {
+        shelter_homeless(w);
+    }
     update_realms(w);
+}
+
+/// Whoever lost the village looks for another: first one of the same flag, then any near that is not an enemy.
+/// Without it the survivors of a fallen village wandered around its ruins until they starved.
+fn shelter_homeless(w: &mut World) {
+    for i in 0..w.creatures.limit() {
+        let c = &w.creatures;
+        if c.alive[i] == 0 || SP_CIVILIZED[c.species[i] as usize] == 0 || c.village[i] >= 0 {
+            continue;
+        }
+        let (x, y, realm, species) = (c.x[i] as f64, c.y[i] as f64, c.realm[i] as i32, c.species[i] as usize);
+        let takes = |v: &Village| (v.population as f64) < bal::LEVEL_CAP[v.level as usize];
+        let new = w.nearest_village(x, y, bal::HOMELESS_RANGE, |v| v.realm == realm && takes(v)).or_else(|| {
+            w.nearest_village(x, y, bal::HOMELESS_RANGE, |v| {
+                takes(v)
+                    && !w.at_war(realm, v.realm)
+                    && (v.species == species || can_cross(v.species, species))
+            })
+        });
+        let Some(new) = new else { continue };
+        let v = &mut w.villages[new];
+        v.population += 1;
+        let (vx, vy, realm) = (v.x, v.y, v.realm);
+        let c = &mut w.creatures;
+        c.village[i] = new as i16;
+        c.realm[i] = realm as i16;
+        c.target[i] = -1;
+        c.dest_x[i] = vx as i16;
+        c.dest_y[i] = vy as i16;
+        c.state[i] = state::RETURNING;
+    }
 }
 
 fn manage(w: &mut World, id: usize) {
@@ -107,7 +143,7 @@ fn manage(w: &mut World, id: usize) {
         let c = &mut w.creatures;
         for i in 0..c.limit() {
             if c.alive[i] != 0 && c.village[i] as i32 == id as i32 {
-                c.hunger[i] = (c.hunger[i] as f64 + 0.5 * step) as f32;
+                c.hunger[i] = (c.hunger[i] as f64 + bal::FAMINE_HUNGER * step) as f32;
             }
         }
     } else {
@@ -365,6 +401,9 @@ fn build_something(w: &mut World, id: usize) -> bool {
         // Early, and not with the landmarks: the dearest work a small village tries, in the middle of the queue
         // it lost the wood to a house every time.
         (level >= 2 && has(PORT) == 0, PORT),
+        // The first market, and only it, goes up in the queue: without a market no caravan leaves. Lower down it
+        // came at the end of the history of the world, and the coin was discovered for nothing.
+        (level >= 3 && has(MARKET) == 0, MARKET),
         (food > v.stock_cap * 0.75 && has(GRANARY) < 4, GRANARY),
         // war at the door changes everything
         (at_war && level >= 2 && has(FORGE) == 0, FORGE),
@@ -373,9 +412,6 @@ fn build_something(w: &mut World, id: usize) -> bool {
         (v.focus == focus::ARMY && level >= 2 && has(BARRACKS) == 0, BARRACKS),
         (v.focus == focus::FOOD && level >= 2 && no_mill, WINDMILL),
         (v.focus == focus::FOOD && food < v.stock_cap * 0.8 && !too_many_fields, FARM),
-        // The first market, and only it, goes up in the queue: without a market no caravan leaves. Among the
-        // landmarks three out of four worlds ended with no deal closed.
-        (level >= 3 && has(MARKET) == 0, MARKET),
         // comfort and production
         (level >= 2 && fits(WELL), WELL),
         (level >= 2 && fits(WINDMILL), WINDMILL),
@@ -523,6 +559,44 @@ fn count_farms(g: &Grid, v: &Village) -> i32 {
     n
 }
 
+/// The ground one can reach on foot from a place, within the distance a colony may be founded at.
+struct Reach {
+    x0: i32,
+    y0: i32,
+    side: i32,
+    seen: Vec<bool>,
+}
+
+impl Reach {
+    fn from(g: &Grid, x: i32, y: i32) -> Self {
+        let radius = (bal::VILLAGE_DISTANCE * 2.4) as i32 + 12;
+        let side = radius * 2 + 1;
+        let mut r = Reach { x0: x - radius, y0: y - radius, side, seen: vec![false; (side * side) as usize] };
+        let mut open = vec![(x, y)];
+        while let Some((x, y)) = open.pop() {
+            for &j in g.neighbors4(x, y).as_slice() {
+                let j = j as usize;
+                let (nx, ny) = g.xy(j);
+                let Some(k) = r.at(nx, ny) else { continue };
+                if !r.seen[k] && can_step(g, 0, j) {
+                    r.seen[k] = true;
+                    open.push((nx, ny));
+                }
+            }
+        }
+        r
+    }
+
+    fn at(&self, x: i32, y: i32) -> Option<usize> {
+        let (x, y) = (x - self.x0, y - self.y0);
+        (x >= 0 && y >= 0 && x < self.side && y < self.side).then(|| (y * self.side + x) as usize)
+    }
+
+    fn has(&self, x: i32, y: i32) -> bool {
+        self.at(x, y).is_some_and(|k| self.seen[k])
+    }
+}
+
 /// Sends a group to found a new village some distance away. The player may order it too.
 pub fn colonize_from(w: &mut World, mother: usize) {
     let (mx, my, realm, species) = {
@@ -534,6 +608,8 @@ pub fn colonize_from(w: &mut World, mother: usize) {
 
     let mut best = None;
     let mut best_score = 0.5;
+    // only where one can walk to: settlers sent across the water starved at the beach
+    let mut on_foot: Option<Reach> = None;
     for _ in 0..260 {
         let angle = w.rng.f() * std::f64::consts::PI * 2.0;
         let d = w.rng.range(bal::VILLAGE_DISTANCE, bal::VILLAGE_DISTANCE * 2.4);
@@ -561,7 +637,7 @@ pub fn colonize_from(w: &mut World, mother: usize) {
             score += 1.2;
         }
         score += w.rng.f() * 0.4;
-        if score > best_score {
+        if score > best_score && on_foot.get_or_insert_with(|| Reach::from(g, mx as i32, my as i32)).has(x, y) {
             best_score = score;
             best = Some((x, y));
         }
@@ -652,7 +728,7 @@ fn update_realms(w: &mut World) {
     }
 }
 
-/// Enemy soldiers bring down what they find ahead. A village without people falls.
+/// Enemy soldiers bring down what they find ahead, and whoever holds the plaza takes the village.
 pub fn siege(w: &mut World) {
     for i in 0..w.creatures.limit() {
         let c = &w.creatures;
@@ -681,20 +757,88 @@ pub fn siege(w: &mut World) {
             w.villages[owner].morale -= 3.0;
             w.recompute_capacity(owner);
         }
+    }
+    occupy(w);
+}
 
-        if w.villages[owner].population <= 0 {
-            w.villages[owner].realm = mine;
-            if let Some(old) = usize::try_from(theirs).ok().and_then(|r| w.realms.get_mut(r)) {
-                old.villages.retain(|v| *v != owner);
+/// The strength around the plaza of a village at war.
+#[derive(Clone, Default)]
+struct Siege {
+    defense: f64,
+    /// Soldiers of each realm at war with it.
+    attack: Vec<(i32, f64)>,
+}
+
+/// Whoever holds the plaza of the enemy with more people than it has to defend it wears down its will, and it
+/// falls: the village changes flag with whoever lives there. Before this only an empty village could be taken, and
+/// no war ever moved a border.
+fn occupy(w: &mut World) {
+    let besieged: Vec<usize> = w
+        .villages
+        .iter()
+        .filter(|v| v.active && w.active_realm(v.realm).is_some_and(|r| !r.wars.is_empty()))
+        .map(|v| v.id)
+        .collect();
+    let mut sieges = vec![Siege::default(); besieged.len()];
+    let c = &w.creatures;
+    for i in 0..c.limit() {
+        if c.alive[i] == 0 || c.realm[i] < 0 || SP_CIVILIZED[c.species[i] as usize] == 0 {
+            continue;
+        }
+        let soldier = c.marks[i] & MARK_SOLDIER != 0;
+        let realm = c.realm[i] as i32;
+        for (s, &id) in sieges.iter_mut().zip(&besieged) {
+            let v = &w.villages[id];
+            let (dx, dy) = (c.x[i] as f64 - v.x as f64, c.y[i] as f64 - v.y as f64);
+            if dx * dx + dy * dy > bal::SIEGE_RANGE * bal::SIEGE_RANGE {
+                continue;
             }
-            if let Some(new) = w.realms.get_mut(mine as usize).filter(|r| r.active) {
-                new.villages.push(owner);
-            }
-            w.villages[owner].morale = 40.0;
-            w.emit(Event::VillageConquered { village: owner, from: theirs, to: mine });
-            if w.active_realm(theirs).is_some_and(|r| r.villages.is_empty()) {
-                w.extinguish_realm(theirs as usize);
+            if realm == v.realm {
+                s.defense += if soldier { 1.0 } else { bal::CIVILIAN_DEFENDS };
+            } else if soldier && w.at_war(realm, v.realm) {
+                match s.attack.iter_mut().find(|a| a.0 == realm) {
+                    Some(a) => a.1 += 1.0,
+                    None => s.attack.push((realm, 1.0)),
+                }
             }
         }
+    }
+    for (s, id) in sieges.iter().zip(besieged) {
+        let total: f64 = s.attack.iter().map(|a| a.1).sum();
+        // the realm with the most soldiers there takes the prize
+        let Some(first) = s.attack.iter().copied().reduce(|a, b| if b.1 > a.1 { b } else { a }) else { continue };
+        if total < bal::SIEGE_MIN || total < s.defense * bal::SIEGE_ADVANTAGE {
+            continue;
+        }
+        let v = &mut w.villages[id];
+        v.morale -= bal::SIEGE_WEARS * (total / s.defense.max(1.0)).min(3.0);
+        if v.morale <= 0.0 {
+            conquer(w, id, first.0);
+        }
+    }
+}
+
+fn conquer(w: &mut World, id: usize, winner: i32) {
+    let loser = w.villages[id].realm;
+    if w.active_realm(winner).is_none() {
+        return;
+    }
+    if let Some(old) = usize::try_from(loser).ok().and_then(|r| w.realms.get_mut(r)) {
+        old.villages.retain(|v| *v != id);
+        if old.capital == id as i32 {
+            old.capital = old.villages.first().map_or(-1, |v| *v as i32);
+        }
+    }
+    w.realms[winner as usize].villages.push(id);
+    let v = &mut w.villages[id];
+    v.realm = winner;
+    v.morale = bal::CONQUERED_MORALE;
+    v.ruler = -1;
+    change_flag(w, &[id], winner as usize, bal::CONQUERED_LOYALTY);
+    w.add_grudge(loser, winner, GRUDGE_MAX * 0.4);
+    w.emit(Event::VillageConquered { village: id, from: loser, to: winner });
+    seat_chiefs(w, id);
+    if w.active_realm(loser).is_some_and(|r| r.villages.is_empty()) {
+        w.extinguish_realm(loser as usize);
     }
 }

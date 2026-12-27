@@ -78,6 +78,7 @@ fn derive_relation(w: &mut World, a: usize, b: usize, friction: f64) {
     let (ra, rb) = (&w.realms[a], &w.realms[b]);
     let hate = hatred(ra, rb);
     let warlike = mean_belligerence(ra, rb);
+    let common_enemies = ra.wars.iter().filter(|k| rb.wars.has(*k)).count();
     let (a, b) = (a as i32, b as i32);
     if friction > 0.0 {
         // A border is dispute, and it is smaller between kin than between strangers. Blind to the people of
@@ -91,6 +92,10 @@ fn derive_relation(w: &mut World, a: usize, b: usize, friction: f64) {
     } else {
         let approach = bal::NATURAL_APPROACH * (1.0 - warlike) * 0f64.max(1.0 - hate * 1.6);
         w.change_relation(a, b, approach);
+    }
+    // the enemy of my enemy
+    if common_enemies > 0 && !w.at_war(a, b) {
+        w.change_relation(a, b, bal::COMMON_ENEMY);
     }
 }
 

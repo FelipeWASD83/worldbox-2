@@ -1,8 +1,8 @@
-# O que a simulação ensinou (versões 0.1 a 2.1)
+# O que a simulação ensinou
 
-As regras do mundo não mudaram na 3.0: o Rust em `crates/sim` faz o mesmo mundo, tick a tick. Este arquivo guarda o porquê
-delas e o que já quebrou. Foi escrito quando o jogo era em TypeScript, então **os nomes de arquivo e de função são os de
-lá** (o código está na tag `v2.1.1`). Para achar no Rust:
+Este arquivo guarda o porquê das regras do mundo e o que já quebrou nelas. As seções 1 a 4 são de quando o jogo era em
+TypeScript, então **os nomes de arquivo e de função são os de lá** (o código está na tag `v2.1.1`). A 3.0 e a 3.1 faziam o mesmo
+mundo, tick a tick; **a 3.2 mudou regras, e a seção 5 vale mais que as outras onde discordarem**. Para achar no Rust:
 
 | Aqui | Agora |
 |---|---|
@@ -18,7 +18,7 @@ lá** (o código está na tag `v2.1.1`). Para achar no Rust:
 | `economia.ts`, `coleta.ts`, `equipar.ts`, `barcos.ts` | `economy.rs`, `gathering.rs`, `equip.rs`, `boats.rs` |
 | `genetica.ts`, `reproducao.ts`, `vida.ts` e `praga.ts`, `migracao.ts` | `genetics.rs`, `breeding.rs`, `life.rs`, `migration.rs` |
 | `ecologia.ts`, `clima.ts`, `estacoes.ts`, `vulcoes.ts`, `combate.ts` | `ecology.rs`, `weather.rs`, `seasons.rs`, `volcanoes.rs`, `combat.rs` |
-| `npm run sim`, `diag`, `equilibrio` | `lab run`, `lab diag`, `lab balance` |
+| `npm run sim`, `diag`, `equilibrio` | `lab run`, `lab diag`, `lab balance` (e `lab pulse`, novo) |
 
 O que era do Electron, da barra de baixo em HTML e do desenho em canvas saiu: não existe mais.
 
@@ -899,3 +899,61 @@ trinta mil ticks, mapa médio), antes e depois da versão:
   estão no `balanco.ts` e nos dados dos povos; medir com `npm run equilibrio`
   antes de qualquer um, e com doze sementes ou mais: com menos, o ruído é
   maior que o efeito.
+
+---
+
+## 5. O que mudou na 3.2
+
+Os nomes daqui são os do Rust. Constantes em `balance.rs`, testes em `tests/rules.rs`.
+
+### Fome com o celeiro cheio
+
+Era a maior causa de morte dos povos: em média 227 pessoas por mundo médio em vinte mil ticks, 143 delas com comida em casa.
+Não era falta de lavoura. Seguindo cada morto, apareceram seis causas somadas:
+
+- **A aldeia inteira caçava o mesmo bicho.** Qualquer fera à vista era inimiga, e a perseguição não tinha fim. Agora a fera só
+  vale a briga encostada na pessoa ou rondando a praça (`worth_the_trouble`, `BEAST_TOO_CLOSE`, `VILLAGE_WATCH`).
+- **Quem trabalhava longe terminava o serviço antes de comer.** Acima de `HUNGER_DROPS_ALL` larga tudo e volta; no caminho
+  longo come do que cresce em volta.
+- **Rota que raspava quina.** A linha de visão pulava tiles, e a pessoa travava no canto. `sees` agora visita todo tile
+  atravessado, com folga (`CORNER_ROOM`), e **toda rota começa no centro do tile em que a pessoa está**. Tentar recuar ou
+  recentrar depois de travar entra em laço: já foi tentado.
+- **Colônia do outro lado da água.** Só se funda onde dá para ir a pé (`Reach`).
+- **Celeiro vazio matava em duzentos ticks**, dez vezes a fome normal (`FAMINE_HUNGER`).
+- **Desabrigado não procurava casa** (`shelter_homeless`).
+
+Quem não acha caminho nem na janela grande desiste daquele lugar por um tempo (`cut_off`), em vez de empurrar a margem.
+
+### Cerco e conquista
+
+`occupy`, em `civilization.rs`. Conta quem está a `SIEGE_RANGE` da praça: soldado defensor vale 1, morador vale
+`CIVILIAN_DEFENDS`. Com pelo menos `SIEGE_MIN` atacantes e mais força que a defesa, a moral da vila cai a cada passada; no
+zero ela muda de reino com gente, chão e prédios (`change_flag`, o mesmo da rebelião). Moral e lealdade começam baixas, e um
+dono ruim a perde de volta. Sem os soldados marcharem para o **mesmo** lugar (a vila inimiga mais perto da vila deles) o
+cerco nunca juntava gente.
+
+Consequência: uma vila pode ter prédio de material melhor do que o reino dela sabe fazer, herdado de quem ergueu.
+
+### Comércio e aliança
+
+O mercado ficava no fim da fila de obras e a moeda depois da escrita: a maioria dos mundos acabava sem um negócio. O primeiro
+mercado subiu na fila, a moeda pede alvenaria, a caravana vai a `TRADE_RANGE` e o vendedor guarda parte do estoque
+(`SELLER_KEEPS`). Inimigo em comum aproxima dois reinos (`COMMON_ENEMY`).
+
+### Medidas (26/12/2026, `lab pulse`, 8 sementes, 20 mil ticks, mapa médio, média por mundo)
+
+| | 3.1.0 | 3.2.0 |
+|---|---|---|
+| mortos de fome, celeiro vazio / com comida | 84 / 143 | 11 / 13 |
+| pessoas no fim | 203 | 736 |
+| aldeias conquistadas | 0 | 2,0 |
+| negócios fechados | 0 | 34,5 |
+| alianças assinadas | 0,2 | 2,9 |
+| guerras | 2,9 | 14,8 |
+| aldeias de nível 4 ou mais | 0,8 | 5,4 |
+| fatia do maior povo | 48% | 41% |
+
+Depois da tabela, `COMMON_ENEMY` desceu de 7 para 5. Com o valor final, `lab balance` em doze sementes nunca usadas no ajuste
+deu 39% de fatia do maior povo, nenhum povo sumido, 26 negócios e 16 guerras por mundo. Em quarenta mil ticks (três
+sementes, ainda com 7) um povo sumiu em um dos mundos e outro teve mais de cem guerras: a partida muito longa é o que falta
+acalmar.

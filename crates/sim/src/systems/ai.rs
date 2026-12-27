@@ -13,7 +13,7 @@ use crate::systems::genetics::{factor, max_life};
 use crate::systems::housing::{at_door, enter, find_house};
 use crate::systems::professions::what_to_fetch;
 use crate::systems::seasons::by_season;
-use crate::world::World;
+use crate::world::{Village, World};
 
 pub fn run(w: &mut World) {
     if w.tick % 120 == 0 {
@@ -73,7 +73,7 @@ fn nearest_enemy(w: &World, i: usize, sight: f64) -> Option<usize> {
     let (mine, my_realm) = (c.species[i], c.realm[i]);
     w.spatial.nearest(c, i, sight, |id| {
         let species = c.species[id];
-        if c.alive[id] == 0 || species == mine {
+        if c.alive[id] == 0 {
             return false;
         }
         if SP_MONSTER[species as usize] == 1 || pair(&SP_HUNTS, species, mine) {
@@ -82,6 +82,23 @@ fn nearest_enemy(w: &World, i: usize, sight: f64) -> Option<usize> {
         let realm = c.realm[id];
         realm >= 0 && my_realm >= 0 && realm != my_realm && w.at_war(my_realm as i32, realm as i32)
     })
+}
+
+/// Is that enemy worth stopping life for? A beast is, when it is at arm's length or prowling the village. A
+/// whole village used to run after one tiger across the map until everybody starved: the hunt had no end.
+fn worth_the_trouble(w: &World, i: usize, enemy: usize, home: Option<usize>) -> bool {
+    let c = &w.creatures;
+    if SP_CIVILIZED[c.species[enemy] as usize] == 1 || SP_MONSTER[c.species[enemy] as usize] == 1 {
+        return true;
+    }
+    let (ex, ey) = (c.x[enemy] as f64, c.y[enemy] as f64);
+    let near = |x: f64, y: f64, d: f64| (ex - x) * (ex - x) + (ey - y) * (ey - y) <= d * d;
+    let closeness = if c.target[enemy] == i as i32 { bal::BEAST_TOO_CLOSE } else { bal::BEAST_TOO_CLOSE * 0.4 };
+    if near(c.x[i] as f64, c.y[i] as f64, closeness) {
+        return true;
+    }
+    c.hunger[i] as f64 <= bal::HUNGER_DROPS_ALL
+        && home.map(|v| &w.villages[v]).is_some_and(|v| near(v.x as f64, v.y as f64, bal::VILLAGE_WATCH))
 }
 
 /// What is worth attacking: only what it eats, plus people for a monster. When any aggressive beast saw
@@ -204,7 +221,7 @@ fn goal_stands(w: &World, i: usize) -> bool {
     let lives = |t: i32| c.alive[t as usize] == 1;
     match c.state[i] {
         state::SEEKING_FOOD | state::WORKING => {
-            if arrived(c, i) {
+            if arrived(c, i) || cut_off(w, i) {
                 return false;
             }
             let g = &w.grid;
@@ -218,10 +235,16 @@ fn goal_stands(w: &World, i: usize) -> bool {
         state::HUNTING | state::ATTACKING => c.target[i] >= 0 && lives(c.target[i]),
         // after a mate (animal) or on the way home (people)
         state::MATING if c.target[i] >= 0 => lives(c.target[i]),
-        state::MATING => !arrived(c, i),
-        state::RETURNING => c.village[i] >= 0 && !arrived(c, i),
+        state::MATING => !arrived(c, i) && !cut_off(w, i),
+        state::RETURNING => c.village[i] >= 0 && !arrived(c, i) && !cut_off(w, i),
         _ => false,
     }
+}
+
+/// Did the search for a way there just fail in the large window too? Whoever is cut off gives up on the place for
+/// a while and lives on what is around, instead of pushing against the shore.
+fn cut_off(w: &World, i: usize) -> bool {
+    w.routes.wait[i] as i64 > w.tick + 20
 }
 
 /// Sends the worker after a material. Notes in `load_material` what was asked while the load is empty: it is
@@ -353,6 +376,17 @@ fn monster(w: &mut World, i: usize) {
     }
 }
 
+fn plunder(w: &mut World, i: usize) {
+    let (x, y, realm) = (w.creatures.x[i] as f64, w.creatures.y[i] as f64, w.creatures.realm[i] as i32);
+    let enemy = |v: &Village| v.stock[material::FOOD] > 3.0 && w.at_war(realm, v.realm);
+    if let Some(v) = w.nearest_village(x, y, bal::GRANARY_REACH, enemy) {
+        let food = &mut w.villages[v].stock[material::FOOD];
+        let eaten = food.min(w.creatures.hunger[i] as f64);
+        *food -= eaten;
+        w.creatures.hunger[i] = (w.creatures.hunger[i] as f64 - eaten) as f32;
+    }
+}
+
 /// War, food of the village, family, work, rounds. It belongs to a place, gathers for it and fights for its
 /// flag.
 fn intelligent(w: &mut World, i: usize) {
@@ -362,7 +396,7 @@ fn intelligent(w: &mut World, i: usize) {
     let home = usize::try_from(w.creatures.village[i]).ok().filter(|v| w.active_village(*v as i32).is_some());
 
     // 1. immediate threat
-    let enemy = nearest_enemy(w, i, sight);
+    let enemy = nearest_enemy(w, i, sight).filter(|e| worth_the_trouble(w, i, *e, home));
     if let Some(e) = enemy {
         let c = &w.creatures;
         let soldier = c.marks[i] & MARK_SOLDIER != 0;
@@ -377,6 +411,36 @@ fn intelligent(w: &mut World, i: usize) {
         return;
     }
 
+    // a soldier in the enemy village eats from its granary
+    if w.creatures.marks[i] & MARK_SOLDIER != 0 && w.creatures.hunger[i] as f64 > bal::HUNGER_BOTHERS {
+        plunder(w, i);
+    }
+
+    // the road home is long: eats on the way
+    let hunger = w.creatures.hunger[i] as f64;
+    if hunger > bal::HUNGER_ON_THE_ROAD && w.creatures.state[i] == state::RETURNING && SP_HERBIVORE[s] == 1 {
+        let far = home.is_none_or(|v| {
+            let (dx, dy) = (w.villages[v].x as f64 - w.creatures.x[i] as f64, w.villages[v].y as f64 - w.creatures.y[i] as f64);
+            dx * dx + dy * dy > bal::LONG_WAY_HOME * bal::LONG_WAY_HOME
+        });
+        if far && find_plants(w, i, sight) {
+            return;
+        }
+    }
+
+    // Real hunger drops whatever they were doing while there is food at home. Without it the worker finished a
+    // trip of a thousand ticks first, and more people died of hunger with a full granary than of everything else.
+    if w.creatures.hunger[i] as f64 > bal::HUNGER_DROPS_ALL
+        && !matches!(w.creatures.state[i], state::RETURNING | state::SEEKING_FOOD | state::HUNTING)
+        && !cut_off(w, i)
+        && let Some(v) = home.map(|v| &w.villages[v])
+        && v.stock[material::FOOD] > 3.0
+    {
+        go_to(&mut w.creatures, i, v.x, v.y);
+        set_out(&mut w.creatures, i, state::RETURNING, None);
+        return;
+    }
+
     if goal_stands(w, i) {
         return;
     }
@@ -384,7 +448,12 @@ fn intelligent(w: &mut World, i: usize) {
     // 2. a soldier with no enemy in sight marches to the nearest enemy village
     let realm = w.creatures.realm[i] as i32;
     if w.creatures.marks[i] & MARK_SOLDIER != 0 && w.active_realm(realm).is_some_and(|r| !r.wars.is_empty()) {
-        let (x, y) = (w.creatures.x[i] as f64, w.creatures.y[i] as f64);
+        // The nearest to home and not to the soldier: the whole village marches to the same place, and arrives as
+        // an army instead of one by one.
+        let (x, y) = match home {
+            Some(v) => (w.villages[v].x as f64, w.villages[v].y as f64),
+            None => (w.creatures.x[i] as f64, w.creatures.y[i] as f64),
+        };
         let target = w.nearest_village(x, y, 1e9, |v| v.realm != realm && w.at_war(realm, v.realm));
         if let Some(v) = target {
             let (vx, vy) = (w.villages[v].x, w.villages[v].y);
@@ -401,6 +470,7 @@ fn intelligent(w: &mut World, i: usize) {
     if hunger > bal::HUNGER_BOTHERS {
         if let Some(v) = home.map(|v| &w.villages[v])
             && v.stock[material::FOOD] > 3.0
+            && !cut_off(w, i)
         {
             go_to(&mut w.creatures, i, v.x, v.y);
             set_out(&mut w.creatures, i, state::RETURNING, None);

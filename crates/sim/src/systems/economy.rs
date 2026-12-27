@@ -136,7 +136,7 @@ fn find_seller(w: &World, buyer: usize, m: usize, candidates: &[usize]) -> Optio
     let mut best_d = bal::TRADE_RANGE * bal::TRADE_RANGE;
     for &id in candidates {
         let v = &w.villages[id];
-        if id == buyer || !can_trade(w, b, v) || v.stock[m] - need(v, m) < bal::TRADE_LOT {
+        if id == buyer || !can_trade(w, b, v) || v.stock[m] - need(v, m) * SELLER_KEEPS < bal::TRADE_LOT {
             continue;
         }
         let (dx, dy) = ((v.x - b.x) as f64, (v.y - b.y) as f64);
@@ -148,6 +148,9 @@ fn find_seller(w: &World, buyer: usize, m: usize, candidates: &[usize]) -> Optio
     }
     best
 }
+
+/// How much of its comfortable minimum a village keeps when somebody is paying.
+const SELLER_KEEPS: f64 = 0.7;
 
 /// Same realm, or two realms that know and tolerate each other.
 fn can_trade(w: &World, a: &Village, b: &Village) -> bool {

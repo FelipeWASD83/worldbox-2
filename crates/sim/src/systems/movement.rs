@@ -27,6 +27,14 @@ const WANTS_ROUTE: [bool; 10] = {
     t
 };
 
+/// Squared distance at which a point of the route counts as reached. The line is only clear from center to center:
+/// turning half a tile early cut the corner it was going around.
+const ROUTE_POINT_REACHED: f64 = 0.04;
+
+/// Going around a hill along one axis has to keep at least this share of the step. With nothing left of it the
+/// walker stood still in front of the slope, and never asked for a route.
+const SLIDE_WORTH: f64 = 0.35;
+
 pub fn run(w: &mut World) {
     let World { creatures: c, grid: g, routes, tick, .. } = w;
     let (max_x, max_y) = (g.width as f64 - 0.01, g.height as f64 - 0.01);
@@ -50,6 +58,7 @@ pub fn run(w: &mut World) {
             }
         }
 
+        let domain = SP_DOMAIN[species];
         let (x, y) = (c.x[i] as f64, c.y[i] as f64);
         let (mut dest_x, mut dest_y);
         let target = c.target[i];
@@ -73,9 +82,13 @@ pub fn run(w: &mut World) {
             continue;
         }
 
+        if domain == 0 && is_hill(g, x, y) {
+            speed *= bal::CLIMB_SPEED;
+        }
+
         // With a route for this destination the immediate goal is its next point. A destination that changed
         // drops the route.
-        let domain = SP_DOMAIN[species];
+        let mut on_route = false;
         if routes.n[i] > 0 && state != state::FLEEING {
             let tile = int(dest_y).wrapping_mul(g.width as i32).wrapping_add(int(dest_x));
             if routes.to[i] != tile && !(has_target && still_serves(routes, i, g.width as i32, dest_x, dest_y)) {
@@ -84,20 +97,21 @@ pub fn run(w: &mut World) {
                 let k = i * POINTS + routes.k[i] as usize;
                 let (px, py) = (routes.x[k] as f64 + 0.5, routes.y[k] as f64 + 0.5);
                 let (dx, dy) = (px - x, py - y);
-                if dx * dx + dy * dy < 0.5 {
+                if dx * dx + dy * dy < ROUTE_POINT_REACHED {
                     routes.k[i] += 1;
                     if routes.k[i] >= routes.n[i] {
                         routes.forget(i);
                     }
                 } else {
                     (dest_x, dest_y) = (px, py);
+                    on_route = true;
                 }
             }
         }
 
         let (dx, dy) = (dest_x - x, dest_y - y);
         let dist = (dx * dx + dy * dy).sqrt();
-        if dist < 0.0001 || !has_target && dist < 0.6 {
+        if dist < 0.0001 || !has_target && !on_route && dist < 0.6 {
             c.dest_x[i] = -1;
             continue;
         }
@@ -106,21 +120,27 @@ pub fn run(w: &mut World) {
 
         let (nx, ny) = (x + dx, y + dy);
 
+        // The tile under the feet always holds: rounding a position may drop someone a hair inside the water, and
+        // whoever could not even take a step there stayed until they starved.
+        let here = (int(x), int(y));
+        let stand = |nx: f64, ny: f64| (int(nx), int(ny)) == here || can_stand(g, domain, nx, ny);
+
         // Before taking a step up the hill it tries each axis alone: going around costs nothing. Without it
-        // the herds crossed mountain ranges in a straight line as if they were open fields. (The original
-        // also meant to slow down whoever is up there, but did it after the step was computed.)
-        if domain == 0 && !g.is_mountain_near(int(x), int(y)) && is_hill(g, nx, ny) {
-            if can_stand(g, domain, nx, y) && !is_hill(g, nx, y) {
+        // the herds crossed mountain ranges in a straight line as if they were open fields. Whoever follows a
+        // route does not: the route already weighed the climb, and refusing it left people sliding along the
+        // foot of a hill until they starved in sight of their own granary.
+        if domain == 0 && routes.n[i] == 0 && !g.is_mountain_near(int(x), int(y)) && is_hill(g, nx, ny) {
+            if dx.abs() > speed * SLIDE_WORTH && stand(nx, y) && !is_hill(g, nx, y) {
                 c.x[i] = nx as f32;
                 continue;
             }
-            if can_stand(g, domain, x, ny) && !is_hill(g, x, ny) {
+            if dy.abs() > speed * SLIDE_WORTH && stand(x, ny) && !is_hill(g, x, ny) {
                 c.y[i] = ny as f32;
                 continue;
             }
         }
 
-        if can_stand(g, domain, nx, ny) {
+        if stand(nx, ny) {
             c.x[i] = nx as f32;
             c.y[i] = ny as f32;
         } else if domain != 2
@@ -138,9 +158,12 @@ pub fn run(w: &mut World) {
             )
         {
             // the route came out: the next tick already follows it
-        } else if can_stand(g, domain, nx, y) {
+        } else if routes.n[i] > 0 {
+            // the map changed under the route: asks for another
+            routes.forget(i);
+        } else if stand(nx, y) {
             c.x[i] = nx as f32;
-        } else if can_stand(g, domain, x, ny) {
+        } else if stand(x, ny) {
             c.y[i] = ny as f32;
         } else {
             // cornered: gives up and thinks again on its next AI turn

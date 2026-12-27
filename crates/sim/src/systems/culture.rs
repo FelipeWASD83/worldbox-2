@@ -6,7 +6,7 @@
 //! way two neighboring realms of the same species come to be, and so the only way to an alliance.
 
 use crate::balance as bal;
-use crate::creatures::state;
+use crate::creatures::{MARK_SOLDIER, state};
 use crate::data::*;
 use crate::events::{Event, Motive};
 use crate::js;
@@ -162,30 +162,7 @@ pub fn try_rebel(w: &mut World, village: usize, forced: bool) -> bool {
         r.capital = r.villages.first().map_or(-1, |v| *v as i32);
     }
 
-    // The whole map: territory in free form does not fit in a square nor is always contiguous.
-    let mut leaves = vec![false; w.villages.len()];
-    for &id in &together {
-        leaves[id] = true;
-    }
-    let leaves = |v: i16| v >= 0 && leaves.get(v as usize) == Some(&true);
-    for i in 0..w.grid.total {
-        if leaves(w.grid.village[i]) {
-            w.grid.territory[i] = new as i16;
-            w.grid.mark_dirty_at(i);
-        }
-    }
-    let c = &mut w.creatures;
-    for i in 0..c.limit() {
-        if c.alive[i] == 0 || !leaves(c.village[i]) {
-            continue;
-        }
-        c.realm[i] = new as i16;
-        c.loyalty[i] = 80.0;
-        c.news[i] = -1; // it was for a king who is no longer theirs
-        if c.state[i] == state::WORKING {
-            c.state[i] = state::WANDERING;
-        }
-    }
+    change_flag(w, &together, new, 80.0);
 
     // It is born knowing everything the old realm knew: they are the same people.
     for known in w.realms[old].known.as_slice().to_vec() {
@@ -207,6 +184,37 @@ pub fn try_rebel(w: &mut World, village: usize, forced: bool) -> bool {
     w.declare_war(new as i32, old as i32, Motive::Rebellion { village: village as i32 });
     w.emit(Event::Rebellion { new, old, village, villages: together.len() as i32 });
     true
+}
+
+/// The ground and the people of these villages pass to another realm. The lists of the realms are up to whoever
+/// calls.
+pub fn change_flag(w: &mut World, villages: &[usize], realm: usize, loyalty: f32) {
+    // The whole map: territory in free form does not fit in a square nor is always contiguous.
+    let mut leaves = vec![false; w.villages.len()];
+    for &id in villages {
+        leaves[id] = true;
+    }
+    let leaves = |v: i16| v >= 0 && leaves.get(v as usize) == Some(&true);
+    for i in 0..w.grid.total {
+        if leaves(w.grid.village[i]) {
+            w.grid.territory[i] = realm as i16;
+            w.grid.mark_dirty_at(i);
+        }
+    }
+    let c = &mut w.creatures;
+    for i in 0..c.limit() {
+        if c.alive[i] == 0 || !leaves(c.village[i]) {
+            continue;
+        }
+        c.realm[i] = realm as i16;
+        c.loyalty[i] = loyalty;
+        c.news[i] = -1; // it was for a king who is no longer theirs
+        c.marks[i] &= !MARK_SOLDIER;
+        if matches!(c.state[i], state::WORKING | state::ATTACKING) {
+            c.state[i] = state::WANDERING;
+            c.target[i] = -1;
+        }
+    }
 }
 
 /// Average loyalty of the residents of a village.

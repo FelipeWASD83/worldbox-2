@@ -121,6 +121,10 @@ fn steer(w: &mut World, b: &mut Boat) {
         return;
     }
     if b.course == Course::Docked {
+        // back from a voyage without a landing, or from a port that lost its water
+        if b.crew > 0 {
+            disembark(w, b, b.village);
+        }
         if b.kind == 0 {
             if choose_fishing_ground(w, b) {
                 b.course = Course::Fishing;
@@ -305,8 +309,6 @@ fn board_settlers(w: &mut World, b: &mut Boat) -> bool {
         let c = &w.creatures;
         if c.alive[i] != 0 && c.village[i] as i32 == b.village as i32 && c.shelter[i] < 0 {
             w.kill(i, Cause::Boarded, None);
-            // `kill` already took one: the original counted them twice
-            w.villages[b.village].population -= 1;
             aboard += 1;
         }
         i += 1;
@@ -330,6 +332,7 @@ fn land_settlers(w: &mut World, b: &mut Boat) {
         return;
     };
     let (realm, species) = (mother.realm, mother.species);
+    // nowhere to land: the crew goes home with the ship
     let Some((x, y)) = firm_ground(&w.grid, int(b.x), int(b.y)) else { return };
 
     let name = names::village(&mut w.rng, species);
@@ -338,8 +341,17 @@ fn land_settlers(w: &mut World, b: &mut Boat) {
     w.villages[colony].stock[material::FOOD] = 40.0;
     w.villages[colony].stock[material::WOOD] = 30.0;
 
+    disembark(w, b, colony);
+    seat_chiefs(w, colony);
+    w.emit(Event::BoatColonized { village: colony, realm, x, y });
+}
+
+/// The crew exists again, as residents of the village.
+fn disembark(w: &mut World, b: &mut Boat, village: usize) {
+    let v = &w.villages[village];
+    let (realm, species, x, y) = (v.realm, v.species, v.x, v.y);
     // Whoever went aboard left the pool, so lineage and clan cannot be followed; without any clan they would
-    // stay out of the loyalty, so the colony is born with its own.
+    // stay out of the loyalty, so they come back with one of their own.
     let clan = w.create_clan(species) as i16;
     for _ in 0..b.crew {
         let cx = x as f64 + w.rng.range(-1.5, 1.5);
@@ -347,15 +359,13 @@ fn land_settlers(w: &mut World, b: &mut Boat) {
         let Some(i) = w.spawn(species, cx, cy, 0.0, Origin::Immigration) else { break };
         let family = w.new_family() as i16;
         let c = &mut w.creatures;
-        c.village[i] = colony as i16;
+        c.village[i] = village as i16;
         c.realm[i] = realm as i16;
         c.state[i] = state::WANDERING;
         c.clan[i] = clan;
         c.family[i] = family;
-        w.villages[colony].population += 1;
+        w.villages[village].population += 1;
     }
-    seat_chiefs(w, colony);
-    w.emit(Event::BoatColonized { village: colony, realm, x, y });
     b.crew = 0;
 }
 

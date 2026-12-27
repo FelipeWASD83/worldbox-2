@@ -9,7 +9,11 @@ pub const AI_SLICES_MAX: usize = 12;
 pub const PATHS_PER_TICK: i32 = 12;
 pub const PATH_WINDOW: i32 = 28;
 pub const PATH_NODES: i32 = 1200;
-pub const PATH_MOUNTAIN_COST: f64 = 2.2;
+/// The second try, in the large window: enough to go around a gulf.
+pub const PATH_NODES_LARGE: i32 = 9000;
+pub const PATH_MOUNTAIN_COST: f64 = 1.9;
+/// How fast one walks up a mountain, next to the plain. Agrees with what the path search charges for it.
+pub const CLIMB_SPEED: f64 = 0.6;
 pub const PATH_FAIL_WAIT: f64 = 200.0;
 
 // ---- life
@@ -17,6 +21,11 @@ pub const HUNGER_PER_TICK: f64 = 0.055;
 pub const HUNGER_BOTHERS: f64 = 45.0;
 /// Higher than for animals on purpose: with a low bar, big villages swept the fauna off the map.
 pub const HUNGER_TO_HUNT: f64 = 68.0;
+/// Above this the people drop work, chase and strolls and go home to eat.
+pub const HUNGER_DROPS_ALL: f64 = 70.0;
+/// Above this, and farther than this from home, they stop to eat what grows by the way.
+pub const HUNGER_ON_THE_ROAD: f64 = 85.0;
+pub const LONG_WAY_HOME: f64 = 20.0;
 pub const HUNGER_CRITICAL: f64 = 100.0;
 pub const HUNGER_DAMAGE: f64 = 0.09;
 pub const HEAL_PER_TICK: f64 = 0.035;
@@ -51,6 +60,9 @@ pub const STRIKE_REACH: f64 = 0.9;
 pub const STRIKE_WAIT: f64 = 14.0;
 pub const WAR_BONUS: f64 = 1.25;
 pub const FLEE_BELOW: f64 = 0.35;
+/// A beast this near is a threat anywhere; farther, only while it prowls this far around the plaza.
+pub const BEAST_TOO_CLOSE: f64 = 4.5;
+pub const VILLAGE_WATCH: f64 = 14.0;
 
 // ---- migration
 pub const SPECIES_FLOOR: f64 = 25.0;
@@ -152,6 +164,9 @@ pub const DROWNING_DAMAGE: f64 = 1.6;
 
 // ---- civilization
 pub const VILLAGE_CONSUMPTION: f64 = 0.032;
+/// Hunger added per tick to everyone while the granary is empty. At 0.5, ten times the normal one, a village
+/// died in two hundred ticks and there was no time for anybody to bring food.
+pub const FAMINE_HUNGER: f64 = 0.06;
 pub const GRANARY_REACH: f64 = 7.0;
 pub const WORK_LOAD: f64 = 22.0;
 pub const FOOD_PER_BIRTH: f64 = 130.0;
@@ -177,6 +192,23 @@ pub const COLONIZE_CHANCE_FULL: f64 = 0.22;
 pub const VILLAGE_DISTANCE: f64 = 36.0;
 pub const SOLDIER_FRACTION: f64 = 0.35;
 pub const SOLDIER_FRACTION_TOTAL_WAR: f64 = 0.7;
+
+/// The plaza and what is around it: whoever is here counts in the siege.
+pub const SIEGE_RANGE: f64 = 10.0;
+/// Fewest soldiers that can take a village, and how many for each one that defends it.
+pub const SIEGE_MIN: f64 = 3.0;
+pub const SIEGE_ADVANTAGE: f64 = 1.0;
+/// How much a resident who is not a soldier is worth in the defense.
+pub const CIVILIAN_DEFENDS: f64 = 0.2;
+/// Morale lost per pass (20 ticks) with even strength, up to three times that.
+pub const SIEGE_WEARS: f64 = 4.0;
+pub const CONQUERED_MORALE: f64 = 45.0;
+/// Above what makes a village rebel on the spot; from there it is up to the new lord.
+pub const CONQUERED_LOYALTY: f32 = 42.0;
+
+/// Every how many ticks, and how far, whoever lost the village looks for another.
+pub const HOMELESS_INTERVAL: i64 = 100;
+pub const HOMELESS_RANGE: f64 = 70.0;
 
 // ---- professions
 pub const PROFESSIONS_INTERVAL: i64 = 100;
@@ -279,13 +311,15 @@ pub const MOTIVE_LAND: f64 = 18.0;
 pub const MOTIVE_HUNGER: f64 = 16.0;
 pub const MOTIVE_WEAKNESS: f64 = 16.0;
 pub const MOTIVE_ALLY: f64 = 20.0;
-pub const ALLIANCE_ABOVE: f64 = 45.0;
+pub const ALLIANCE_ABOVE: f64 = 38.0;
+/// What fighting the same realm brings two others together, per pass.
+pub const COMMON_ENEMY: f64 = 5.0;
 pub const ALLIANCE_BREAKS_BELOW: f64 = 12.0;
 
 // ---- trade
 pub const TRADE_INTERVAL: i64 = 120;
 pub const TRADE_LOT: f64 = 25.0;
-pub const TRADE_RANGE: f64 = 90.0;
+pub const TRADE_RANGE: f64 = 120.0;
 pub const TRADE_MARGIN: f64 = 1.25;
 pub const FRIENDSHIP_PER_DEAL: f64 = 1.2;
 pub const BANK_VAULT: f64 = 4.0;
@@ -310,4 +344,4 @@ pub const WAR_BELOW: f64 = -45.0;
 pub const PEACE_ABOVE: f64 = -15.0;
 pub const FRICTION_DISTANCE: f64 = 34.0;
 pub const BORDER_FRICTION: f64 = -4.0;
-pub const NATURAL_APPROACH: f64 = 1.7;
+pub const NATURAL_APPROACH: f64 = 2.6;

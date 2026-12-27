@@ -386,14 +386,14 @@ pub static TECHS: [Tech; 19] = [
     Tech { id: "metalurgia", era: 2, cost: 120.0, requires: &[10], unlocks_buildings: &[8, 9], unlocks_equipment: &[2, 6, 7], build_material: None },
     Tech { id: "navegacao", era: 2, cost: 126.0, requires: &[8], unlocks_buildings: &[19], unlocks_equipment: &[], build_material: None },
     Tech { id: "escrita", era: 2, cost: 138.0, requires: &[9], unlocks_buildings: &[12, 14], unlocks_equipment: &[], build_material: None },
-    Tech { id: "moeda", era: 2, cost: 150.0, requires: &[14], unlocks_buildings: &[10], unlocks_equipment: &[], build_material: None },
+    Tech { id: "moeda", era: 2, cost: 105.0, requires: &[10], unlocks_buildings: &[10], unlocks_equipment: &[], build_material: None },
     Tech { id: "cantaria", era: 3, cost: 140.0, requires: &[10, 14], unlocks_buildings: &[6, 11], unlocks_equipment: &[], build_material: Some(3) },
     Tech { id: "aco", era: 3, cost: 160.0, requires: &[12], unlocks_buildings: &[16], unlocks_equipment: &[4, 8, 9], build_material: None },
     Tech { id: "banca", era: 3, cost: 180.0, requires: &[15], unlocks_buildings: &[13], unlocks_equipment: &[], build_material: None },
 ];
 pub static STARTING_TECHS: [usize; 2] = [0, 1];
 pub static TECH_ERA: [u8; 19] = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3];
-pub static TECH_COST: [f32; 19] = [0.0, 0.0, 12.0, 18.0, 26.0, 38.0, 48.0, 45.0, 65.0, 78.0, 100.0, 112.0, 120.0, 126.0, 138.0, 150.0, 140.0, 160.0, 180.0];
+pub static TECH_COST: [f32; 19] = [0.0, 0.0, 12.0, 18.0, 26.0, 38.0, 48.0, 45.0, 65.0, 78.0, 100.0, 112.0, 120.0, 126.0, 138.0, 105.0, 140.0, 160.0, 180.0];
 
 pub static TRAITS: [Trait; 19] = [
     Trait { id: "forte", weight: 10.0, immortal: false, fearless: false },

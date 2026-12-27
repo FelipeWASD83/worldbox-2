@@ -27,11 +27,9 @@ de inspecionar um reino para mexer nos valores dele.
   fechado.
 
 ### 1. Alianças ainda são raras
-A rebelião resolveu a causa estrutural — agora existem reinos vizinhos da mesma
-espécie —, e o atrito de fronteira passou a pesar menos entre parentes. Em
-quarenta mil ticks o mundo fecha de zero a duas alianças, contra zero antes. É
-pouco, mas o mecanismo está vivo e o número sobe com partida longa. Se for para
-mexer, é em `BAL.limiarAlianca` e no `parentescoNaFronteira`, não na mecânica.
+Resolvido na v3.2: inimigo em comum aproxima dois reinos. Um mundo médio fecha umas três alianças em vinte mil
+ticks (era uma a cada cinco mundos). Partida muito longa pode exagerar: num mundo de quarenta mil ticks saíram mais
+de cem guerras. Se incomodar, é em `COMMON_ENEMY` e no desgaste da guerra.
 
 ### 2. Território: a parte que falta
 A marcação visual está feita (blocos de 6×6 na cor do reino, em qualquer
@@ -46,11 +44,12 @@ soldado. As profissões também existem (ver v2.0 abaixo).
 
 ---
 
-### 4. Defeitos antigos da simulação, mantidos na reescrita
-Seis, listados no `CLAUDE.md` (seção 3). Consertar muda os mundos que cada semente gera, então é
-decisão do Felipe.
-
 ## Feito
+
+### v3.2: o jogo em si
+Pedido em 26/12/2026: "melhora o jogo em si e não os gráficos". Fome com o celeiro cheio, cerco que conquista
+aldeia, comércio que acontece, desabrigado que acha casa, aliança contra inimigo comum e os seis defeitos antigos.
+Medidas no fim do `docs/simulacao.md`.
 
 ### v3.0: programa nativo, e mais bonito
 Reescrito em Rust, sem Electron. Mesma simulação, provada tick a tick contra a versão 2. Desenho novo do

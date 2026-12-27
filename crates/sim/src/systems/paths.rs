@@ -76,7 +76,7 @@ impl Routes {
         // one tick blew the budget of the movement.
         let large = self.large[i] == 1;
         let found = if large {
-            self.search(g, c, i, domain, dest_x, dest_y, MAX_RADIUS, bal::PATH_NODES * 3)
+            self.search(g, c, i, domain, dest_x, dest_y, MAX_RADIUS, bal::PATH_NODES_LARGE)
         } else {
             self.search(g, c, i, domain, dest_x, dest_y, bal::PATH_WINDOW, bal::PATH_NODES)
         };
@@ -184,7 +184,11 @@ impl Routes {
         // Stretches the route: from each point goes on while the next node is still in sight. It turns the
         // staircase of the A* into half a dozen straight lines.
         let base = i * POINTS;
-        let mut points = 0;
+        // First the center of its own tile: the stretches are clear from center to center, and whoever asks is
+        // leaning on the very obstacle. Leaving from there it hit the same corner again, forever.
+        self.x[base] = cx as i16;
+        self.y[base] = cy as i16;
+        let mut points = 1;
         let mut at = s.raw.len() - 1;
         while at > 0 && points < POINTS {
             let mut next = at - 1;
@@ -203,9 +207,12 @@ impl Routes {
         self.k[i] = 0;
         self.to[i] = dest_y * g.width as i32 + dest_x;
         self.total_found += 1;
-        points > 0
+        points > 1
     }
 }
+
+/// How far from a corner, in tiles, a stretch of route has to pass.
+const CORNER_ROOM: f64 = 0.25;
 
 const DX: [i32; 8] = [1, -1, 0, 0, 1, 1, -1, -1];
 const DY: [i32; 8] = [0, 0, 1, -1, 1, -1, 1, -1];
@@ -234,35 +241,38 @@ impl Window<'_> {
         self.g.inside(x, y) && can_step(self.g, self.domain, self.g.idx(x, y))
     }
 
-    /// Can one go from a node to the other in a straight line?
+    /// Can one go from a node to the other in a straight line? Visits every tile the line between the two
+    /// centers crosses. The Bresenham that was here skipped the ones it only grazed, and whoever followed the
+    /// route stopped against that corner and stayed there until they starved.
     fn sees(&self, a: i32, b: i32) -> bool {
-        let (mut x0, mut y0) = (a % self.side, a / self.side);
+        let (mut x, mut y) = (a % self.side, a / self.side);
         let (x1, y1) = (b % self.side, b / self.side);
-        let (dx, dy) = ((x1 - x0).abs(), -(y1 - y0).abs());
-        let px = if x0 < x1 { 1 } else { -1 };
-        let py = if y0 < y1 { 1 } else { -1 };
-        let mut error = dx + dy;
-        loop {
-            if !self.walkable(x0, y0) {
-                return false;
-            }
-            if x0 == x1 && y0 == y1 {
-                return true;
-            }
-            let e2 = 2 * error;
-            if e2 >= dy {
-                // checks the corner before turning into a diagonal
-                if e2 <= dx && !self.walkable(x0 + px, y0) && !self.walkable(x0, y0 + py) {
+        let (nx, ny) = ((x1 - x).abs(), (y1 - y).abs());
+        let px = if x < x1 { 1 } else { -1 };
+        let py = if y < y1 { 1 } else { -1 };
+        let (mut ix, mut iy) = (0, 0);
+        // nobody walks exactly on the line: a corner this near to it counts as in the way
+        let graze = 2.0 * CORNER_ROOM * ((nx * nx + ny * ny) as f64).sqrt();
+        while ix < nx || iy < ny {
+            let side = (1 + 2 * ix) * ny - (1 + 2 * iy) * nx;
+            if side.abs() as f64 <= graze && ix < nx && iy < ny {
+                if !self.walkable(x + px, y) || !self.walkable(x, y + py) {
                     return false;
                 }
-                error += dy;
-                x0 += px;
             }
-            if e2 <= dx {
-                error += dx;
-                y0 += py;
+            if side <= 0 {
+                x += px;
+                ix += 1;
+            }
+            if side >= 0 {
+                y += py;
+                iy += 1;
+            }
+            if !self.walkable(x, y) {
+                return false;
             }
         }
+        true
     }
 }
 

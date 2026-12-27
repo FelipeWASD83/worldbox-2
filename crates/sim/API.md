@@ -1,8 +1,8 @@
 # sim: how the game uses it
 
 Everything is plain data in `World`, with public fields. `World` is `Send`, there is no global state, and any
-number of worlds can run at once. Numbers are JavaScript's on purpose (see `js.rs`): the same seed gives the
-same world as version 2 of the game.
+number of worlds can run at once. Numbers are JavaScript's on purpose (see `js.rs`): the same seed gives
+always the same world, on ground that is still the one of version 2 of the game.
 
 ## Module map
 
@@ -96,9 +96,10 @@ let reply = commands::order_war(&mut w, realm_a, realm_b);
 ## Checking a change
 
 - `cargo test -p sim --profile quick` (two minutes; the debug profile takes much longer). `tests/golden.rs` fails
-  when a seed stops giving the same world as version 2: an optimization must never do that, and a new rule must be
-  a decision. The TypeScript of version 2 wrote the hashes, and it is gone (tag `v2.1.1`): they cannot be proved again.
-- `lab run`, `lab diag` and `lab balance` report on one world, on deaths and on the peoples over many seeds; `lab`
+  when a seed stops giving the same world: an optimization must never do that, and a new rule must be
+  a decision, with the hashes written again in the same change (the command is at the top of that file).
+- `lab run`, `lab diag`, `lab balance` and `lab pulse` report on one world, on deaths, on the peoples over many
+  seeds and on whether anything happens (famine, trade, conquests); `lab`
   alone lists the options.
 
 ## Text

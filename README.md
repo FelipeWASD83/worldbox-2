@@ -283,6 +283,13 @@ Se você quiser interferir: as ferramentas **Revelação**, **Semear ódio** e
 dentro do círculo. Para escolher a dedo os dois lados, use os botões *Revelar*,
 *Ódio*, *Guerra*, *Paz* e *Aliar* no painel de ordens de uma vila.
 
+Guerra muda o mapa. O exército marcha para a aldeia inimiga mais próxima e, se
+segurar a praça com mais gente do que a aldeia tem para defendê-la, vai
+quebrando a vontade dela até ela trocar de bandeira, com o povo, as casas e a
+terra. Os moradores conquistados não esquecem na hora: ficam com a lealdade
+baixa, e um dono ruim pode perdê-los numa revolta. Dois reinos que lutam contra
+o mesmo inimigo se aproximam, e daí costuma sair aliança.
+
 ### Cada um é um
 
 Duas pessoas do mesmo povo não são mais iguais. Cada uma pode nascer com
@@ -428,14 +435,14 @@ dois terços do terreno continuam livres.
 ele. Para ter um mundo com nome, que não se perde ao criar outro, use **Salvar** na pausa. Se você criar outro mundo sem ter
 dado nome ao anterior, ele vai para os mundos salvos com o nome e o ano dele.
 
-Os arquivos ficam em `%APPDATA%\worldbox-2\mundos`. Mundo salvo nas versões 2.x abre nesta.
+Os arquivos ficam em `%APPDATA%\worldbox-2\mundos`. Mundo salvo nas versões 2.x e nas anteriores da 3 abre nesta.
 
 ---
 
 ## Para quem mexe no código
 
 Rust, com egui e wgpu (Vulkan ou Direct3D 12). Nenhuma imagem no projeto: todo o pixel art e todo o som são feitos por
-código. A simulação mora em `crates/sim` e faz, a partir da mesma semente, o mesmo mundo das versões anteriores, tick a tick.
+código. A simulação mora em `crates/sim` e faz, a partir da mesma semente, sempre o mesmo mundo, tick a tick.
 
 ```powershell
 cargo run -p worldbox2 --bin worldbox2

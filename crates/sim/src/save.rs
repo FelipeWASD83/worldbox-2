@@ -217,6 +217,7 @@ pub fn pack(w: &World) -> String {
         "versao": SAVE_VERSION,
         "semente": w.seed,
         "tick": w.tick,
+        "proximaFamilia": w.next_family,
         "migracao": w.migration,
         "densidadeFauna": num(w.fauna_density),
         "tamanho": w.size.id,
@@ -389,8 +390,7 @@ fn translation(saved: &Value, count: usize, find: impl Fn(&str) -> Option<usize>
     (!same).then_some(map)
 }
 
-/// The original never translated the species of villages and realms, so a reordered registry changes them.
-/// Kept, but never out of the registry.
+/// Never out of the registry.
 fn kept_species(s: i64) -> usize {
     if (0..SPECIES_COUNT as i64).contains(&s) { s as usize } else { 0 }
 }
@@ -452,6 +452,9 @@ pub fn unpack(file: &str) -> Result<World, LoadError> {
         };
     }
     creature_fields!(c, field!);
+    // Not in the older files: goes on from the highest number still in use.
+    let used = c.family.iter().max().map_or(0, |f| *f as i64 + 1);
+    w.next_family = whole(&d, "proximaFamilia", used).max(used) as i32;
     c.rebuild_from_arrays(whole(&d["criaturas"], "limite", 0).max(0) as usize);
 
     // ------------------------------------------------- indices translated by id
@@ -488,6 +491,8 @@ pub fn unpack(file: &str) -> Result<World, LoadError> {
             translate_plus_one(slot, &map);
         }
     }
+    let species_map = translation(&saved["especies"], SPECIES_COUNT, species_by_id);
+    let species_now = |s: usize| species_map.as_ref().map_or(s, |m| m.get(s).map_or(0, |n| (*n).max(0) as usize));
     w.villages = list(&d["aldeias"]).iter().enumerate().map(|(i, v)| read_village(v, i)).collect();
     w.clans = list(&d["clas"])
         .iter()
@@ -504,6 +509,15 @@ pub fn unpack(file: &str) -> Result<World, LoadError> {
         })
         .collect();
     w.realms = list(&d["reinos"]).iter().enumerate().map(|(i, r)| read_realm(r, i)).collect();
+    for v in &mut w.villages {
+        v.species = species_now(v.species);
+    }
+    for r in &mut w.realms {
+        r.species = species_now(r.species);
+    }
+    for k in &mut w.clans {
+        k.species = species_now(k.species);
+    }
     drop_broken_references(&mut w);
 
     // A world from before the resources would come without a single tree.

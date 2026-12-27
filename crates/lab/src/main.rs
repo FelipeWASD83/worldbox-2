@@ -3,6 +3,7 @@
 mod args;
 mod balance;
 mod diag;
+mod pulse;
 mod run;
 
 const HELP: &str = "lab <command> [--name value] [--flag]
@@ -12,13 +13,16 @@ const HELP: &str = "lab <command> [--name value] [--flag]
   diag     who is born, who dies and of what, by species
            --size medio --seed teste --ticks 12000 --civs 4 --no-migration
   balance  the share of each people over many seeds
-           --size medio --ticks 30000 --seeds 8 --prefix eq --threads 4";
+           --size medio --ticks 30000 --seeds 8 --prefix eq --threads 4
+  pulse    is the game alive: who starves and why, trade, forges, levels, wars that end in something
+           --size medio --ticks 20000 --seeds 8 --prefix eq --threads 4";
 
 fn main() {
     let args = args::Args::from_env();
     match args.command.as_str() {
         "run" => run::run(&args),
         "diag" => diag::run(&args),
+        "pulse" => pulse::run(&args),
         "balance" => balance::run(&args),
         _ => {
             eprintln!("{HELP}");

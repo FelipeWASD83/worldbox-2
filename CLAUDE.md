@@ -29,7 +29,7 @@ Como jogar está no `README.md`. O porquê das regras do mundo e tudo o que já 
 | `cargo run -p worldbox2 --bin worldbox2` | abre o jogo. `WORLDBOX2_HOME=<pasta>` usa outra pasta de dados, `WORLDBOX2_MUTE=1` cala |
 | `cargo test -p sim --profile quick` | a simulação (uns 2 minutos): regras, save e os mundos de ouro |
 | `cargo test -p worldbox2 -p game-ui-kit` | saves, atualizador, som, e a interface percorrida por mouse, teclado e controle. **Os dois pacotes juntos:** só o `game-ui-kit` recompila o egui inteiro |
-| `cargo run --profile quick -p lab -- run` | roda um mundo sem janela e conta o que aconteceu; `diag` (de que cada espécie morreu) e `balance` (fatia de cada povo em várias sementes) |
+| `cargo run --profile quick -p lab -- run` | roda um mundo sem janela e conta o que aconteceu; `diag` (de que cada espécie morreu), `balance` (fatia de cada povo em várias sementes) e `pulse` (o jogo está vivo? fome, comércio, conquistas, alianças e nível das vilas, em várias sementes: rodar antes e depois de mexer em regra) |
 | `cargo run -p worldbox2 --bin photos -- <dados> <pasta> 3440 1440 menu hud` | fotos do jogo sem janela, com o layout ao lado para o `ui_check.py`. `FPS=1` mede; `WORLDBOX_FAST_CARD=1` usa a placa dedicada |
 | `python tools/window_test.py` | o `.exe` de verdade, numa área de trabalho que ninguém vê e mudo: cria um mundo pelo teclado, fecha, abre de novo e continua |
 | `python tools/update_test.py` | o fim da atualização com o `.exe` de verdade, escondido: a versão antiga vigia a nova, sai de cena quando ela abre, e volta sozinha quando ela quebra. O pacote conferido e a troca dos arquivos têm teste em `update.rs` |
@@ -66,23 +66,17 @@ Cada arquivo começa dizendo o que faz. O que não dá para ver num arquivo só:
 - **Save em JSON, com as chaves da versão 2.** Mundo da 2.x abre na 3.0. Pasta: `%APPDATA%\worldbox-2\mundos`, a mesma.
   O mundo em andamento fica em `continuar.wb2` (gravado ao sair e a cada 5 minutos).
 
-### O mundo é o mesmo da versão 2, bit a bit
+### A mesma semente dá sempre o mesmo mundo
 
-A mesma semente dá o mesmo mundo do TypeScript, tick a tick. Isso custou a aritmética do JavaScript (`js.rs`), o seno e o
-cosseno do V8 (`trig.rs`) e conjuntos que lembram a ordem de inserção (`ordered.rs`). `tests/golden.rs` guarda os resumos
-que o TypeScript gravou, e **eles não podem ser gerados de novo**: o código que os escreveu saiu.
+Até a 3.1.0 era o mundo do TypeScript, bit a bit; isso provou a reescrita e custou a aritmética do JavaScript (`js.rs`), o
+seno e o cosseno do V8 (`trig.rs`) e conjuntos que lembram a ordem de inserção (`ordered.rs`). Na **3.2.0** as regras mudaram
+(o Felipe pediu para melhorar o jogo): o terreno e o começo de cada semente continuam os da versão 2, a história não.
+`tests/golden.rs` guarda os resumos, agora escritos pelo Rust.
 
 - Otimização **nunca** muda um resumo. Mudou, é defeito.
-- Regra nova muda, e é decisão: regravar os resumos na mesma tarefa e dizer no changelog.
-
-**Defeitos da versão 2 mantidos de propósito**, para a reescrita não mudar regra calada. Consertar qualquer um muda os mundos:
-
-1. A montanha devia atrasar quem anda, mas a conta nunca se aplica.
-2. O poder de erguer montanha, no centro do pincel, passa do valor máximo do byte e vira mar fundo.
-3. O número da próxima família não vai para o save: depois de carregar, família nova pode repetir número de antiga.
-4. Embarcar colono desconta a pessoa duas vezes da vila.
-5. Navio de colonos que não acha terra fica com a tripulação a bordo, e o embarque seguinte passa por cima dela.
-6. Save com a lista de espécies em outra ordem não traduz a espécie de vila, reino e clã.
+- Regra nova muda, e é decisão: regravar na mesma tarefa (`cargo test -p sim --profile quick --test golden -- --ignored rewrite`),
+  dizer no changelog e conferir que mundo salvo antigo abre e anda.
+- Os seis defeitos herdados da versão 2 foram consertados na 3.2.0, e as regras novas têm teste em `tests/rules.rs`.
 
 ## 4. Interface
 
@@ -124,7 +118,12 @@ versão 3.1.0, com a placa quase livre (10% em uso por outros). Mediana e o 1% m
 As medidas da 3.0.0 foram feitas com a placa disputada e não se comparam com estas. O castelo é a figura mais cara de desenhar pela
 primeira vez (19 ms sem otimização, menos no `.exe`), e só acontece uma vez por material e povo.
 
-Simulação, por passo: mundo pequeno 0,20 ms (0,54 no TypeScript), médio 0,50 (1,11), grande 0,96 (2,24).
+Simulação, por passo, até a 3.1.0: mundo pequeno 0,20 ms (0,54 no TypeScript), médio 0,50 (1,11), grande 0,96 (2,24).
+
+**Na 3.2.0** o mundo tem umas três vezes mais gente e o passo custa mais: em doze mil ticks, médio 0,35 para 0,59 ms, grande 0,64
+para 1,06. Quadro inteiro com a placa 25 a 35% ocupada por outros programas (não se compara com a tabela): médio 449 fps, grande 354,
+Planeta 101 na velocidade 1; na velocidade 8, 396, 328 e 61. O Planeta a 8 é o único no limite dos 60: comparando na mesma
+hora, a 3.1.0 deu 65, 71 e 56 fps e a 3.2.0 deu 56, 61 e 59.
 
 O `.exe` tem 18 MB; o pacote da release, 7 MB. A pasta `target` cresce para alguns GB: limpar com `cargo clean` ao terminar (o
 jogo instalado não depende dela).

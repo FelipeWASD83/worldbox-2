@@ -203,26 +203,28 @@ fn discovery_and_building_material() {
         (0..w.grid.total).filter(|i| w.grid.building[*i] != 0).map(|i| material_at(w, i)).max().unwrap_or(0)
     };
     assert!(newest(&w) < 2, "the young world does not know stone");
-    run(&mut w, 9000);
+    // Nothing is raised above what the realm knows. Looked at as each work appears: later the building may be of
+    // whoever conquered the village or took the ground.
+    let mut used = [false; 4];
+    let mut stood = w.grid.building.clone();
+    for _ in 0..900 {
+        run(&mut w, 10);
+        for i in 0..w.grid.total {
+            let b = w.grid.building[i] as usize;
+            if b != 0 && stood[i] == 0 && BD_NATURAL[b - 1] == 0 && b - 1 != building::RUIN {
+                let Some(r) = realm_of_tile(&w, i) else { continue };
+                used[material_at(&w, i)] = true;
+                assert!(material_at(&w, i) <= knowledge::best_material(Some(&w.realms[r])) as usize);
+            }
+        }
+        stood.copy_from_slice(&w.grid.building);
+    }
+    assert!(used.iter().filter(|u| **u).count() > 1, "{used:?}");
     assert!(w.count_of(EventKind::TechDiscovered) > 6);
     let realms = || w.realms.iter().filter(|r| r.active);
     assert!(realms().any(|r| r.era > 0));
     assert!(realms().all(|r| r.techs.iter().all(|t| TECHS[t as usize].requires.iter().all(|q| r.techs.has(*q as i32)))));
     assert!(!buildings(&w.grid, building::CAMPFIRE).is_empty());
-
-    // nothing is built above what the realm knows
-    let mut used = [false; 4];
-    for i in 0..w.grid.total {
-        let b = w.grid.building[i] as usize;
-        if b == 0 || BD_NATURAL[b - 1] == 1 || b - 1 == building::RUIN {
-            continue;
-        }
-        if let Some(r) = realm_of_tile(&w, i) {
-            used[material_at(&w, i)] = true;
-            assert!(material_at(&w, i) <= knowledge::best_material(Some(&w.realms[r])) as usize);
-        }
-    }
-    assert!(used.iter().filter(|u| **u).count() > 1, "{used:?}");
 
     // whoever learns masonry builds in stone from then on
     let ahead = w.realms.iter().find(|r| r.active && r.villages.len() > 1).expect("a realm to push ahead").id;

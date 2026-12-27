@@ -2,6 +2,33 @@
 
 A versão mais nova fica em cima. Ela mora aqui e no `Cargo.toml` (até a 2.1.1, no `package.json`), sempre com o mesmo número.
 
+## 3.2.0 (26/12/2026)
+
+O mundo passou a funcionar como prometia: os povos param de morrer à toa, crescem, fazem comércio e tomam terra uns dos outros. Os desenhos não mudaram.
+
+**Os mundos salvos continuam abrindo**, e seguem daqui com as regras novas. Já uma **semente** agora dá outra história: o terreno, os rios e as aldeias do começo são os mesmos, o que acontece depois muda.
+
+**Novo**
+
+- **A guerra conquista aldeia.** Soldados que seguram a praça inimiga, em número maior que a defesa, vão quebrando a resistência dela. Quando cai, a aldeia muda de bandeira com o povo, as casas e o chão. Antes só aldeia vazia mudava de dono, e em 20 mil passos não acontecia nenhuma vez.
+- **Quem perdeu a aldeia procura outra**, do mesmo reino ou de um povo que o aceite, em vez de vagar nas ruínas até morrer.
+- **Inimigo em comum aproxima.** Dois reinos em guerra com o mesmo terceiro tendem a virar aliados.
+
+**Mudou**
+
+- **O comércio acontece.** O mercado é construído mais cedo, a moeda é descoberta mais cedo e as caravanas vão mais longe. Antes quase nenhum mundo fechava um negócio.
+- O exército marcha junto para a mesma aldeia inimiga, em vez de cada soldado ir para um lado, e come do celeiro inimigo quando chega.
+- Subir montanha é mais lento que andar no plano.
+- Colônia nova só nasce onde dá para chegar a pé. Para atravessar o mar, só de navio.
+- Celeiro vazio aperta aos poucos. Antes matava a aldeia inteira antes de alguém trazer comida.
+
+**Corrigido**
+
+- **Gente morrendo de fome com o celeiro cheio.** Era a maior causa de morte. A aldeia inteira corria atrás de um bicho até o outro lado do mapa, quem trabalhava longe não voltava para comer, e muita gente ficava presa na quina de um morro ou de um lago.
+- O poder de erguer montanha abria um buraco de mar no meio dela.
+- Embarcar colonos descontava cada pessoa duas vezes da aldeia, e navio que não achava terra perdia a tripulação. Agora ela volta para casa.
+- Depois de carregar um mundo, família nova podia nascer com o número de uma antiga.
+
 ## 3.1.0 (26/12/2026)
 
 Todos os desenhos do mundo foram refeitos, ainda em pixel art. As regras do mundo não mudaram: os mundos salvos continuam iguais, com a mesma história.

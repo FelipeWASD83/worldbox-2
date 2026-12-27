@@ -529,10 +529,9 @@ fn desert(w: &mut World, s: Shot) {
 
 fn mountain(w: &mut World, s: Shot) {
     each_tile(w, s, |w, t| {
-        // The edge must pass the limit of what can be walked too, or the wall has holes in its border. In
-        // the center it goes past 255 and wraps around, as it always did: a mountain with a hole of sea.
+        // The edge must pass the limit of what can be walked too, or the wall has holes in its border.
         let height = (w.grid.alt[t.i] as f64).max((MOUNTAIN_LEVEL + 42) as f64 + t.force * 30.0);
-        w.grid.alt[t.i] = js::u8_of(height);
+        w.grid.alt[t.i] = height.min(255.0) as u8;
         w.grid.clear_resource(t.i);
         redo_biome(w, t.i);
     });
